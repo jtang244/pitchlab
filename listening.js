@@ -1,4 +1,4 @@
-// Seven contrasting recordings per lesson. An excerpt is a listening reference.
+// Ten contrasting recordings per lesson. An excerpt is a listening reference.
 // The piano comparisons below it play the exact lesson examples in its reference key.
 const songSets=[
  [2,0,10,1,6,13,17],[1,0,3,5,10,4,13],[6,4,9,17,2,12,13],
@@ -10,7 +10,19 @@ const songSets=[
  [4,9,2,1,5,6,17],[5,4,9,1,2,7,18],[6,4,17,9,13,19,0],[10,12,11,16,15,5,3],
  [6,4,19,13,9,0,17],[6,13,18,0,9,4,7],[4,0,6,9,2,17,19]
 ]
-function lessonRecords(i,title,task,choices,listen,pause){
+// Additional examples from Rock Montage, Power Pop, Interstellar Pop Songs and FreePD.
+const additionalSongs=[
+ [25,47,33],[20,44,23],[48,32,50],
+ [22,45,51],[22,25,40],[36,33,28],[42,31,37],
+ [25,30,32],[44,25,20],[32,44,51],[35,28,34],
+ [26,23,49],[22,47,34],[49,38,41],[24,27,37],[31,43,39],
+ [36,33,28],[22,20,40],[22,41,39],[42,31,43],
+ [44,23,28],[30,34,35],[35,33,38],[44,50,51],
+ [51,44,20],[51,28,45],[44,35,32],[26,47,46],
+ [37,35,45],[43,34,31],[51,44,21]
+]
+additionalSongs.forEach((extra,i)=>songSets[i].push(...extra))
+function lessonRecords(i,title,task,choices,listen,pause,course){
  const list=songSets[i],box=$('songExamples'),storage='pitchlabCC0-'+i
  let heard=[]
  try{
@@ -51,8 +63,8 @@ function lessonRecords(i,title,task,choices,listen,pause){
    <details class="playAlong"><summary>Play along on piano</summary>
    <div class="streamControls"><label>Try a <select aria-label="Chord type" id="voicing"><option>Single note</option><option>Major</option><option>Minor</option><option>Major 7</option><option>Minor 7</option><option>Dominant 7</option><option>Sus2</option><option>Sus4</option><option>Add9</option><option>Major 6</option><option>Augmented</option><option>Diminished</option><option>Half-diminished 7</option></select></label><span id="played"></span></div>
    <div id="keys"></div></details>
-   <div class="recordNav"><button class="pill" id="prevSong" aria-label="Previous song">${icon('prev',16)}</button><strong>${j+1} / 7</strong><button class="pill" id="nextSong">Next song ${icon('next',16)}</button><button class="pill" id="studied"></button></div>
-   <div class="sqLinks">${songQuestions.some(q=>q.track===k)?'<button class="pill" id="quizRecording">Quiz this song</button>':''}
+   <div class="recordNav"><button class="pill" id="prevSong" aria-label="Previous song">${icon('prev',16)}</button><strong>${j+1} / ${list.length}</strong><button class="pill" id="nextSong">Next song ${icon('next',16)}</button><button class="pill" id="studied"></button></div>
+   <div class="sqLinks">${lessonSongSet(course,k,true)?'<button class="pill" id="quizRecording">Quiz this song</button>':''}
    <button id="backSongs">← Lesson recordings</button></div></div>`)
   const panel=$('stream'),wave=$('loopWave'),paint=wave.getContext('2d')
   const bars=[],cells=[...panel.querySelectorAll('[data-guide]')]
@@ -200,7 +212,7 @@ function lessonRecords(i,title,task,choices,listen,pause){
   dialog.addEventListener('close',cleanup)
   if($('quizRecording'))$('quizRecording').onclick=()=>{
    cleanup()
-   document.dispatchEvent(new CustomEvent('startSongQuiz',{detail:{track:k}}))
+   document.dispatchEvent(new CustomEvent('startSongQuiz',{detail:{track:k,course}}))
   }
   $('backSongs').onclick=()=>{cleanup();dialog.close();box.querySelectorAll('[data-record]')[j].focus()}
   $('prevSong').onclick=()=>{cleanup();openRecord((j+list.length-1)%list.length)}

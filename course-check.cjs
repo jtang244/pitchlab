@@ -1,0 +1,78 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url')
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome'})
+ try{
+  const p=await b.newPage({viewport:{width:1366,height:900}})
+  const url=process.argv.slice(2).find(s=>s.startsWith('http'))||pathToFileURL(process.cwd()+'/Pitchlab.html').href
+  const errors=[]
+  p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
+  p.setDefaultTimeout(15000)
+  if(url.startsWith('file:'))await p.context().setOffline(true)
+  await p.goto(url,{timeout:60000})
+  await p.waitForSelector('#begin')
+  await p.evaluate(()=>pianoReady)
+  console.log(await p.evaluate(()=>[catalog.length,songQuestions.length,new Set(songQuestions.map(q=>q.id)).size]))
+  await p.screenshot({path:'courseview.png'})
+  await p.click('#levelStrip')
+  await p.screenshot({path:'levelview.png'})
+  await p.click('#earAll')
+  await p.click('[data-ear-choice="0"]')
+  await p.click('#close')
+  await p.reload()
+  await p.click('#levelStrip')
+  await p.click('#earAll')
+  assert.match(await p.innerText('.earCount'),/2 \/ 5/)
+  await p.evaluate(async()=>{
+   const sleep=()=>new Promise(r=>setTimeout(r,10))
+   for(let i=1;i<60;i++){
+    await sleep()
+    let btn=document.querySelector('[data-ear-choice="1"]')
+    if(!btn||btn.disabled)throw Error('test '+i)
+    btn.click()
+    document.getElementById('earNext').click()
+    if(i%5===4&&i!==59)document.getElementById('earContinue').click()
+   }
+  })
+  await p.click('#earBack')
+  await p.screenshot({path:'leveldone.png'})
+  assert.match(await p.innerText('#levelStrip'),/12 \/ 12/)
+  await p.click('#close')
+  await p.reload()
+  assert.match(await p.innerText('#levelStrip'),/12 \/ 12/)
+  await p.setViewportSize({width:375,height:812})
+  await p.screenshot({path:'coursephone.png'})
+  const select=i=>p.evaluate(i=>document.querySelectorAll('[data-lesson]')[i].click(),i)
+  const full=process.argv.includes('--all')
+  for(const i of full?Array.from({length:31},(_,i)=>i):[3,7,9,24,30]){
+   await select(i)
+   await p.click('#lessonQuiz')
+   const tracks=new Set()
+   for(let j=0;j<5;j++){
+    await p.waitForSelector('[data-seq]',{timeout:15000})
+    const values=await p.evaluate(()=>{
+     const panel=document.querySelector('#songQuiz')
+     const options=[...document.querySelectorAll('[data-seq] b')].map(el=>el.innerText)
+     const expected=[...document.querySelectorAll('#course .example strong')].map(el=>el.innerText)
+     if(options.some(o=>!expected.includes(o))||new Set(options).size!==expected.length)throw Error('Options '+options+' expected '+expected)
+     if(/undefined|NaN/.test(panel.innerText))throw Error(panel.innerText)
+     return [panel.querySelector('.sqDeck strong').innerText,panel.querySelector('.sqDeck span').innerText]
+    })
+    tracks.add(values[0])
+    if(i===24&&j===0)await p.screenshot({path:'quizphone.png'})
+    await p.evaluate(()=>document.querySelector('[data-seq]').click())
+    await p.waitForSelector('#sqChords')
+    if(i===30&&j===0)await p.screenshot({path:'quizanswer.png'})
+    assert(await p.evaluate(()=>document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth))
+    assert(!/undefined|NaN/.test(await p.innerText('#sqBody')))
+    await p.evaluate(()=>document.getElementById('sqNext').click())
+   }
+   assert.equal(tracks.size,5)
+   await p.click('#close')
+   assert.match(await p.innerText('#lessonScore'),/5 correct recently/)
+   console.log('Passed lesson',i+1)
+  }
+  assert.deepEqual(errors,[])
+  console.log('Skills and focused quizzes passed')
+ }finally{await b.close()}
+})()

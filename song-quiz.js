@@ -1,6 +1,28 @@
 // Times are in seconds within the decoded catalog excerpts, including the
 // end of the last chord. These are triad reductions of specific passages.
 const songQuestions=[
+ ['3-am-west-end','Ab','I vi V I',[3.71,6.34,7.94,9.06,11.5],'Listen for the minor turn after the first chord. V is brief before the tonic returns.'],
+ ['3-am-west-end','Ab','vi V I',[6.34,7.94,9.06,11.5],'The first root falls a step. The next leap resolves the dominant to home.'],
+ ['a-small-town-on-pluto-1','G','I ♭VII I',[4.37,7.03,9.7,12.25],'The second root is a whole step below the first. Both chords have a major third.'],
+ ['a-small-town-on-pluto-1','F','I II I',[12.37,15.03,17.7,20.2],'Taking F as home, the chord a step above it is major. Its third gives this phrase a raised fourth.'],
+ ['americana-1','E','I IV I',[.15,3.64,7.33,10.13],'Match the guitar bass as it rises a fourth and returns. Listen for the note that both chords share.'],
+ ['bouncing','C','I V I',[.23,4.23,8.23,12.15],'Listen for the bass leap to scale degree five. The opening and closing major chords match.'],
+ ['bouncing','G','I IV I',[4.23,8.23,12.23,16.15],'Use G as the reference. The middle root is a fourth above it and the last chord returns to G.'],
+ ['drama','Abm','i ♭VII ♭VI i',[15.4,17.48,19.56,21.65,23.65],'The first three roots walk down in whole steps before the leap back into minor.'],
+ ['funshine','D','I V I',[2.4,3.67,5.52,6.18],'Listen for the short change to the dominant underneath the moving melody.'],
+ ['happy-whistling-ukulele','C','I IV I V',[2.87,4.72,6.57,8.42,10.2],'Follow the accompaniment. The tonic returns in position three before the dominant.'],
+ ['happy-whistling-ukulele','C','I V I',[21.39,23.24,25.09,26.84],'Sing the first root and keep it in mind through the middle chord. The last chord returns to the first.'],
+ ['happy-whistling-ukulele','C','I IV I',[25.09,26.94,28.79,30.53],'The middle chord moves to IV. Listen for its third resolving down to the fifth of the tonic.'],
+ ['happy-dance-2','Am','V i V',[8.22,12.22,16.22,20.12],'Listen for the raised leading tone in the E chord pulling into A minor.'],
+ ['hippety-hop','F#m','i ♭VII ♭VI V',[27.7,28.46,29.41,30.35,31.22],'Two major chords a whole step apart lead to the dominant by a half step.'],
+ ['jams','Em','i IV i',[3.07,4.33,5.59,6.82],'The minor tonic gives way to major IV. The raised sixth is the third of that middle chord.'],
+ ['relaxing-ballad','F','I IV V I',[5.38,6.71,8.04,9.37,10.61],'IV and V climb by a step before V resolves. The final tonic sounds like the first chord.'],
+ ['relaxing-ballad','F','IV V I',[17.3,18.62,19.95,21.15],'Listen for the rising whole step and the cadence to home.'],
+ ['punk','F#','I ♭III I',[6.09,10.08,14.08,17.86],'Follow the distorted guitar as the root jumps up a minor third and comes back.'],
+ ['uranus-1','Ab','I ii I',[.44,1.81,3.17,4.45],'Hear the major tonic shift up a whole step and back. The middle chord has a darker quality.'],
+ ['venus-2','Abm','i ♭VI ♭VII v',[10.65,13.49,16.31,19.12,20.18],'The middle roots climb a whole step before the minor dominant.'],
+ ['venus-2','B','IV V iii vi',[13.49,16.31,19.12,20.53,22.45],'The bass drops a minor third from V to iii and then jumps to vi. Listen for the short iii.'],
+ ['advertime','C','I vi IV V',[7.17,11.16,15.16,19.16,23.09],'The second chord turns minor. The final pair of major chords rises by a whole step.'],
  ['motions','C','vi IV I V',[7.12,8.62,11.12,12.62,15.08],'The first change comes early. Hold the minor chord’s root while the bass drops to IV, then listen for the two major chords I and V.'],
  ['motions','C','I V vi IV',[11.12,12.62,15.12,16.62,19.08],'After V, the bass rises one step to minor vi. The last chord shares two notes with vi.'],
  ['motions','C','IV I V vi',[16.62,19.12,20.62,23.12,24.58],'The first three chords are major. The only minor chord arrives when V rises to vi.'],
@@ -33,8 +55,8 @@ const songQuestions=[
 
 
 ;(()=>{
- const intervals={I:0,i:0,'♭II':1,ii:2,'♭III':3,iii:4,IV:5,iv:5,V:7,'♭VI':8,vi:9,'♭VII':10}
- const tonic=q=>names.indexOf(q.key.replace('m','').replace('b','♭'))
+ const intervals={I:0,i:0,'♭II':1,ii:2,II:2,'♭III':3,iii:4,IV:5,iv:5,V:7,v:7,'♭VI':8,vi:9,'♭VII':10}
+ const tonic=q=>q.tonic??names.indexOf(q.key.replace('m','').replace('b','♭').replace('#','♯'))
  const shuffle=values=>{
   const copy=values.slice()
   for(let i=copy.length-1;i>0;i--){
@@ -54,13 +76,18 @@ const songQuestions=[
   const root=48+pitch
   return {symbol,name,notes:[root-12,root,root+(minor?3:4),root+7]}
  }
+ function steps(q,seq,pc){
+  return q.events?q.events(seq,pc):seq.map(s=>chord(s,pc))
+ }
+ let focus
  function choices(q){
+  if(q.variants)return shuffle(q.variants.map(v=>v.symbols))
   const pool=q.key.endsWith('m')?['i','♭III','iv','V','♭VI','♭VII']:['I','ii','iii','IV','V','vi']
   const original=q.symbols
   // Sometimes test order with the very same chords. Otherwise change
   // the same position in both alternatives so majority voting won't work.
   const positions=shuffle(original.map((_,i)=>i+1).slice(0,-1))
-  if(positions.length===3&&Math.random()<.5){
+  if(positions.length===3&&new Set(original).size===4&&Math.random()<.5){
    return shuffle([original,...[1,2].map(shift=>{
     const copy=original.slice()
     positions.forEach((n,i)=>copy[n]=original[positions[(i+shift)%3]])
@@ -131,7 +158,7 @@ const songQuestions=[
    for(let i=first;i<last;i++){
     const at=start+(times[i]-offset)/rate
     const length=(times[i+1]-times[i])/rate
-    chord(notes[i],pc).notes.forEach((midi,n)=>{
+    steps(q,notes,pc)[i].notes.forEach((midi,n)=>{
      pianoNote(midi,at,length-.015,n===0?.16:.21,voices,pianoBus)
     })
    }
@@ -183,16 +210,17 @@ const songQuestions=[
    record.right+=Number(ok);record.played++
    localStorage.pitchlabSongs=JSON.stringify(record)
   }catch{}
-  const cells=q.symbols.map(s=>chord(s,pc))
+  if(focus)saveLessonScore(focus.index,ok)
+  const cells=steps(q,q.symbols,pc)
   const diff=options[index].findIndex((s,k)=>s!==q.symbols[k])
-  const correction=ok?'':`At ${((q.times[diff]-q.times[0])/rate).toFixed(1)}s, you chose ${chord(options[index][diff],pc).name}. Listen for ${cells[diff-1].name} → ${cells[diff].name}. `
+  const correction=ok?'':`At ${((q.times[diff]-q.times[0])/rate).toFixed(1)}s, you chose ${steps(q,options[index],pc)[diff].name}. Listen for ${diff?cells[diff-1].name+' → ':''}${cells[diff].name}. `
   $('sqScore').textContent=history.filter(x=>x.ok).length+' correct'
-  $('sqKey').parentElement.textContent=names[pc]+(q.key.endsWith('m')?' minor':' major')+' reference'
+  $('sqKey').parentElement.textContent=names[pc]+' reference'
   $('sqPanel').innerHTML=`
-   <h3 role="status" class="${ok?'sqRight':'sqMiss'}">${ok?'Correct':'Listen again'} · ${cells.map(v=>v.name).join(' – ')}</h3>
+   <h3 role="status" class="${ok?'sqRight':'sqMiss'}">${ok?'Correct':'Listen again'} · ${q.answerLabel||cells.map(v=>v.name).join(' – ')}</h3>
    <div id="sqChords" class="chordStrip">${cells.map((c,i)=>`<button title="Replay this chord" data-step="${i}"><strong>${c.name}</strong><small>${c.symbol}</small><time>${((q.times[i]-q.times[0])/rate).toFixed(1)}s</time></button>`).join('')}</div>
    <div class="sqPlays">
-   <button class="primary" data-layer="mix">${icon('play',14)} Song + piano</button>
+   <button class="primary" data-layer="mix">${icon('play',14)} ${q.mix?'Mix':'Song'} + piano</button>
    <button class="pill" data-layer="piano">Piano only</button>
    ${ok?'':'<button class="pill" data-layer="guess">Your choice</button>'}
    </div>
@@ -221,18 +249,24 @@ const songQuestions=[
   silence()
   const {q,pc,options,rate}=current
   const song=catalog[q.track]
+  function option(seq){
+   if(!q.variants)return seq.map(v=>`<span>${chord(v,pc).name}<small>${v}</small></span>`).join('')
+   const label=q.variants.find(v=>v.symbols===seq).label
+   const pattern=steps(q,seq,pc).map(n=>n.symbol).join(' – ')
+   return `<span class="sqVariant"><b>${label}</b>${label===pattern?'':'<small>'+pattern+'</small>'}</span>`
+  }
   $('sqBody').innerHTML=`
    <div class="sqBar"><b>Clip ${history.length+1} / ${history.length+1+queue.length}</b><span id="sqScore">${history.filter(x=>x.ok).length} correct</span>${quizKeyMenu('sqKey',keyMode,true)}</div>
    <div class="sqDeck"><canvas id="sqCover" width="180" height="180" aria-hidden="true"></canvas>
-    <div><strong>${song.title}</strong><span>${song.artist}</span>
+    <div><strong>${song.title}</strong><span>${song.artist} · ${q.mix?'Lesson mix':'Recording'}</span>
     <div class="sqWave"><canvas id="sqWave" width="864" height="82" aria-hidden="true"></canvas><i id="sqHead"></i></div></div>
-    <div class="sqControls"><button id="sqListen" class="pill" data-layer="song">${icon('play',14)} Song only</button>
-    <span>${names[pc]}${q.key.endsWith('m')?' minor':' major'} · ${((q.times.at(-1)-q.times[0])/rate).toFixed(1)}s${rate===1?'':' · transposed'}</span></div>
+    <div class="sqControls"><button id="sqListen" class="pill" data-layer="song">${icon('play',14)} ${q.mix?'Mix only':'Song only'}</button>
+    <span>${names[pc]}${q.variants?' reference':q.key.endsWith('m')?' minor':' major'} · ${((q.times.at(-1)-q.times[0])/rate).toFixed(1)}s${rate===1?'':' · transposed'}</span></div>
    </div>
    <div id="sqPanel">
-    <h3>Which progression did you hear?</h3>
-    <p>Follow the chord changes in the recording. Choose the closest simple triads.</p>
-    <div class="sqChoices">${options.map((seq,i)=>`<button data-seq="${i}">${seq.map(v=>`<span>${chord(v,pc).name}<small>${v}</small></span>`).join('')}</button>`).join('')}</div>
+    <h3>${q.focus||"Which progression did you hear?"}</h3>
+    <p>${q.mix?'Which example did you hear? This mix uses the song’s drums with a new '+(q.melody?'melody.':'chord part.'):q.variants?'Which lesson example matches the original recording?':'Follow the chord changes in the recording. Choose the closest simple triads.'}</p>
+    <div class="sqChoices">${options.map((seq,i)=>`<button data-seq="${i}">${option(seq)}</button>`).join('')}</div>
     <small>After you choose, the same clip plays with piano on every change.</small>
    </div>`
   art($('sqCover'),q.track);wave()
@@ -252,7 +286,7 @@ const songQuestions=[
   try{
    const pack=await getAudio(q.track)
    if(session!==id)return
-   const [audio]=await Promise.all([decode64(pack.audio),pianoReady])
+   const [audio]=await Promise.all([q.mix?renderLessonMix(q,pack):decode64(pack.audio),pianoReady])
    if(id!==session||!dialog.open)return
    if(audio.duration<q.times.at(-1))throw Error('Short recording')
    decoded=audio
@@ -267,16 +301,17 @@ const songQuestions=[
   silence()
   const misses=history.filter(x=>!x.ok).map(x=>x.q)
   $('sqBody').innerHTML=`<h3>${history.length-misses.length} of ${history.length} correct</h3>
-   ${history.map(({q,ok})=>`<p class="sqResult"><strong>${catalog[q.track].title}</strong> ${ok?'Correct':'Review'} · ${q.symbols.join(' – ')}</p>`).join('')}
-   <div class="sqPlays">${misses.length?'<button class="primary" id="sqRetry">Retry missed clips</button>':''}<button class="pill" id="sqAgain">Five more songs</button></div>`
+   ${history.map(({q,ok})=>`<p class="sqResult"><strong>${catalog[q.track].title}</strong> ${ok?'Correct':'Review'} · ${q.answerLabel||q.symbols.join(' – ')}</p>`).join('')}
+   <div class="sqPlays">${misses.length?'<button class="primary" id="sqRetry">Retry missed clips</button>':''}<button class="pill" id="sqAgain">${focus?'Practice this lesson again':'Five more songs'}</button></div>`
   if(misses.length)$('sqRetry').onclick=()=>{history=[];queue=shuffle(misses);ask(queue.shift())}
-  $('sqAgain').onclick=()=>{history=[];queue=shuffleSet();ask(queue.shift())}
+  $('sqAgain').onclick=()=>{history=[];queue=focus?lessonSongSet(focus):shuffleSet();ask(queue.shift())}
  }
- function open(trackIndex){
-  show('Song quiz','<section id="songQuiz"><div id="sqBody"></div></section>')
+ function open(trackIndex,course){
+  focus=course
+  show(focus?'Lesson song quiz':'Song quiz','<section id="songQuiz"><div id="sqBody"></div></section>')
   history=[]
   const selected=shuffle(songQuestions.filter(q=>q.track===trackIndex))[0]
-  queue=shuffleSet(selected)
+  queue=focus?lessonSongSet(focus,trackIndex):shuffleSet(selected)
   dialog.addEventListener('close',()=>{
    session++;silence();decoded=null
    $('songQuiz')?.remove()
@@ -284,6 +319,6 @@ const songQuestions=[
   ask(queue.shift())
  }
  $('songQuizStart').onclick=()=>open()
- document.addEventListener('startSongQuiz',event=>open(event.detail?.track))
+ document.addEventListener('startSongQuiz',event=>open(event.detail?.track,event.detail?.course))
 })()
 

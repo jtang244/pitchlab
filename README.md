@@ -4,9 +4,13 @@
 
 Practice modes and chord progressions by ear. Start in **Learn** and choose one of 31 lessons. Compare the piano examples, take a quiz in all 12 keys or one selected key, then replay the answer with piano. Tap a chord change to hear just that transition.
 
-**Song quiz** plays five real recordings per set. Pick the progression you hear. The same section replays automatically with piano chords at the changes. Use **Song only**, **Piano only**, or tap a transition to practice it. After the set you can retry missed clips. The 26 passages from 12 songs use simplified triads. The reference key is for the excerpt, and extra passing notes and extensions are left out. The default uses the original recording. Other quiz keys change playback speed and pitch together.
+**Song quiz** plays five real recordings per set. Pick the progression you hear. The same section replays automatically with piano chords at the changes. Use **Song only**, **Piano only**, or tap a transition to practice it. After the set you can retry missed clips. The 48 passages from 26 songs use simplified triads. The reference key is for the excerpt, and extra passing notes and extensions are left out. The default uses the original recording. Other quiz keys change playback speed and pitch together.
 
-**Song examples** offers seven listening exercises per lesson, drawn from 20 CC0 recordings. Open a song to loop 7.8 seconds, solo a part, or add timed piano notes. Choose **Longer clip** for context. The notes are listening suggestions. Choose **Quiz this song** on supported recordings to start a set with that song. The separate lesson quizzes use generated clips to target specific patterns.
+**Song examples** offers ten listening exercises per lesson, drawn from 52 CC0 recordings. Open a song to loop 7.8 seconds, solo a part, or add timed piano notes. Choose **Longer clip** for context. The notes are listening suggestions. Choose **Quiz this song** on supported recordings to start a set with that song.
+
+In **Learn**, choose **Song quiz** for five clips focused on the lesson. **Recording** uses the original passage. **Lesson mix** pairs isolated drums from a recording with newly arranged parts that demonstrate the lesson pattern. Listen for the piano on the answer replay. Each lesson tracks your last ten answers.
+
+Open **Ear level** to test one skill or all 12. Each skill has five questions in different keys. You can resume unfinished tests in this browser. The overall estimate averages the latest completed score for each tested skill. Practice scores are separate.
 
 **Practice** includes a stem mixer for prepared passages in the built-in catalog. Imported audio stays in the browser tab. Progress is saved in this browser for this site, separately from other devices and local copies.
 
@@ -18,9 +22,9 @@ Separating new passages requires the optional local Studio server. Install NumPy
 
 ## Credits
 
-Open **Library → Music & model credits** for each source recording. The excerpts and prepared stems are made from [CC0](https://creativecommons.org/publicdomain/zero/1.0/) releases in the [FreePD archive](https://github.com/0lhi/FreePD) and HoliznaCC0’s [Power Pop!](https://freemusicarchive.org/music/holiznacc0/power-pop/), [Interstellar Pop Songs](https://freemusicarchive.org/music/holiznacc0/interstellar-pop-songs/) and [House of the Rising Sun](https://freemusicarchive.org/music/holiznacc0/house-of-the-rising-sun/). Part separation is approximate. The loop player hides parts with very little signal.
+Open **Library → Music & model credits** for each source recording. The excerpts and prepared stems are made from [CC0](https://creativecommons.org/publicdomain/zero/1.0/) releases in the [FreePD archive](https://github.com/0lhi/FreePD) and HoliznaCC0’s [Rock Montage](https://freemusicarchive.org/music/holiznacc0/rock-montage/), [Power Pop!](https://freemusicarchive.org/music/holiznacc0/power-pop/), [Interstellar Pop Songs](https://freemusicarchive.org/music/holiznacc0/interstellar-pop-songs/) and [House of the Rising Sun](https://freemusicarchive.org/music/holiznacc0/house-of-the-rising-sun/). Part separation is approximate. The loop player hides parts with very little signal.
 
-The site loads audio from this repository on demand. The standalone build embeds all 20 recordings for offline practice. No streaming account is needed. The CC0 dedication applies to the song recordings. The sampled piano and font have their own licenses.
+The site loads audio from this repository on demand. The standalone build embeds all 52 recordings for offline practice. No streaming account is needed. The CC0 dedication applies to the song recordings. The sampled piano and font have their own licenses.
 
 - [Salamander Grand Piano V2](https://github.com/Tonejs/audio/tree/master/salamander) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The exercises transpose and mix these samples.
 - [Inter](inter-OFL.txt) by The Inter Project Authors, SIL Open Font License 1.1.

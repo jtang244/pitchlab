@@ -186,7 +186,7 @@ function render(){
  <select aria-label="Choose lesson" id="lessonMenu">${lessons.map((l,k)=>'<option value="'+k+'" '+(k===i?'selected':'')+'>'+number(k)+' · '+l[1]+'</option>').join('')}</select>
  <div class="stepNav"><button id="prevLesson" aria-label="Previous lesson" ${i===0?'disabled':''}>${icon('prev',18)}</button><button id="nextLesson" aria-label="Next lesson" ${i===lessons.length-1?'disabled':''}>${icon('next',18)}</button></div></div>
  <div class="jacket"><div class="liner"><div class="kicker">PL–${number(i)} <span lang="ja">${['基礎','モード','コード進行','和音','モード奏法','借用和音','アレンジ'][groups.indexOf(group)]}</span></div>
- <h1>${title}</h1><p class="intro">${intro}</p><button id="openSongs">${icon('headphones',16)}7 song examples ${icon('down',15)}</button></div>
+ <h1>${title}</h1><p class="intro">${intro}</p><div class="lessonLaunch"><button id="lessonQuiz" class="primary">${icon("headphones",16)} Song quiz</button><button id="openSongs">${icon('headphones',16)}${songSets[i].length} song examples ${icon('down',15)}</button></div></div>
  <div class="album" aria-hidden="true"><div class="vinyl"></div><div class="sleeve pic${[0,2,1,3,0,1,2][groups.indexOf(group)]}"></div></div></div>
  <div class="instrument">
  <div class="panelTop"><div><span class="led"></span>Piano</div>
@@ -199,8 +199,11 @@ function render(){
  ${choices.map(([label,seq],k)=>`<button class="example" data-example="${k}"><b>${icon('play',15)}${icon('stop',14)}</b><strong>${label}</strong><span>${seq.split(' ').map((v,j)=>`<i class="${choices.some(c=>c[1].split(' ')[j]!==v)?'contrast':''}">${spellingInC[v]}<small>${v.replace(/[↓↑]/g,'').replace('V/3','V⁶').replace('I/5','I⁶₄')}</small></i>`).join('')}</span></button>`).join('')}
  </div>
  <section id="checkpoint"></section>
+ <section class="lessonSongBar"><div><b>Song quiz · ${title}</b><small id="lessonScore"></small></div><button id="quizSet" class="pill">Play 5 clips ${icon('next',15)}</button></section>
  <section id="songExamples"></section>
  ${saved?'':'<small>Progress is available for this tab only.</small>'}</article></div>`
+ updateLessonScore(i)
+ $('lessonQuiz').onclick=$('quizSet').onclick=()=>document.dispatchEvent(new CustomEvent('startSongQuiz',{detail:{course:{index:i,lesson:lessons[i],makeClip}}}))
  $('lessonMenu').onchange=()=>select(+$('lessonMenu').value)
  $('prevLesson').onclick=()=>select(i-1)
  $('nextLesson').onclick=()=>select(i+1)
@@ -226,7 +229,7 @@ function render(){
  })
  page.querySelectorAll('[data-lesson]').forEach(el=>el.onclick=()=>select(+el.dataset.lesson))
  page.querySelectorAll('[data-example]').forEach(el=>el.onclick=()=>listen(choices[+el.dataset.example][1],60,el,$('bassDemo')?.checked))
- lessonRecords(i,title,tasks[i],choices,(sequence,root,button)=>listen(sequence,root,button),pause)
+ lessonRecords(i,title,tasks[i],choices,(sequence,root,button)=>listen(sequence,root,button),pause,{index:i,lesson:lessons[i],makeClip})
  checkpoint()
 }
 function select(i){
@@ -458,6 +461,7 @@ $('practice').onclick=()=>{
  $('learn').classList.remove('active');$('practice').classList.add('active')
  waveform()
 }
+initLevels({lessons,makeClip,select})
 const progress=$('progress').onclick
 $('progress').onclick=()=>{
  progress()

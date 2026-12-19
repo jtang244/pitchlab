@@ -20,9 +20,41 @@ const catalog=[
  ['City Sunshine','Kevin MacLeod','Upbeat',16,'Cm','0:C 2:C 4:C 6:C','Hold C while the high notes shift. Test E♭ and E over the low part and compare the two colors.'],
  ['Retro Synths','HoliznaCC0','power-pop',16,'Em','0:E 4:G 6:D','Follow the low synth. Sing E through the opening pulse, then match G and D in the second half.'],
  ['Inspiration','Rafael Krux','Upbeat',10,'F','0:F 4:G 6:C','Listen to the F sound, then try G and C near the end. Sing the last note before the piano does.'],
- ['Funky Pop','HoliznaCC0','power-pop',16,'Em','0:E 1.25:A 4:E 5.5:A','Match the short E and A sounds. Tap the beat while you alternate between those notes.']
-].map(([title,artist,collection,at,key,notes,cue])=>{
- const id=title.toLowerCase().replaceAll(' ','-')
+ ['Funky Pop','HoliznaCC0','power-pop',16,'Em','0:E 1.25:A 4:E 5.5:A','Match the short E and A sounds. Tap the beat while you alternate between those notes.'],
+ ["3 am West End", "statusq", "Electronic", 19, "Fm", "0:F 1:Eb 2.2:Ab 5:F", "Try following F down to E♭ and then up to A♭. Check where the figure starts again.", "3-am-west-end"],
+ ["50 Over The Speed Limit", "HoliznaCC0", "power-pop", 19, "Em", "0:E 2:E 4:G 6:C", "Sing E against the synth, then try G. Listen for the short C sound near the end.", "50-over-the-speed-limit"],
+ ["A Small Town On Pluto", "HoliznaCC0", "power-pop", 19, "F", "0:F 2.5:G 5:F", "Track the back and forth movement between F and G. Compare the thirds of the two chords.", "a-small-town-on-pluto-1"],
+ ["Americana", "HoliznaCC0", "rock-montage", 19, "E", "0:E 3:Gb 4:E", "Hold E under the guitar. Listen for the brief F♯ sound and the return to E.", "americana-1"],
+ ["Back In The 80s", "HoliznaCC0", "power-pop", 19, "G", "0:G 1:C 4:G", "Hum G under the whole loop. Listen for C above it while the bass changes.", "back-in-the-80s"],
+ ["Bouncing", "HoliznaCC0", "power-pop", 19, "G", "0:G 1:C 5:G", "Match the G chord and follow the shift to C. Hear how the third changes on the way back.", "bouncing"],
+ ["Classic", "HoliznaCC0", "rock-montage", 19, "E", "0:E 2:E 4:E 6:E", "Keep E steady while the guitar changes color. Compare G and G♯ near the end.", "classic"],
+ ["Dear Mr Super Computer", "HoliznaCC0", "power-pop", 19, "Em", "0:E 2:E 4:C 6:D", "Test E and G together before the synth shifts. Try C and D over the second half.", "dear-mr-super-computer"],
+ ["Drama", "HoliznaCC0", "power-pop", 19, "Abm", "0:Ab 2:Db 4:Ab", "Check A♭ against the low part. Try D♭ when the harmony moves away, then sing the return.", "drama"],
+ ["From Page to Practice", "Bryan Teoh", "Upbeat", 19, "A", "0:A 2:A 4:A", "Play A and E. Add C, then C♯, and listen for the third over that open fifth.", "from-page-to-practice"],
+ ["Funshine", "Kevin MacLeod", "Upbeat", 19, "D", "0:D 2:D 5:G 6:D", "Sing the open fifth D to A. Listen for a change under the melody around the G sound.", "funshine"],
+ ["Grunge", "HoliznaCC0", "rock-montage", 19, "Bm", "0:B 2:F 4:E 5:B", "Hum B, then try the distant F sound against the distorted guitar. Follow its step down to E.", "grunge"],
+ ["Happy Whistling Ukulele", "Rafael Krux", "Upbeat", 19, "C", "0:C 2:E 3:C 5:F", "Pick out C underneath the whistle, then check E and F against the moving line.", "happy-whistling-ukulele"],
+ ["Happy Dance", "HoliznaCC0", "power-pop", 19, "E", "0:E 2:E 5:A", "Try G♯ over the opening E and C over A. Which note makes the second chord sound minor?", "happy-dance-2"],
+ ["Hear What They Say", "Kevin MacLeod", "Electronic", 19, "B", "0:B 2:Gb 3:B 5:B", "Check the B and F♯ relationship. Hum the fifth under the beat while tracking the lower part.", "hear-what-they-say"],
+ ["Hippety Hop", "Alexander Nakarada", "Electronic", 19, "Bm", "0:B 1:D 4:Db 7:Gb", "Try B and D over the opening figure. Sing the move from D to C♯ before playing the second half.", "hippety-hop"],
+ ["Jams", "HoliznaCC0", "rock-montage", 19, "Am", "0:A 1:E 3:A 4:E", "Follow the A and E sounds under the riff. Test G against both.", "jams"],
+ ["Jupiter", "HoliznaCC0", "interstellar-pop-songs", 19, "Abm", "0:Ab 2:Ab 4:B", "Find the repeating A♭. Try B a minor third above it and listen for that shape.", "jupiter"],
+ ["Mars", "HoliznaCC0", "interstellar-pop-songs", 19, "Em", "0:E 1:B 2:E 5:B", "Follow E down to B and back. Compare the two minor thirds G and D on the keyboard.", "mars-4"],
+ ["Mercury", "HoliznaCC0", "interstellar-pop-songs", 19, "Bb", "0:Bb 1:C 3:Bb 4:C", "Contrast B♭ with C. Listen for the difference between a chord root and a melody note over it.", "mercury-1"],
+ ["Mutant Club", "HoliznaCC0", "power-pop", 19, "Abm", "0:Ab 1:B 2:Ab 5:Ab", "Hold A♭ under the electronic pulse. Match the B sound before it drops back.", "mutant-club"],
+ ["Pickled Pink", "Kevin MacLeod", "Upbeat", 19, "G", "0:G 2:C 5:G", "Sing G, then C, then G. Listen for the common note when the harmony changes.", "pickled-pink"],
+ ["Pluto (yes Pluto too)", "HoliznaCC0", "interstellar-pop-songs", 19, "Abm", "0:Ab 1:A 2:Ab 3:Gb", "Compare A♭ and A over the synth. Check whether the half step sounds stable or passing.", "pluto-yes-pluto-too"],
+ ["Punk", "HoliznaCC0", "rock-montage", 19, "Gb", "0:Gb 3:A 7:Gb", "Listen for the jump from F♯ to A. Try humming the guitar roots without the beat.", "punk"],
+ ["Relaxing Ballad", "Alexander Nakarada", "Upbeat", 19, "F", "0:Bb 1:C 2:F 5:D", "Follow B♭ and C toward F. Try D minor when the phrase moves away again.", "relaxing-ballad"],
+ ["Retro Soundtrack", "HoliznaCC0", "power-pop", 19, "C", "0:C 2:E 5:D", "Start with C and test E against the synth. Listen for the change toward D near the end.", "retro-soundtrack"],
+ ["Saturn", "HoliznaCC0", "interstellar-pop-songs", 19, "Cm", "0:C 2:C 4:Ab 5:C", "Try holding C through the low A♭ sound. Follow the shared notes back into C minor.", "saturn-1"],
+ ["Screen Saver", "Kevin MacLeod", "Upbeat", 19, "Bb", "0:Bb 2:Bb 4:Bb", "Sing B♭, D and F in turn. Which is easiest to keep steady through the changing texture?", "screen-saver"],
+ ["Still Pickin", "Kevin MacLeod", "Upbeat", 19, "G", "0:G 1:D 4:G 6:D", "Sing G and D under the picking. Try B and B♭ to test the chord quality.", "still-pickin"],
+ ["transcendental earth people", "HoliznaCC0", "power-pop", 19, "D", "0:D 2:D 4:D 7:A", "Hum D against the guitar. Listen for the fifth A and match it as the harmony shifts.", "transcendental-earth-people"],
+ ["Uranus", "HoliznaCC0", "interstellar-pop-songs", 19, "Fm", "0:F 1:Ab 3:Db 4:Ab 5:Bb", "Try F then A♭. Listen for D♭ and test how long A♭ fits across the following change.", "uranus-1"],
+ ["Venus", "HoliznaCC0", "interstellar-pop-songs", 19, "Gb", "0:Gb 1:Eb 2:Ab 6:E", "Follow the change into A♭ minor. Check where E takes over underneath the upper notes.", "venus-2"]
+].map(([title,artist,collection,at,key,notes,cue,slug])=>{
+ const id=slug||title.toLowerCase().replaceAll(' ','-')
  const pitch=n=>['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'].indexOf(n==='F#'?'Gb':n)
  const source=artist==='HoliznaCC0'
   ?'https://freemusicarchive.org/music/holiznacc0/'+collection+'/'+id+'/'

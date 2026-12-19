@@ -44,9 +44,9 @@ const {pathToFileURL}=require('node:url')
    await p.click('[data-seq="'+(wrong?(correct+1)%3:correct)+'"]')
    assert.equal(await p.locator(wrong?'.sqMiss':'.sqRight').count(),1)
    const played=await get(),rate=hits[0].rate
-   const tonic=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'].indexOf(q.key.replace('m',''))
+   const tonic=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'].indexOf(q.key.replace('m','').replace('F#','Gb'))
    assert(tonic>=0)
-   const steps={I:0,i:0,'♭II':1,ii:2,'♭III':3,iii:4,IV:5,iv:5,V:7,'♭VI':8,vi:9,'♭VII':10}
+   const steps={I:0,i:0,'♭II':1,ii:2,II:2,'♭III':3,iii:4,IV:5,iv:5,V:7,v:7,'♭VI':8,vi:9,'♭VII':10}
    assert.equal(played.length,1+q.symbols.length*4)
    assert.equal(played[0].from,hits[0].from)
    assert.equal(played[0].duration,hits[0].duration)
@@ -116,7 +116,7 @@ const {pathToFileURL}=require('node:url')
    await instrument()
    seen.clear()
    await p.waitForSelector('#begin')
-   for(let s=0;s<6;s++){
+   for(let s=0;s<Math.ceil(meta.length/5)+1;s++){
     const songs=new Set()
     for(let i=0;i<5;i++){
      await reset()

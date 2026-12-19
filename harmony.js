@@ -154,5 +154,8 @@ function voiceOptions(){
   const guide=document.createElement('button')
   guide.className='pill';guide.textContent='Chord notation';guide.onclick=openNotation
   box.append(guide)
+  const quiz=document.createElement('button')
+  quiz.className='pill';quiz.textContent='Inversion quiz';quiz.onclick=()=>openInversionQuiz()
+  box.append(quiz)
  }
 }

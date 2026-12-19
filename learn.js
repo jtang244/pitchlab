@@ -194,7 +194,7 @@ function render(){
  <label class="tempo">Speed<select aria-label="Example speed" id="tempo">${[.5,.75,1,1.25].map(t=>'<option value="'+t+'" '+(t===tempo?'selected':'')+'>'+t+'×</option>').join('')}</select></label></div></div>
  ${keyboard(i)}
  </div>
- <div class="demoLabel"><strong>Listen & compare</strong><button id="notationGuide">${icon("book",15)} Chord notation</button></div>
+ <div class="demoLabel"><strong>Listen & compare</strong><div class="figLinks"><button id="inversionQuiz">Inversion quiz</button><button id="notationGuide">${icon("book",15)} Chord notation</button></div></div>
  <div class="examples">
  ${choices.map(([label,seq],k)=>`<button class="example" data-example="${k}"><b>${icon('play',15)}${icon('stop',14)}</b><strong>${label}</strong><span>${seq.split(' ').map((v,j)=>`<i class="${choices.some(c=>c[1].split(' ')[j]!==v)?'contrast':''}">${spellingInC[v]}<small>${romanSymbol(v)}</small></i>`).join('')}</span></button>`).join('')}
  </div>
@@ -203,6 +203,7 @@ function render(){
  <section id="songExamples"></section>
  ${saved?'':'<small>Progress is available for this tab only.</small>'}</article></div>`
  $('notationGuide').onclick=openNotation
+ $('inversionQuiz').onclick=()=>openInversionQuiz()
  updateLessonScore(i)
  $('lessonQuiz').onclick=$('quizSet').onclick=()=>document.dispatchEvent(new CustomEvent('startSongQuiz',{detail:{course:{index:i,lesson:lessons[i],makeClip}}}))
  $('lessonMenu').onchange=()=>select(+$('lessonMenu').value)

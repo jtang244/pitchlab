@@ -4,7 +4,9 @@
 
 Practice modes and chord progressions by ear. Start in **Learn** and choose one of 31 lessons. Compare the piano examples, take a quiz in all 12 keys or one selected key, then replay the answer with piano. Tap a chord change to hear just that transition.
 
-Open **Learn → Chord notation** beside **Listen & compare** to hear a chord, its bass or the individual notes in sequence. Try V⁶ (G/B) in C major. B is the bass and G is a sixth above it. Compare V⁶₄ (G/D), then practice all seven triad and seventh-chord positions in the review.
+Choose **Learn → Inversion quiz** to identify the highlighted chord’s bass position in a four-chord piano progression. Try seven clips in one key or shuffle keys. Choose major, natural minor, harmonic minor or all scales. Select triads or seventh chords to focus the exercise. The piano arrangements keep the upper voices fixed when comparing answers. Use **Bass only**, **Play slowly** or **Hear your choice**, then retry missed questions.
+
+Open **Learn → Chord notation** beside **Listen & compare** to hear a chord, its bass or the individual notes in sequence. Use the Scale menu to compare v⁶ (Em/G) in A natural minor with V⁶ (E/G♯) in A harmonic minor. Try V⁶ (G/B) in C major. B is the bass and G is a sixth above it. Compare V⁶₄ (G/D), then practice all seven triad and seventh-chord positions in the review.
 
 Chord labels pair the Roman numeral with the chord in the current key. In D major, I (D) → V (A) → vi (Bm) → IV (G) follows the same pattern as I (C) → V (G) → vi (Am) → IV (F) in C major. Slash chords show the root first and the bass after the slash.
 

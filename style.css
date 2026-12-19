@@ -764,3 +764,44 @@ dialog:has(#notation){width:min(635px,96%)}
  #course #notationGuide{font-size:12px}
  #notation .figTitle{font-size:13px}
 }
+.figLinks,.figSelectors,.invMeta,#invOptions button{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.figLinks{flex-wrap:wrap}
+#course #inversionQuiz{background:var(--blue);color:white;border:0;border-radius:3px;font-size:14px;padding:8px 12px;font-weight:650}
+dialog:has(#invQuiz){width:min(600px,96%)}
+.figSelectors{margin:12px 0;justify-content:flex-start;flex-wrap:wrap;gap:8px}
+.figSelectors label{display:grid;flex:1;gap:5px;font-weight:650;font-size:13px}
+.figSelectors select,#notation #figKey{font-size:14px;border:1px solid var(--line);color:var(--ink);background:transparent;border-radius:3px;padding:8px 4px;min-height:39px;width:100%}
+#notation #figQuiz{margin-top:12px;color:var(--blue);border-color:var(--blue)}
+.invMeta{margin:20px 0 10px;font-size:14px}
+#invPath{display:grid;grid-template-columns:repeat(4,1fr);background:var(--ink);border:4px solid var(--ink);color:var(--paper);margin-bottom:12px}
+#invPath div{display:grid;justify-items:center;gap:5px;padding:12px 0;border-bottom:4px solid transparent}
+#invPath small,#invPlaying{font:12px var(--mono);color:inherit}
+#invPath strong{font:700 25px Georgia,serif}
+#invPath .target{background:#ff683e;color:#101010}
+#invPath .active{border-color:#70fbe9;box-shadow:inset 0 0 0 2px #70fbe9}
+#invQuiz .pill,#invQuiz .primary{padding:10px 12px;font-size:14px}
+#invQuiz h3{font-size:19px;margin:20px 0 12px}
+#invOptions{display:grid;gap:6px}
+#invOptions button{color:var(--ink);background:none;border:1px solid var(--line);border-radius:3px;padding:12px;font-size:15px}
+#invOptions button span{font-weight:650;color:var(--blue)}
+#invOptions button:enabled:hover{border-color:var(--blue)}
+#invOptions button.right{background:#d7efdc;opacity:1;border-color:#137558}
+#invOptions button.miss{background:#ffdfd8;opacity:1;border-color:#bd3515}
+#invPlaying{display:block;margin-top:10px}
+@media(max-width:560px){
+ .demoLabel:has(.figLinks){flex-direction:column;align-items:flex-start;gap:8px}
+ .figLinks{width:100%}
+ #invQuiz .pill,#invQuiz .primary{font-size:12px;padding:10px 7px}
+ #invPath span{font-size:13px}
+ #invPath strong{font-size:21px}
+ .figSelectors select{font-size:13px}
+ .figSelectors label{min-width:75px}
+ #invQuiz .figSelectors{display:grid;grid-template-columns:minmax(124px,1fr) 65px 80px;gap:6px}
+ #invQuiz .figSelectors label{min-width:0}
+ #invQuiz .figSelectors select{font-size:12px;padding-inline:2px}
+ #notation .figSelectors label:last-child{flex:1.7}
+}
+@media(max-width:360px){
+ #invQuiz .figSelectors{grid-template-columns:1fr 1fr}
+ #invQuiz .figSelectors label:first-child{grid-column:1/-1}
+}

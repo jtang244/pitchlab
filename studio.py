@@ -2,6 +2,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from threading import Lock,Timer
 import webbrowser
 from separate import base,sr,length,np,separate
+from isolation import isolate
 origin='http://127.0.0.1:18746'
 gate=Lock()
 class Studio(BaseHTTPRequestHandler):
@@ -22,7 +23,7 @@ class Studio(BaseHTTPRequestHandler):
    return self.send_error(403)
   samples=np.frombuffer(self.rfile.read(length*8),dtype='<f4').reshape(2,length)
   with gate:
-   parts=separate(samples).mean(1)
+   parts=isolate(separate(samples).mean(1))
   self.reply('application/octet-stream',parts.astype('<f4').tobytes())
 if __name__=='__main__':
  server=ThreadingHTTPServer(('127.0.0.1',18746),Studio)

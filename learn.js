@@ -358,7 +358,7 @@ function checkpoint(){
  box.innerHTML+=`<div class="checkTitle"><h3>${review?'Review':name}</h3><small>${review?'':step+' / '+goal+' correct · '}Tonic ${root}</small></div>
  <div class="courseActions"><button class="pill" id="againSound">${icon('play',15)} Replay clip</button><label class="bassToggle"><input type="checkbox" id="slower">Slower</label></div>
  <p>${answered?'':'Which example did you hear?'}</p>
- <div class="courseActions">${options.map(([label],k)=>`<button class="pill" data-choice="${k}" ${answered?'disabled':''}>${label}</button>`).join('')}</div>`
+ <div class="courseActions">${options.map(([label,seq],k)=>`<button class="pill" data-choice="${k}" ${answered?'disabled':''}>${choiceText(label,makeClip(seq,clip.root,0,[1]))}</button>`).join('')}</div>`
  keyPicker()
  if(answered)$('lessonKey').parentElement.remove()
  $('againSound').onclick=()=>replayClip(clip,$('againSound'))
@@ -407,8 +407,8 @@ function checkpoint(){
  explain.className='solution'
  explain.innerHTML=`<h3 role="status">${correct?'Correct · ':'Answer · '}${right[0]}</h3>
  <p>${right[2]}</p>
- <p class="keyMap">${clip.isChord?'Chords':'Notes'} in ${root} · ${clip.events.map(e=>e.name).join(' → ')}</p>
- <div id="answerStrip" class="chordStrip">${clip.events.map((v,k)=>`<button aria-label="Hear ${v.name} at ${(v.offset/(challenge.slow ? .72 : 1)).toFixed(1)} seconds"><strong>${v.name}</strong><small>${v.symbol}</small><time>${(v.offset/(challenge.slow ? .72 : 1)).toFixed(1)}s</time></button>`).join('')}</div>
+ <p class="keyMap">${clip.isChord?'Chords':'Notes'} in ${root} · ${clip.isChord?chordLine(clip.events):clip.events.map(e=>e.name).join(' → ')}</p>
+ <div id="answerStrip" class="chordStrip">${clip.events.map((v,k)=>`<button aria-label="Hear ${clip.isChord?chordPair(v):v.name} at ${(v.offset/(challenge.slow ? .72 : 1)).toFixed(1)} seconds"><strong>${v.name}</strong><small>${v.symbol}</small><time>${(v.offset/(challenge.slow ? .72 : 1)).toFixed(1)}s</time></button>`).join('')}</div>
  <div class="courseActions"><button class="pill" id="withPiano">${icon('play',14)} Clip + piano</button>
  <button class="pill" id="pianoOnly">${icon('play',14)} Piano only</button>
  ${!correct?'<button class="pill" id="compareWrong">'+icon('play',14)+' Your choice · '+options[pick][0]+'</button>':''}</div>

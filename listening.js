@@ -110,20 +110,35 @@ function lessonRecords(i,title,task,choices,listen,pause,course){
     cycle++
    }
   }
-  function play(mode){
+  function play(mode,switching=false){
+   const keep=switching&&playing==='loop'
+   const previous=keep?sources.shift():null
+   const clock=keep?start:ctx.currentTime+.065
+   if(keep)cancelAnimationFrame(frame)
+   else {
    pause();halt();ctx.resume()
+   }
    playing=mode
    const loop=mode==='loop',src=ctx.createBufferSource()
    src.buffer=loop&&part>=0?parts[part]:full
    length=loop?7.8:full.duration
    const from=loop&&part===-1?song.time:0
    const gain=ctx.createGain()
-   gain.gain.value=loop&&part>=0?Math.min(4,.085/partLevel(src.buffer)):.91
+   gain.gain.value=loop&&part>=0?soloLevel(src.buffer):.91
    src.connect(gain).connect(master)
    src.loop=loop;src.loopStart=from;src.loopEnd=from+length
-   start=ctx.currentTime+.065
-   src.onended=halt;src.start(start,from);sources.push(src)
-   if(loop&&guide){cycle=0;schedule();timer=setInterval(schedule,200)}
+   start=clock
+   if(keep){
+    const when=Math.max(clock,ctx.currentTime+.018)
+    previous.onended=null
+    previous.fade.gain.setTargetAtTime(0,when,.006)
+    previous.stop(when+.045)
+    const level=gain.gain.value
+    gain.gain.value=0;gain.gain.setTargetAtTime(level,when,.006)
+    src.start(when,from+(when-clock)%length)
+   }else src.start(start,from)
+   src.fade=gain;src.onended=halt;sources.unshift(src)
+   if(loop&&guide&&!keep){cycle=0;schedule();timer=setInterval(schedule,200)}
    if(loop)$('playPassage').innerHTML=icon('stop',15)+'Stop loop'
    else $('excerpt').textContent='Stop clip'
    $('loopState').textContent=loop?(part<0?'Full mix':partNames[part])+(guide?' + guide':''):'Longer clip'
@@ -164,14 +179,14 @@ function lessonRecords(i,title,task,choices,listen,pause,course){
     if(disposed)return
     full=audio;parts=stems
     for(const n of [-1,1,3,4,5,0,2]){
-     if(n>=0&&partLevel(parts[n])<.004)continue
+     if(n>=0&&partLevel(parts[n])<.003)continue
      const btn=document.createElement('button')
      btn.className='pill';btn.textContent=n===-1?'Full mix':partNames[n]
      btn.setAttribute('aria-pressed',n===part)
      btn.onclick=()=>{
       part=n
       for(const b of $('partsRow').children)b.setAttribute('aria-pressed',btn===b)
-      play('loop')
+      play('loop',true)
      }
      $('partsRow').append(btn)
     }

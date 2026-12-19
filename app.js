@@ -198,7 +198,7 @@ function round(){
  $('focusParts').hidden=!harmony()
  $('focusParts').open=false
  $('hint').textContent=['Listen for a higher or lower version of the original.','How far did the recording move from its original pitch?','Compare the loudness of the two recordings.','Hum the home note, then listen for the notes that give the melody its color.','Follow the lowest note of each chord. Listen for where the minor chords land.','Listen to the chord, then hear its three notes separately.','Which chord tone is lowest? Listen for the root, third or fifth.'][mode]
- $('answers').innerHTML=modes[mode][2].map((name,i)=>`<button class="answer">${mode===1||harmony()?'':icon(['up','same','lower'][i],32)}${name}<kbd>${i+1}</kbd></button>`).join('')
+ $('answers').innerHTML=modes[mode][2].map((name,i)=>`<button class="answer">${mode===1||harmony()?'':icon(['up','same','lower'][i],32)}${mode===4?progressionText(i):name}<kbd>${i+1}</kbd></button>`).join('')
  Array.from($('answers').children).forEach((el,i)=>el.onclick=()=>guess(i))
  $('bottom').innerHTML='<kbd>Space</kbd> Play both clips'
  voice=0;voiceOptions();if(buffer)prepare()
@@ -218,7 +218,7 @@ function guess(i){
  if(j===answer)el.classList.add('correct')
  else if(j===i)el.classList.add('wrong')
  })
- $('question').textContent=harmony()?(ok?'Correct! +100 pts':'Answer · '+lesson[answer][0]):ok?'Correct! +100 pts':'The answer was '+modes[mode][2][answer].toLowerCase()+'.'
+ $('question').textContent=harmony()?(ok?'Correct! +100 pts':'Answer · '+(mode===4?progressionText(answer):lesson[answer][0])):ok?'Correct! +100 pts':'The answer was '+modes[mode][2][answer].toLowerCase()+'.'
  $('hint').textContent=mode===2?['The second clip was louder by 3.7 dB.','Both clips had the same volume.','The second clip was softer by 3.7 dB.'][answer]:delta?'The second clip was '+Math.abs(delta)+' semitone'+(Math.abs(delta)>1?'s':'')+(delta>0?' higher.':' lower.'):'Both clips had the same pitch.'
  if(harmony())explain(answer)
  if(mode===4)progressionKey()

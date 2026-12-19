@@ -30,6 +30,9 @@ const {pathToFileURL}=require('node:url')
   console.log('Guide schedule',hits)
   assert.equal(hits[0][0],true)
   assert(Math.abs(hits[5][1]-hits[1][1]-7.8)<.001)
+  await p.click('#partsRow button:nth-child(2)')
+  const switched=await p.evaluate(()=>window.hits.filter(h=>h[0]).at(-1))
+  assert(Math.abs(switched[2]-(switched[1]-hits[0][1])%7.8)<.002,'part switch lost loop position')
   await p.click('#nextSong')
   await p.waitForSelector('#playPassage:enabled')
   await p.setViewportSize({width:375,height:812})
@@ -50,6 +53,18 @@ const {pathToFileURL}=require('node:url')
   await p.click('#mixer')
   await p.click('[data-part="1"] .solo')
   assert.equal(await p.innerText('#listen'),'Stop loop')
+  await p.waitForFunction(()=>mixGains[1].gain.value>.1&&mixGains.every((g,i)=>i===1||g.gain.value<.001))
+  await p.click('#resetMix')
+  await p.waitForFunction(()=>mixSources.at(-1).buffer===buffer&&mixGains.at(-1).gain.value>.99&&mixGains.slice(0,-1).every(g=>g.gain.value<.001))
+  assert.deepEqual(await p.evaluate(()=>{
+   const before=[reference,lesson]
+   reference={root:62,minor:false};lesson=majorLoops
+   const major=progressionText(0)
+   reference={root:69,minor:true};lesson=minorLoops
+   const minor=progressionText(1)
+   ;[reference,lesson]=before
+   return [major,minor]
+  }),['I (D) → V (A) → vi (Bm) → IV (G)','i (Am) → ♭VII (G) → ♭VI (F) → V (E)'])
   await p.click('#close')
   await p.click('#learn')
   const result=await p.evaluate(async()=>{

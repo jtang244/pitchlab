@@ -203,7 +203,7 @@ const songQuestions=[
   const {q,options,pc,rate}=current
   current.pick=index
   const ok=options[index]===q.symbols
-  history.push({q,ok})
+  history.push({q,ok,pc})
   let record={right:0,played:0}
   try{
    record=JSON.parse(localStorage.pitchlabSongs||'null')||record
@@ -217,7 +217,7 @@ const songQuestions=[
   $('sqScore').textContent=history.filter(x=>x.ok).length+' correct'
   $('sqKey').parentElement.textContent=names[pc]+' reference'
   $('sqPanel').innerHTML=`
-   <h3 role="status" class="${ok?'sqRight':'sqMiss'}">${ok?'Correct':'Listen again'} · ${q.answerLabel||cells.map(v=>v.name).join(' – ')}</h3>
+   <h3 role="status" class="${ok?'sqRight':'sqMiss'}">${ok?'Correct':'Listen again'} · ${q.melody?q.answerLabel:chordLine(cells)}</h3>
    <div id="sqChords" class="chordStrip">${cells.map((c,i)=>`<button title="Replay this chord" data-step="${i}"><strong>${c.name}</strong><small>${c.symbol}</small><time>${((q.times[i]-q.times[0])/rate).toFixed(1)}s</time></button>`).join('')}</div>
    <div class="sqPlays">
    <button class="primary" data-layer="mix">${icon('play',14)} ${q.mix?'Mix':'Song'} + piano</button>
@@ -226,7 +226,7 @@ const songQuestions=[
    </div>
    <label class="sqVolume">Piano volume <input type="range" id="sqVolume" min="0" max="140" value="${Math.round(volume*100)}"></label>
    <p>${correction}${q.tip}</p>
-   <div class="sqPlays sqJoins"><b>Replay a change</b>${cells.slice(1).map((v,i)=>`<button class="pill ${i+1===diff?'sqFix':''}" data-transition="${i}">${cells[i].name} → ${v.name}</button>`).join('')}</div>
+   <div class="sqPlays sqJoins"><b>Replay a change</b>${cells.slice(1).map((v,i)=>`<button class="pill ${i+1===diff?'sqFix':''}" data-transition="${i}">${q.melody?cells[i].name:chordPair(cells[i])} → ${q.melody?v.name:chordPair(v)}</button>`).join('')}</div>
    <div class="sqFoot"><small>Tap a chord to replay it with the song.</small><button class="primary" id="sqNext">${queue.length?'Next song':'See results'} ${icon('next',16)}</button></div>`
   $('sqVolume').oninput=e=>{
    volume=Number(e.target.value)/100
@@ -250,9 +250,9 @@ const songQuestions=[
   const {q,pc,options,rate}=current
   const song=catalog[q.track]
   function option(seq){
-   if(!q.variants)return seq.map(v=>`<span>${chord(v,pc).name}<small>${v}</small></span>`).join('')
+   if(!q.variants)return seq.map(v=>`<span class="romanPair"><small>${v}</small>${chord(v,pc).name}</span>`).join('')
    const label=q.variants.find(v=>v.symbols===seq).label
-   const pattern=steps(q,seq,pc).map(n=>n.symbol).join(' – ')
+   const pattern=q.melody?steps(q,seq,pc).map(n=>n.symbol).join(' – '):chordLine(steps(q,seq,pc))
    return `<span class="sqVariant"><b>${label}</b>${label===pattern?'':'<small>'+pattern+'</small>'}</span>`
   }
   $('sqBody').innerHTML=`
@@ -301,7 +301,7 @@ const songQuestions=[
   silence()
   const misses=history.filter(x=>!x.ok).map(x=>x.q)
   $('sqBody').innerHTML=`<h3>${history.length-misses.length} of ${history.length} correct</h3>
-   ${history.map(({q,ok})=>`<p class="sqResult"><strong>${catalog[q.track].title}</strong> ${ok?'Correct':'Review'} · ${q.answerLabel||q.symbols.join(' – ')}</p>`).join('')}
+   ${history.map(({q,ok,pc})=>`<p class="sqResult"><strong>${catalog[q.track].title}</strong> ${ok?'Correct':'Review'} · ${q.melody?q.answerLabel:chordLine(steps(q,q.symbols,pc))}</p>`).join('')}
    <div class="sqPlays">${misses.length?'<button class="primary" id="sqRetry">Retry missed clips</button>':''}<button class="pill" id="sqAgain">${focus?'Practice this lesson again':'Five more songs'}</button></div>`
   if(misses.length)$('sqRetry').onclick=()=>{history=[];queue=shuffle(misses);ask(queue.shift())}
   $('sqAgain').onclick=()=>{history=[];queue=focus?lessonSongSet(focus):shuffleSet();ask(queue.shift())}

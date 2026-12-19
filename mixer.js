@@ -65,6 +65,12 @@ function partLevel(part){
  for(let i=0;i<x.length;i+=8)power+=x[i]*x[i]
  return Math.sqrt(power*8/x.length)
 }
+function soloLevel(part){
+ const data=part.getChannelData(0)
+ let peak=.001
+ for(const v of data)peak=Math.max(peak,Math.abs(v))
+ return Math.min(5,.09/Math.max(.001,partLevel(part)),.94/peak)
+}
 function mixer(){
  if(!buffer)return
  const bundled=catalog[track],limit=Math.max(0,buffer.duration-7.8)
@@ -80,15 +86,17 @@ function mixer(){
  player.volume=+$('level').value/100
  player.onplay=haltMix
  dialog.addEventListener('close',()=>{player.pause();if(fileURL)URL.revokeObjectURL(fileURL)},{once:true})
- let parts=[],solo=-1,muted=new Set(),from=bundled?.time??Math.min(references[track].time,limit)
+ let parts=[],boost=[],positionStart=0,solo=-1,muted=new Set(),from=bundled?.time??Math.min(references[track].time,limit)
  if(mixCache?.track===track)from=mixCache.from
  function refresh(){
+  const original=solo<0&&!muted.size
+  mixGains[parts.length]?.gain.setTargetAtTime(original?1:0,ctx.currentTime,.012)
   document.querySelectorAll('.channel').forEach(row=>{
    const i=+row.dataset.part,on=solo<0?!muted.has(i):solo===i
    row.classList.toggle('quiet',!on)
    row.querySelector('.solo').setAttribute('aria-pressed',solo===i)
    row.querySelector('.mute').setAttribute('aria-pressed',muted.has(i))
-   mixGains[i]?.gain.setTargetAtTime(on?1:0,ctx.currentTime,.012)
+   mixGains[i]?.gain.setTargetAtTime(on&&!original?(solo===i?boost[i]:1):0,ctx.currentTime,.012)
   })
  }
  function resetMix(){solo=-1;muted.clear();refresh()}
@@ -104,17 +112,17 @@ function mixer(){
    const result=mixCache?.track===track&&mixCache.from===position?mixCache.parts:
     bundled&&bundled.time===position?await Promise.all(currentPack.stems.map(decode64)):await extract(buffer,position)
    if(id!==mixerId)return
-   parts=result;mixCache={track,from:position,parts}
+   parts=result;boost=parts.map(soloLevel);positionStart=position;mixCache={track,from:position,parts}
    $('state').textContent='';$('listen').disabled=false
    for(const i of [3,1,0,4,5,2]){
-    if(bundled&&position===bundled.time&&partLevel(parts[i])<.004)continue
+    if(partLevel(parts[i])<.003)continue
     const row=document.createElement('div')
     row.dataset.part=i;row.className='channel'
     const samples=parts[i].getChannelData(0)
     const rms=Math.sqrt(samples.reduce((sum,v)=>sum+v*v,0)/samples.length)
     row.innerHTML=`<span>${partNames[i]}<i style="width:${Math.min(100,230*Math.sqrt(rms))}%"></i></span><button class="pill solo">Solo</button><button class="pill mute">Mute</button>`
     row.querySelector('.solo').onclick=()=>{solo=solo===i?-1:i;muted.delete(i);refresh();if(!mixSources.length)$('listen').click()}
-    row.querySelector('.mute').onclick=()=>{solo=-1;if(muted.has(i))muted.delete(i);else muted.add(i);refresh()}
+    row.querySelector('.mute').onclick=()=>{solo=-1;if(muted.has(i))muted.delete(i);else muted.add(i);refresh();if(!mixSources.length)$('listen').click()}
     $('channels').append(row)
    }
    if($('channels').children.length<=1)$('state').textContent='Only one part is clear here. Try Arpent for bass or House of the Rising Sun for vocals.'
@@ -126,12 +134,12 @@ function mixer(){
   if(mixSources.length){haltMix();return}
   player.pause();ctx.resume()
   const when=ctx.currentTime+.05
-  mixSources=parts.map((part,i)=>{
+  mixSources=[...parts,buffer].map((part,i)=>{
    const src=ctx.createBufferSource(),gain=ctx.createGain()
    gain.gain.value=0;mixGains[i]=gain
-   src.buffer=part;src.loop=true;src.loopEnd=Math.min(7.8,buffer.duration)
+   src.buffer=part;src.loop=true;src.loopStart=i===parts.length?positionStart:0;src.loopEnd=src.loopStart+Math.min(7.8,buffer.duration)
    src.playbackRate.value=+$('speed').value
-   src.connect(gain).connect(master);src.start(when);return src
+   src.connect(gain).connect(master);src.start(when,src.loopStart);return src
   })
   refresh();$('listen').textContent='Stop loop'
  }

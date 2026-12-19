@@ -66,7 +66,7 @@ const songData=new Map()
 function getAudio(trackIndex){
  const song=catalog[trackIndex]
  if(!songData.has(song.id)){
-  const request=fetch('audio/'+song.id+'.json').then(r=>{
+  const request=fetch('audio/'+song.id+'.json?v=stems3').then(r=>{
    if(!r.ok)throw Error('Recording unavailable')
    return r.json()
   }).catch(e=>{songData.delete(song.id);throw e})

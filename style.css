@@ -731,3 +731,7 @@ dialog:has(#earTest){width:min(710px,96%)}
  .earRow:has(.earMeter[aria-valuenow="0"]) em{font-size:11px}
  .earRow:has(.earMeter[aria-valuenow="0"]) small{display:none}
 }
+#checkpoint [data-choice],.earChoices .pill,.harmony .answer{white-space:normal;line-height:1.45;height:auto;min-height:48px;max-width:100%;padding:10px 14px;text-wrap:balance}
+#songQuiz .sqChoices .romanPair{font-size:15px}
+#songQuiz .sqChoices .romanPair small{font-size:18px;font-weight:800}
+#songQuiz .sqVariant small{line-height:1.5;text-wrap:balance}

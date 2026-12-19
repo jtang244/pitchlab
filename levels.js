@@ -112,7 +112,7 @@ function initLevels({lessons,makeClip,select}){
    const l=lessons[lesson],options=l.slice(4),example=options[target]
    const clip=makeClip(example[1],midi,idx<2?0:2,[[1,1],[.8,1.2],[1.15,.85]][pattern])
    return {title:l[1],prompt:clip.isChord?'Which chord pattern do you hear?':'Which melody do you hear?',
-    events:clip.events,drone:clip.isChord?null:midi-12,choices:options.map(o=>o[0]),answer:target,detail:example[2]+' '+clip.events.map(e=>e.name).join(' → ')}
+    events:clip.events,drone:clip.isChord?null:midi-12,choices:options.map(o=>choiceText(o[0],makeClip(o[1],midi,0,[1]))),answer:target,detail:example[2]+' '+(clip.isChord?chordLine(clip.events):clip.events.map(e=>e.name).join(' → '))}
   }
   const test=skills[skill][2],amount=[4,3,2,1,1][idx]
   const interval=[2,4,7][target]

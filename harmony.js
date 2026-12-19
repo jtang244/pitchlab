@@ -90,12 +90,24 @@ function spelling(degree,semitones){
  const diff=(reference.root+semitones-natural[letter]+6)%12-6
  return letters[letter]+(diff<0?'♭':'♯').repeat(Math.abs(diff))
 }
+function chordPair(event){return event.symbol+' ('+event.name+')'}
+function chordLine(events){return events.map(chordPair).join(' → ')}
+function choiceText(label,clip){
+ if(!clip.isChord)return label
+ const line=chordLine(clip.events)
+ return label===clip.events.map(e=>e.symbol).join(' – ')?line:label+' · '+line
+}
+function progressionText(i){
+ const [label,degrees]=lesson[i],symbols=label.split(' – ')
+ const scale=(reference.minor?minorModes:majorModes)[0][1]
+ return chordLine(degrees.map((d,k)=>({symbol:symbols[k],name:spelling(d,scale[d])+((reference.minor?[0,3].includes(d):d===5)?'m':'')})))
+}
 function explain(i){
  const [label,degrees,tip]=lesson[i]
  const scale=(reference.minor?minorModes:majorModes)[0][1]
  const notes=mode>=5?degrees.map((v,k)=>spelling(2*(((mode===6?i:0)+k)%3),v)):mode===3?pattern.map(d=>spelling(d,degrees[d])):
  degrees.map(d=>spelling(d,scale[d])+((reference.minor?[0,3].includes(d):d===5)?'m':''))
- $('hint').textContent=label+'  ·  '+notes.join(' – ')+'  ·  '+tip
+ $('hint').textContent=(mode===4?progressionText(i):label+'  ·  '+notes.join(' – '))+'  ·  '+tip
 }
 function compare(i){
  stop();preview=i;explain(i);play(1,i)

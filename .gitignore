@@ -1,0 +1,32 @@
+# Local Studio dependencies and model
+.runtime/
+*.onnx
+__pycache__/
+*.pyc
+node_modules/
+.env*
+
+# Raw source recordings, local build and screenshots
+*.ogg
+*.oga
+*.wav
+*.mp3
+!piano/*.mp3
+/Pitchlab.html
+/*.png
+!/sleeves.png
+
+# Local acquisition scripts, experiments and test output
+/acquire.py
+/analyze.py
+/catalog.py
+/more.py
+/songs.js
+/integrate.cjs
+/update.cjs
+/verify.cjs
+/*-test.cjs
+!/learn-test.cjs
+!/keys-test.cjs
+/space.ttf
+/OFL.txt

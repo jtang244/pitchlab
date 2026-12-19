@@ -1,0 +1,468 @@
+;(()=>{
+const page=$('course')
+const triads={
+ I:[0,4,7],IV:[5,9,12],V:[7,11,14],vi:[9,12,16],i:[0,3,7],
+ '♭VII':[-2,2,5],'♭VI':[-4,0,3],'V↓':[-5,-1,2],
+ 'I⁶':[4,7,12],'I⁶₄':[7,12,16],v:[-5,-2,2]
+}
+const degrees={'1':0,'♭2':1,'2':2,'♭3':3,'3':4,'4':5,'♯4':6,'♭5':6,'5':7,'♭6':8,'6':9,'♭7':10,'7':11,'8':12}
+const lessons=[
+ ['Foundations','Find home','The note that feels like home is called the tonic. Here it’s C, labeled 1. The low drone holds it for you. Sing that note while the melody moves, then listen to where the melody stops.',2,
+ ['Home','1 3 5 2 1','The final note is one octave above the drone.'],
+ ['Unfinished','1 3 5 2 2','The last note stays one step above home. Sing 1 to finish it.']],
+ ['Foundations','Hear the third','A triad has a root, a third and a fifth. In C major they are C, E and G. Lower E to E♭ and the chord becomes minor. Follow the middle note as each chord repeats.',1,
+ ['Major','I I','The third sits four semitones above the root.'],
+ ['Minor','i i','The third sits three semitones above the root.']],
+ ['Foundations','Track the bass','An inversion changes which chord tone is lowest. These examples all use the notes of the same major chord. Hum the first bass note, then follow it into the second chord.',4,
+ ['Root position','I I','The root stays in the bass.'],
+ ['First inversion','I I⁶','The bass climbs to the third. The note after the slash is the bass.'],
+ ['Second inversion','I I⁶₄','The bass climbs to the fifth. The note after the slash is the bass.']],
+ ['Modes','Raise the fourth','Modes are different ways of arranging steps around home. Start with Ionian, the major scale. In Lydian, only the fourth rises. Sing the note just before 5.',1,
+ ['Ionian','1 3 4 5 3 1','The fourth is a whole step below 5.'],
+ ['Lydian','1 3 ♯4 5 3 1','The raised fourth is only a half step below 5.']],
+ ['Modes','Lower the seventh','Keep the major third and listen to the approach to the upper tonic, labeled 8. Mixolydian lowers the seventh, making the last step larger.',2,
+ ['Ionian','1 3 5 7 8','The leading tone rises a half step to 8.'],
+ ['Mixolydian','1 3 5 ♭7 8','The flat seventh rises a whole step to 8.']],
+ ['Modes','Brighten minor','Aeolian is natural minor. Dorian keeps the minor third and raises the sixth. Hold 5 in your head and sing the next note.',5,
+ ['Aeolian','1 ♭3 5 ♭6 5 ♭3 1','The flat sixth sits a half step above 5.'],
+ ['Dorian','1 ♭3 5 6 5 ♭3 1','The natural sixth sits a whole step above 5.']],
+ ['Modes','Hear the flat second','Phrygian lowers the second of natural minor. Locrian also lowers the fifth. First listen to the move away from home, then check how far the melody climbs.',8,
+ ['Aeolian','1 2 ♭3 5 ♭3 2 1','The second is a whole step up and the fifth is perfect.'],
+ ['Phrygian','1 ♭2 ♭3 5 ♭3 ♭2 1','The second is a half step up and the fifth stays perfect.'],
+ ['Locrian','1 ♭2 ♭3 ♭5 ♭3 ♭2 1','Both the second and fifth are lowered.']],
+ ['Progressions','Resolve the dominant','Roman numerals name chords by scale degree. In C, I is C major, IV is F major and V is G major. Lowercase vi means A minor. Hear where V takes you.',6,
+ ['Return home','I IV V I','V resolves to I. The final chord matches the opening.'],
+ ['Deceptive ending','I IV V vi','V moves up to vi. The last chord is minor.']],
+ ['Progressions','Decode a pop loop','These loops share four chords. First listen for the minor chord, then check the bass. In C, the roots are C, G, A and F in the first loop.',7,
+ ['I – V – vi – IV','I V vi IV','The minor chord comes third. The bass rises a whole step from V to vi.'],
+ ['I – vi – IV – V','I vi IV V','The minor chord comes second. The final V pulls toward home.'],
+ ['I – IV – V – vi','I IV V vi','The last three roots climb in steps and land on minor vi.']],
+ ['Progressions','Follow minor harmony','Follow the descending bass from i through ♭VII and ♭VI. In C minor the roots are C, B♭, A♭ and G. Listen for the third of the last chord. Raising it turns minor v into major V.',0,
+ ['Minor v','i ♭VII ♭VI v','The last chord contains the flat seventh of the key, one whole step below home.'],
+ ['Major V','i ♭VII ♭VI V↓','The raised seventh in the last chord leads up a half step to the tonic.']]
+]
+let state={current:0,marks:[]},saved=true
+try{const old=JSON.parse(localStorage.getItem('pitchlabCourse'));if(old&&Number.isInteger(old.current)&&old.current>=0&&Array.isArray(old.marks))state=old}catch{saved=false}
+state.due??={}
+state.stage??={}
+state.mistakes??={}
+state.covered??={}
+if(state.version!==2){
+ if(state.current>=7)state.current++
+ state.marks.splice(7,0,0)
+ state.covered={};state.due={};state.mistakes={};state.stage={}
+ state.version=2
+}
+state.turns??={}
+state.recent??={}
+state.keyMode??='all'
+state.keys??={}
+state.previousKey??={}
+function nextLessonKey(i){
+ if(state.keyMode!=='all')return rootMidi(+state.keyMode)
+ const queue=state.keys[i]??=[]
+ queue.previous=state.previousKey[i]
+ const pc=drawKey(queue,queue.previous===undefined)
+ state.previousKey[i]=pc
+ return rootMidi(pc)
+}
+let animation
+
+const spellingInC={'1':'C','♭2':'D♭','2':'D','♭3':'E♭','3':'E','4':'F','♯4':'F♯','♭5':'G♭','5':'G','♭6':'A♭','6':'A','♭7':'B♭','7':'B','8':'C',I:'C',IV:'F',V:'G',vi:'Am',i:'Cm','♭VII':'B♭','♭VI':'A♭','V↓':'G','I⁶':'C/E','I⁶₄':'C/G',v:'Gm'}
+const tasks=[
+ 'Pause before a phrase ends. Hum the home note, then try to match it on the keyboard.',
+ 'Choose one sustained chord. Play its root, then compare major and minor above it.',
+ 'Hum the bass under a chord. Test whether that note is the root, third or fifth.',
+ 'Find a major-sounding passage and sing 5. Compare a half step and a whole step below it. Which fits?',
+ 'Sing the home note. Try a note a half step below it, then a whole step below. Which matches the melody?',
+ 'Over a minor chord, compare the natural sixth and the flat sixth. Which do you hear?',
+ 'Find the home note, then sing a half step above it. Listen for that sound in the vocal line.',
+ 'Pause before a chord change. Predict a return home or a move to a minor chord, then check.',
+ 'Follow four bass notes. Use the keyboard to test each root, then try major and minor chords.',
+ 'Listen for a descending bass. Try major and minor versions of the last chord and listen for the pull home.'
+]
+extendCourse(lessons,triads,spellingInC,tasks)
+if(!lessons[state.current])state.current=0
+const due=()=>lessons.map((_,k)=>k).filter(k=>state.due[k]&&state.due[k]<=Date.now())
+let nodes=[],timers=[],challenge=null,tempo=1,expanded=new Set(),bass=false
+const groups=[...new Set(lessons.map(l=>l[0]))]
+const noteNames=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B']
+function keyboard(i){
+ const events=lessons[i].slice(4).flatMap(c=>c[1].split(' ')).flatMap(v=>chord(v)?[triads[v][0]-12,...triads[v]]:[-12,degrees[v]])
+ let first=Math.min(...events)+60,last=Math.max(...events)+60
+ const natural=n=>!([1,3,6,8,10].includes(n%12))
+ while(!natural(first))first--
+ while(!natural(last)||last-first<24)last++
+ let whites=0,html=''
+ for(let n=first;n<=last;n++){
+  const black=!natural(n),name=noteNames[n%12],octave=Math.floor(n/12)-1
+  html+='<button class="key '+(black?'ebony':'ivory')+'" style="--pos:'+whites+'" data-midi="'+n+'" aria-label="Play '+name+octave+'"><span>'+name+(name==='C'?'<sub>'+octave+'</sub>':'')+'</span></button>'
+  if(!black)whites++
+ }
+ return '<div id="piano" style="--whites:'+whites+'">'+html+'</div>'
+}
+function illuminate(notes){
+ page.querySelectorAll('.key').forEach(k=>k.classList.toggle('sounding',notes.includes(+k.dataset.midi)))
+}
+function sectionList(i){
+ const active=lessons[i][0]
+ if(!expanded.size)expanded.add(active)
+ return groups.map((name,j)=>{
+  const rows=lessons.map((x,k)=>x[0]===name?k:-1).filter(k=>k>=0)
+  return '<details class="unit" '+(expanded.has(name)?'open':'')+'><summary><b>'+name+'</b><small>'+rows.filter(k=>state.marks[k]>=total).length+' / '+rows.length+'</small>'+icon('chevron',15)+'</summary>'+
+   rows.map(k=>'<button data-lesson="'+k+'" aria-current="'+(i===k?'step':'false')+'"><span>'+number(k)+'</span>'+lessons[k][1]+(state.marks[k]>=total?icon('check',15):state.marks[k]?'<small>'+state.marks[k]+'/'+total+'</small>':'')+'</button>').join('')+'</details>'
+ }).join('')
+}
+$('topVolume').onclick=()=>$('mute').click()
+
+function schedule(i,ok){
+ const stage=ok?Math.min(3,(state.stage[i]??-1)+1):0
+ state.stage[i]=stage
+ state.due[i]=Date.now()+[1,3,7,14][stage]*86400000
+}
+function save(){
+ try{localStorage.setItem('pitchlabCourse',JSON.stringify(state))}catch{saved=false}
+}
+function pause(){
+ cancelAnimationFrame(animation)
+ nodes.forEach(n=>n.stop());nodes=[]
+ timers.forEach(clearTimeout);timers=[]
+ page.querySelectorAll('.sounding').forEach(el=>el.classList.remove('sounding'))
+}
+document.addEventListener('pauseLesson',pause)
+function tone(midi,at,duration,level){
+ const osc=ctx.createOscillator(),g=ctx.createGain()
+ osc.type='triangle';osc.frequency.value=440*2**((midi-69)/12)
+ g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(level,at+.009)
+ g.gain.exponentialRampToValueAtTime(level*.45,at+duration-.07)
+ g.gain.linearRampToValueAtTime(0,at+duration)
+ osc.connect(g).connect(master);osc.start(at);osc.stop(at+duration);nodes.push(osc)
+ const overtone=ctx.createOscillator(),attack=ctx.createGain()
+ overtone.frequency.value=osc.frequency.value*2.006;attack.gain.setValueAtTime(level*.32,at);attack.gain.exponentialRampToValueAtTime(.0001,at+Math.min(duration,.32))
+ overtone.connect(attack).connect(master);overtone.start(at);overtone.stop(at+duration);nodes.push(overtone)
+}
+const chord=x=>Object.hasOwn(triads,x)
+function demoNote(...args){
+ if(!pianoNote(...args,nodes))tone(...args)
+}
+function listen(seq,root,button,bassOnly=false){
+ const active=button.classList.contains('sounding');pause();if(active)return;ctx.resume()
+ const items=seq.split(' '),beat=(chord(items[0]) ? .94 : .46)/tempo,start=ctx.currentTime+.06
+ if(!chord(items[0]))demoNote(root-12,start,items.length*beat,.15)
+ button.classList.add('sounding')
+ const cells=button.querySelectorAll('i')
+ items.forEach((item,i)=>{
+  const at=start+i*beat
+  if(chord(item)){
+   const notes=triads[item]
+   demoNote(root+notes[0]-12,at,beat,.17)
+   if(!bassOnly)notes.forEach((k,j)=>demoNote(root+k,at+j*.02,beat-.06,.115))
+  }else demoNote(root+degrees[item],at,beat-.02,.21)
+  timers.push(setTimeout(()=>{
+   if(cells.length){
+    const notes=triads[item]
+    illuminate(notes?[root+notes[0]-12,...(bassOnly?[]:notes.map(v=>root+v))]:[root-12,root+degrees[item]])
+   }
+   cells.forEach(el=>el.classList.remove('sounding'));cells[i]?.classList.add('sounding')},60+beat*i*1000))
+ })
+ timers.push(setTimeout(()=>{pause()},80+items.length*beat*1000))
+}
+const number=i=>String(i+1).padStart(2,'0')
+function render(){
+ pause()
+ const i=state.current,[group,title,intro,song,...choices]=lessons[i],done=state.marks.filter(n=>n>=total).length
+ const triad=chord(choices[0][1].split(' ')[0])
+ const sidebarScroll=page.querySelector('aside')?.scrollTop||0
+ const dueList=due()
+ page.innerHTML=`<div class="courseLayout">
+ <aside aria-label="Lessons">
+ <div class="courseTitle">Course index <span>${done} / ${lessons.length}</span></div>
+ <div class="meter"><div style="width:${done/lessons.length*100}%"></div></div>
+ ${dueList.length?'<button class="due" id="due">Review due ('+dueList.length+')</button>':''}
+ ${sectionList(i)}
+ </aside>
+ <article>
+ <div class="chapter"><span>${group} <span class="sep">/</span> <em>Lesson ${number(i)}</em></span>
+ <select aria-label="Choose lesson" id="lessonMenu">${lessons.map((l,k)=>'<option value="'+k+'" '+(k===i?'selected':'')+'>'+number(k)+' · '+l[1]+'</option>').join('')}</select>
+ <div class="stepNav"><button id="prevLesson" aria-label="Previous lesson" ${i===0?'disabled':''}>${icon('prev',18)}</button><button id="nextLesson" aria-label="Next lesson" ${i===lessons.length-1?'disabled':''}>${icon('next',18)}</button></div></div>
+ <div class="jacket"><div class="liner"><div class="kicker">PL–${number(i)} <span lang="ja">${['基礎','モード','コード進行','和音','モード奏法','借用和音','アレンジ'][groups.indexOf(group)]}</span></div>
+ <h1>${title}</h1><p class="intro">${intro}</p><button id="openSongs">${icon('headphones',16)}7 song examples ${icon('down',15)}</button></div>
+ <div class="album" aria-hidden="true"><div class="vinyl"></div><div class="sleeve pic${[0,2,1,3,0,1,2][groups.indexOf(group)]}"></div></div></div>
+ <div class="instrument">
+ <div class="panelTop"><div><span class="led"></span>Piano</div>
+ <div class="panelRight">${triad&&i!==1?'<label class="bassToggle"><input type="checkbox" id="bassDemo" '+(bass?'checked':'')+'>Bass only</label>':''}
+ <label class="tempo">Speed<select aria-label="Example speed" id="tempo">${[.5,.75,1,1.25].map(t=>'<option value="'+t+'" '+(t===tempo?'selected':'')+'>'+t+'×</option>').join('')}</select></label></div></div>
+ ${keyboard(i)}
+ </div>
+ <div class="demoLabel"><strong>Listen & compare</strong><span>${triad?'Chord names / numerals':'Notes / scale degrees'}</span></div>
+ <div class="examples">
+ ${choices.map(([label,seq],k)=>`<button class="example" data-example="${k}"><b>${icon('play',15)}${icon('stop',14)}</b><strong>${label}</strong><span>${seq.split(' ').map((v,j)=>`<i class="${choices.some(c=>c[1].split(' ')[j]!==v)?'contrast':''}">${spellingInC[v]}<small>${v.replace(/[↓↑]/g,'').replace('V/3','V⁶').replace('I/5','I⁶₄')}</small></i>`).join('')}</span></button>`).join('')}
+ </div>
+ <section id="checkpoint"></section>
+ <section id="songExamples"></section>
+ ${saved?'':'<small>Progress is available for this tab only.</small>'}</article></div>`
+ $('lessonMenu').onchange=()=>select(+$('lessonMenu').value)
+ $('prevLesson').onclick=()=>select(i-1)
+ $('nextLesson').onclick=()=>select(i+1)
+ $('tempo').onchange=()=>{pause();tempo=+$('tempo').value}
+ if($('bassDemo'))$('bassDemo').onchange=()=>{pause();bass=$('bassDemo').checked}
+ if($('due'))$('due').onclick=()=>{select(dueList[0]);ask()}
+ page.querySelectorAll('.unit').forEach((el,j)=>el.ontoggle=()=>{
+  if(!el.isConnected)return
+  if(el.open)expanded.add(groups[j]);else expanded.delete(groups[j])
+ })
+ const aside=page.querySelector('aside')
+ aside.scrollTop=sidebarScroll
+ const current=aside.querySelector('[aria-current="step"]')
+ if(current&&current.offsetTop+current.offsetHeight>aside.scrollTop+aside.clientHeight)aside.scrollTop=current.offsetTop-aside.clientHeight*.5
+ if(current&&current.offsetTop<aside.scrollTop)aside.scrollTop=Math.max(0,current.offsetTop-120)
+ page.querySelectorAll('[data-midi]').forEach(key=>{
+  key.onclick=()=>{
+   pause();ctx.resume()
+   demoNote(+key.dataset.midi,ctx.currentTime+.015,.85,.22)
+   key.classList.add('sounding')
+   timers.push(setTimeout(pause,830))
+  }
+ })
+ page.querySelectorAll('[data-lesson]').forEach(el=>el.onclick=()=>select(+el.dataset.lesson))
+ page.querySelectorAll('[data-example]').forEach(el=>el.onclick=()=>listen(choices[+el.dataset.example][1],60,el,$('bassDemo')?.checked))
+ lessonRecords(i,song,title,tasks[i])
+ checkpoint()
+}
+function select(i){
+ if(!lessons[i])return
+ if(lessons[state.current][0]!==lessons[i][0])expanded.clear()
+ expanded.add(lessons[i][0]);bass=false
+ state.current=i;challenge=null;save();render()
+ window.scrollTo(0,0)
+}
+const stages=[
+ ['Slow examples',4,'Start slowly. Listen for the same pattern at each new pitch.'],
+ ['Faster examples',4,'Identify the same pattern at a quicker pace.'],
+ ['Rhythm changes',5,'Follow the notes as their timing changes.'],
+ ['Accompaniment',5,'Listen through repeated notes and bass movement.'],
+ ['Mastery check',6,'Mixed keys and rhythms. Get at least five of the last six right.']
+]
+const total=stages.reduce((n,x)=>n+x[1],0)
+const levelAt=n=>n<4?0:n<8?1:n<13?2:n<18?3:4
+const startAt=[0,4,8,13,18]
+function makeClip(seq,root,stage,rhythm){
+ const items=seq.split(' '),isChord=chord(items[0])
+ const beat=(isChord?1.06:.55)*[1.25,1.07,1,.94,.92][stage]
+ let cursor=0
+ const events=items.map((item,j)=>{
+  const len=beat*(stage<2?1:rhythm[j%rhythm.length])
+  const offset=cursor;cursor+=len
+  const intervals=isChord?triads[item]:[degrees[item]]
+  const pitches=intervals.map(v=>root+v)
+  const symbol=item.replace(/[↑↓]/g,'').replace('V/3','V⁶').replace('I/5','I⁶₄')
+  const name=spellingInC[item].replace(/[A-G][♭♯]?/g,n=>{
+   const p=['C','D','E','F','G','A','B'].indexOf(n[0])
+   const letterShift='CDEFGAB'.indexOf(names[root%12][0])
+   const natural=[0,2,4,5,7,9,11],k=(p+letterShift)%7
+   const diff=(root+natural[p]+(n[1]==='♭'?-1:n[1]==='♯'?1:0)-natural[k]+6)%12-6
+   return 'CDEFGAB'[k]+(diff<0?'♭':'♯').repeat(Math.abs(diff))
+  })
+  return {pitches,name,symbol,len,offset}
+ })
+ return {events,root,isChord,stage}
+}
+function replayClip(clip,button,layer='original',single=-1,span=1){
+ const active=button.classList.contains('sounding')
+ pause()
+ if(active)return
+ ctx.resume()
+ const when=ctx.currentTime+.08
+ const {events,root,isChord,stage}=clip
+ const strip=$('answerStrip'),start=single<0?0:events[single].offset
+ const slow=$('slower')?.checked ? .72 : 1
+ const chosen=single<0?events:events.slice(single,single+span)
+ const length=chosen.reduce((sum,event)=>sum+event.len,0)/slow
+ button.classList.add('sounding')
+ if(!isChord&&layer!=='piano')tone(root-12,when,length,.12)
+ chosen.forEach((event,j)=>{
+  const at=when+(event.offset-start)/slow,d=event.len/slow,notes=event.pitches
+  if(layer!=='piano'){
+   if(isChord)tone(notes[0]-12,at,d*.96,.17)
+   if(stage>=3){
+    const bassKey=isChord?notes[0]-12:root-12
+    tone(bassKey-12,at,d*.46,.105)
+    tone(bassKey,at+d*.53,d*.4,.08)
+   }
+   const repeats=stage>=3&&isChord?2:1
+   for(let r=0;r<repeats;r++)notes.forEach((v,k)=>{
+    const delay=stage>=3?k*.047:k*.008
+    tone(v,at+d*r/repeats+delay,Math.max(.125,d/repeats-delay-.02),isChord?(r ? .055 : .093):.19)
+   })
+  }
+  if(layer==='both'||layer==='piano'){
+   notes.forEach(v=>pianoNote(v,at,d*.98,isChord ? .19 : .32,nodes))
+   if(isChord)pianoNote(notes[0]-12,at,d*.98,.15,nodes)
+  }
+ })
+ if(strip&&layer!=='wrong'){
+  const tick=()=>{
+   const elapsed=(ctx.currentTime-when)*slow
+   Array.from(strip.children).forEach((el,k)=>{
+    const inBeat=elapsed>=events[k].offset-start&&elapsed<events[k].offset-start+events[k].len
+    el.classList.toggle('sounding',inBeat&&(single<0||(k>=single&&k<single+span)))
+   })
+   if(elapsed<length*slow)animation=requestAnimationFrame(tick)
+  }
+  tick()
+ }
+ timers.push(setTimeout(pause,Math.ceil((length+.12)*1000)))
+}
+function keyPicker(){
+ const title=$('checkpoint').querySelector('.checkTitle')
+ if(!title)return
+ title.insertAdjacentHTML('beforeend',quizKeyMenu('lessonKey',state.keyMode))
+ $('lessonKey').onchange=()=>{
+  state.keyMode=$('lessonKey').value;save()
+  if(challenge&&challenge.pick===undefined){
+   challenge.clip=makeClip(lessons[state.current][challenge.target+4][1],nextLessonKey(state.current),challenge.stage,challenge.rhythm)
+   save();checkpoint();$('againSound').click()
+  }
+ }
+}
+function checkpoint(){
+ const i=state.current,options=lessons[i].slice(4),n=state.marks[i]||0,box=$('checkpoint')
+ const level=challenge?.stage??levelAt(n)
+ const [name,goal,detail]=stages[level]
+ const answered=challenge?.pick!==undefined
+ const correct=answered&&challenge.pick===challenge.target
+ const next=lessons.findIndex((_,k)=>k>i&&!(state.marks[k]>=total))
+ const pending=next<0?lessons.findIndex((_,k)=>!(state.marks[k]>=total)):next
+ const finished=n>=total&&!challenge
+ box.className=finished?'complete':challenge?'testing':'ready'
+ const steps=stages.map(([label],j)=>'<span class="'+(j<level||finished?'passed':j===level?'current':'')+'">'+(j+1)+' '+label+'</span>').join('')
+ box.innerHTML='<div class="stages">'+steps+'</div>'
+ if(finished){
+  box.innerHTML+='<h3>Lesson mastered</h3><p>Review on '+new Date(state.due[i]||Date.now()).toLocaleDateString(undefined,{month:'short',day:'numeric'})+'</p><div class="courseActions"><button class="primary" id="advance">'+(pending<0?'Free practice':'Next lesson')+icon('next',16)+'</button><button class="pill" id="review">Review</button></div>'
+  $('advance').onclick=()=>pending<0?$('practice').click():select(pending)
+  $('review').onclick=()=>ask()
+  return
+ }
+ if(!challenge){
+  box.innerHTML+='<div class="checkTitle"><h3>'+name+'</h3><small>'+(n-startAt[level])+' / '+goal+' correct</small></div><p>'+detail+'</p><button class="primary" id="begin">'+(n?'Continue quiz':'Start quiz')+icon('next',16)+'</button>'
+  keyPicker();$('begin').onclick=()=>ask()
+  return
+ }
+ const {clip,target,pick,review}=challenge
+ const right=options[target]
+ const step=Math.min(goal,n-startAt[level])
+ const root=names[clip.root%12]
+ box.innerHTML+=`<div class="checkTitle"><h3>${review?'Review':name}</h3><small>${review?'':step+' / '+goal+' correct · '}Tonic ${root}</small></div>
+ <div class="courseActions"><button class="pill" id="againSound">${icon('play',15)} Replay clip</button><label class="bassToggle"><input type="checkbox" id="slower">Slower</label></div>
+ <p>${answered?'':'Which example did you hear?'}</p>
+ <div class="courseActions">${options.map(([label],k)=>`<button class="pill" data-choice="${k}" ${answered?'disabled':''}>${label}</button>`).join('')}</div>`
+ keyPicker()
+ if(answered)$('lessonKey').parentElement.remove()
+ $('againSound').onclick=()=>replayClip(clip,$('againSound'))
+ $('slower').checked=!!challenge.slow
+ $('slower').onchange=()=>{
+  challenge.slow=$('slower').checked
+  box.querySelectorAll('time').forEach((t,k)=>{
+   const seconds=(clip.events[k].offset/(challenge.slow ? .72 : 1)).toFixed(1)
+   t.textContent=seconds+'s'
+   t.parentElement.ariaLabel='Hear '+clip.events[k].name+' at '+seconds+' seconds'
+  })
+  pause()
+  replayClip(clip,answered?$('withPiano'):$('againSound'),answered?'both':'original')
+ }
+ box.querySelectorAll('[data-choice]').forEach(el=>el.onclick=()=>{
+  if(challenge.pick!==undefined)return
+  pause();challenge.pick=+el.dataset.choice
+  const hit=challenge.pick===target
+  if(!review&&level===4){
+   state.recent[i]=[...(state.recent[i]||[]),hit].slice(-6)
+  }
+  if(hit){
+   if(state.mistakes[i]===target)delete state.mistakes[i]
+   if(!review){
+    const seen=state.covered[i]??=[]
+    if(!seen.includes(target))seen.push(target)
+    if(seen.length===options.length)state.covered[i]=[]
+    const pass=n<total-1||state.recent[i].filter(Boolean).length>=5
+    if(pass)state.marks[i]=n+1
+    if(levelAt(state.marks[i])!==level)state.covered[i]=[]
+   }
+   if(state.marks[i]>=total)schedule(i,true)
+  }else{
+   state.mistakes[i]=target
+   if(review)schedule(i,false)
+  }
+  save();render()
+  $('withPiano').click()
+  $('checkpoint').scrollIntoView({block:'nearest'})
+ })
+ if(!answered)return
+ box.querySelector('[data-choice="'+target+'"]').classList.add('rightChoice')
+ if(!correct)box.querySelector('[data-choice="'+pick+'"]').classList.add('missedChoice')
+ const nextStage=n<total&&levelAt(n)>level
+ const explain=document.createElement('div')
+ explain.className='solution'
+ explain.innerHTML=`<h3 role="status">${correct?'Correct · ':'Answer · '}${right[0]}</h3>
+ <p>${right[2]}</p>
+ <p class="keyMap">${clip.isChord?'Chords':'Notes'} in ${root} · ${clip.events.map(e=>e.name).join(' → ')}</p>
+ <div id="answerStrip" class="chordStrip">${clip.events.map((v,k)=>`<button aria-label="Hear ${v.name} at ${(v.offset/(challenge.slow ? .72 : 1)).toFixed(1)} seconds"><strong>${v.name}</strong><small>${v.symbol}</small><time>${(v.offset/(challenge.slow ? .72 : 1)).toFixed(1)}s</time></button>`).join('')}</div>
+ <div class="courseActions"><button class="pill" id="withPiano">${icon('play',14)} Clip + piano</button>
+ <button class="pill" id="pianoOnly">${icon('play',14)} Piano only</button>
+ ${!correct?'<button class="pill" id="compareWrong">'+icon('play',14)+' Your choice · '+options[pick][0]+'</button>':''}</div>
+ <p>${review?'':n>=total?'Mastery check passed.':nextStage?'Stage complete. Next up, '+stages[level+1][0].toLowerCase()+'.':level===4?'Last six attempts · '+(state.recent[i]||[]).filter(Boolean).length+' correct. Keep going until you have six correct in this stage and five of the last six.':''}</p>
+ <button class="primary" id="continueCheck">${n>=total?'Finish':nextStage?'Start next stage':'Next clip'}${icon('next',15)}</button>`
+ box.append(explain)
+ if(clip.isChord&&clip.events.length>1){
+  const joins=document.createElement('div')
+  joins.className='joins'
+  joins.innerHTML='<b>Hear a change</b>'
+  clip.events.slice(1).forEach((v,k)=>{
+   const el=document.createElement('button')
+   el.className='pill';el.dataset.join=k
+   el.textContent=clip.events[k].name+' → '+v.name
+   el.onclick=()=>replayClip(clip,el,'both',k,2)
+   joins.append(el)
+  })
+  $('answerStrip').after(joins)
+ }
+ $('withPiano').onclick=()=>replayClip(clip,$('withPiano'),'both')
+ $('pianoOnly').onclick=()=>replayClip(clip,$('pianoOnly'),'piano')
+ if(!correct)$('compareWrong').onclick=()=>replayClip(makeClip(options[pick][1],clip.root,level,challenge.rhythm),$('compareWrong'),'wrong')
+ Array.from($('answerStrip').children).forEach((el,k)=>el.onclick=()=>{pause();replayClip(clip,el,'both',k)})
+ $('continueCheck').onclick=()=>{pause();challenge=null;if(n>=total)checkpoint();else ask()}
+}
+function ask(){
+ const i=state.current,n=state.marks[i]||0,stage=levelAt(n)
+ const count=lessons[i].length-4
+ const all=Array.from({length:count},(_,k)=>k)
+ const unseen=all.filter(k=>!state.covered[i]?.includes(k))
+ const pool=unseen.length&&(stage===0||Math.random()<.65)?unseen:all
+ const target=pool.includes(state.mistakes[i])&&Math.random()<.55?state.mistakes[i]:pool[Math.floor(Math.random()*pool.length)]
+ const root=nextLessonKey(i)
+ state.turns[i]=(state.turns[i]||0)+1;save()
+ const rhythm=[[1,1],[1.3,.7],[.85,.85,1.3],[.75,1.25]][Math.floor(Math.random()*4)]
+ challenge={target,stage,rhythm,review:n>=total,clip:makeClip(lessons[i][target+4][1],root,stage,rhythm)}
+ checkpoint()
+ $('againSound').click()
+ $('checkpoint').scrollIntoView({block:'nearest'})
+}
+$('learn').onclick=()=>{
+ try{localStorage.pitchlabView='learn'}catch{}
+ stop();$('game').hidden=true;page.hidden=false
+ $('practice').classList.remove('active');$('learn').classList.add('active')
+ render()
+}
+$('practice').onclick=()=>{
+ try{localStorage.pitchlabView='practice'}catch{}
+ pause();page.hidden=true;$('game').hidden=false
+ $('learn').classList.remove('active');$('practice').classList.add('active')
+ waveform()
+}
+const progress=$('progress').onclick
+$('progress').onclick=()=>{
+ progress()
+ $('content').insertAdjacentHTML('afterbegin','<h3>Learning path</h3><p>'+state.marks.filter(v=>v>=total).length+' of '+lessons.length+' lessons complete · '+due().length+' due for review</p><button class="pill" id="resumeLearn">Continue learning</button><h3>Free practice</h3>')
+ $('resumeLearn').onclick=()=>{dialog.close();$('learn').click()}
+}
+try{if(localStorage.pitchlabView!=='practice')$('learn').click()}catch{$('learn').click()}
+})()

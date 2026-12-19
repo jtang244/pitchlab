@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Pitchlab • Ear training</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="catalog.js"></script><script defer src="key-tools.js"></script><script defer src="harmony.js"></script><script defer src="zuto.js"></script><script defer src="mixer.js"></script><script defer src="app.js"></script><script defer src="samples.js"></script><script defer src="piano.js"></script><script defer src="lessons.js"></script><script defer src="recordings.js"></script><script defer src="listening.js"></script><script defer src="learn.js"></script>
+</head><body>
+<header><div class="bar">
+<div class="brand"><svg viewBox="0 0 38 34" width="35" fill="currentColor" aria-hidden="true"><path d="M0 29 8 5h6L6 29zM10 29 18 5h6l-8 24zm10 0 8-24h6l-8 24z"/></svg>Pitchlab<span lang="ja">ピッチラボ</span></div>
+<nav><button data-icon="book" id="learn">Learn</button><button class="active" data-icon="headphones" id="practice">Practice</button><button data-icon="library" id="library">Library</button><button data-icon="chart" id="progress">Progress</button></nav>
+<div class="tools"><button id="topVolume" aria-label="Toggle sound" data-icon="volume"></button><span id="streak" title="Correct answers in a row"></span><button data-icon="gear" aria-label="Settings" id="settings"></button></div>
+</div></header>
+<main id="game">
+<div class="top"><button id="mode" aria-label="Choose exercise"></button><div class="stats"><span>Round <b id="count"></b> / 10</span><span data-icon="bolt" id="score"></span></div></div>
+<div id="steps"></div>
+<section class="deck">
+<div class="track"><canvas id="cover" width="360" height="360"></canvas><div class="info"><h2 id="song"></h2><div id="artist"></div></div><button id="mixer" class="pill" data-icon="pitch" aria-label="Stem mixer"><span>Stem mixer</span></button><button id="change" data-icon="shuffle" aria-label="Change song"><span>Change song</span></button></div>
+<div class="visual"><canvas id="wave"></canvas></div>
+<div class="controls">
+<div class="volume"><button data-icon="volume" id="mute" aria-label="Mute"></button><input type="range" id="level" min="0" max="100" value="70" aria-label="Volume"></div>
+<div class="transport"><button id="a">Original</button><button id="play" aria-label="Play both clips"></button><button id="b">Comparison</button></div>
+<button id="repeat" aria-label="Loop both clips" title="Loop both clips" data-icon="loop" aria-pressed="false">Loop</button>
+</div></section>
+<details id="focusParts"><summary>Isolate a part</summary><div id="parts"></div></details><section class="quiz"><h1 id="question"></h1><div id="hint" aria-live="polite"></div><div id="answers"></div>
+<div id="bottom"></div></section></main>
+<main id="course" hidden></main>
+<dialog><div class="modal"><div class="row"><h2 id="heading"></h2><button data-icon="close" aria-label="Close" id="close"></button></div><div id="content"></div></div></dialog>
+<input hidden type="file" id="file" multiple accept="audio/*">
+</body></html>

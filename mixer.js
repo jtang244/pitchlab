@@ -5,23 +5,15 @@ const keyName=i=>names[references[i].root%12]+(references[i].minor?' minor':' ma
 let favorites=[]
 try{favorites=JSON.parse(localStorage.pitchlabStars||'[]')}catch{}
 function browse(){
- const credits=catalog.slice(2).map(c=>`<a href="https://commons.wikimedia.org/wiki/File:${c.file}" target="_blank">${c.title}</a> · ${c.artist} · <a href="https://creativecommons.org/licenses/${c.license}/" target="_blank">CC ${c.license.toUpperCase()}</a> · from ${c.start}s`).join('<br>')
- show('Song catalog',`<div class="search"><input id="query" type="search" placeholder="Search songs or artists" aria-label="Search catalog"><select id="filter" aria-label="Filter songs"><option>All songs</option><option>Favorites</option><option>Major</option><option>Minor</option><option>Imported</option><option>ZUTOMAYO</option></select></div>
- <button id="zBanner"><span><small>ARTIST COLLECTION &nbsp; / &nbsp; 09</small>ZUTOMAYO</span><span>ずっと真夜中でいいのに。 &nbsp; →</span></button>
- <p id="zInfo" hidden>Choose Practice to play an Apple Music preview and try chords by ear.</p>
+ const credits=catalog.map(c=>`<a href="${c.source}" rel="noopener" target="_blank">${c.title}</a> · ${c.artist} · guide starts at ${c.at}s in the source`).join('<br>')
+ show('Song catalog',`<div class="search"><input id="query" type="search" placeholder="Search songs or artists" aria-label="Search catalog"><select id="filter" aria-label="Filter songs"><option>All songs</option><option>Favorites</option><option>Major</option><option>Minor</option><option>Imported</option></select></div>
+ <p class="catalogIntro"><b>${catalog.length} CC0 recordings</b> · Choose a song for practice. Open Stem mixer to hear individual parts.</p>
  <div id="tracks"></div><button class="primary" id="add">${icon('add')} Import audio</button>
- <p>Imports stay in this tab. ${studioEnabled?'Choose a song to practice, then open Stem mixer to solo parts.':'The built-in tracks include short passages you can solo in Stem mixer. Separating imported audio requires local Studio.'} Reference chords are estimates you can edit.</p>
- <details><summary>Music & model credits</summary><small><a href="https://github.com/Tonejs/audio/tree/master/salamander">Salamander Grand Piano V2</a> by Alexander Holm · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · samples transposed and mixed for exercises.<br>Mono excerpts and separated stems. Adaptations of CC BY-SA songs retain their license.<br>
- <a href="https://commons.wikimedia.org/wiki/File:Josh_Woodward_-_Here_Today_-_13_-_Sleepy_Thought.ogg" target="_blank">Sleepy Thought</a> · Josh Woodward · <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0 US</a> · from 25s<br>
- <a href="https://commons.wikimedia.org/wiki/File:Pop_rock.ogg" target="_blank">Pop Rock</a> · Wiki Learning Tec de Monterrey · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · from 25s<br>${credits}<br>
+ <p>Imports stay in this tab. ${studioEnabled?'Choose a song to practice, then open Stem mixer to solo parts.':'Separating imported audio requires local Studio.'} Keys describe the practice excerpt. You can edit the reference.</p>
+ <details><summary>Music & model credits</summary><small><a href="https://github.com/Tonejs/audio/tree/master/salamander">Salamander Grand Piano V2</a> by Alexander Holm · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · samples transposed and mixed for exercises.<br>Song excerpts and separated parts come from <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 recordings</a>. Guide notes are approximate.<br>${credits}<br>
  <a href="https://huggingface.co/smank/htdemucs-onnx">HTDemucs 6s</a> · Meta FAIR, Mixxx, smank · MIT</small></details>`)
  function list(){
   $('tracks').replaceChildren()
-  const q=$('query').value.trim().toLowerCase(),z=$('filter').selectedIndex===5
-  $('zBanner').hidden=z
-  $('zInfo').hidden=!(z||(!$('filter').selectedIndex&&q))
-  if(!$('zInfo').hidden)zutoCards(q)
-  if(!$('tracks').children.length&&!z)$('zInfo').hidden=true
   tracks.forEach(([title,artist,file],i)=>{
    const id=artist+' / '+title,star=favorites.includes(id),filter=$('filter').selectedIndex
    if(![true,star,!references[i].minor,references[i].minor,!!file][filter]||!id.toLowerCase().includes($('query').value.toLowerCase()))return
@@ -41,7 +33,6 @@ function browse(){
   })
   if(!$('tracks').children.length)$('tracks').textContent='No matching songs.'
  }
- $('zBanner').onclick=()=>{$('filter').selectedIndex=5;$('query').value='';list()}
  $('query').oninput=$('filter').onchange=list
  $('add').onclick=()=>$('file').click()
  list()
@@ -68,6 +59,12 @@ async function extract(song,start){
  })
  return parts
 }
+function partLevel(part){
+ const x=part.getChannelData(0)
+ let power=0
+ for(let i=0;i<x.length;i+=8)power+=x[i]*x[i]
+ return Math.sqrt(power*8/x.length)
+}
 function mixer(){
  if(!buffer)return
  const bundled=catalog[track],limit=Math.max(0,buffer.duration-7.8)
@@ -79,7 +76,7 @@ function mixer(){
  $('mixName').textContent=tracks[track][0]
  const player=$('songPlayer')
  const fileURL=bundled?null:URL.createObjectURL(tracks[track][2])
- player.src=bundled?'data:audio/mpeg;base64,'+bundled.audio:fileURL
+ player.src=bundled?'data:audio/mpeg;base64,'+currentPack.audio:fileURL
  player.volume=+$('level').value/100
  player.onplay=haltMix
  dialog.addEventListener('close',()=>{player.pause();if(fileURL)URL.revokeObjectURL(fileURL)},{once:true})
@@ -101,15 +98,16 @@ function mixer(){
   $('listen').disabled=true;$('channels').replaceChildren()
   $('passage').textContent=position.toFixed(2)+'s – '+Math.min(buffer.duration,position+7.8).toFixed(2)+'s · repeating passage'
   if(!studioEnabled&&!bundled){$('state').textContent='This import needs the local Studio launcher.';return}
-  $('state').textContent='Preparing six parts locally…'
+  $('state').textContent='Preparing parts…'
   if(studioEnabled)$('split').disabled=true
   try{
    const result=mixCache?.track===track&&mixCache.from===position?mixCache.parts:
-    bundled&&bundled.time===position?await Promise.all(bundled.stems.map(decode64)):await extract(buffer,position)
+    bundled&&bundled.time===position?await Promise.all(currentPack.stems.map(decode64)):await extract(buffer,position)
    if(id!==mixerId)return
    parts=result;mixCache={track,from:position,parts}
    $('state').textContent='';$('listen').disabled=false
    for(const i of [3,1,0,4,5,2]){
+    if(bundled&&position===bundled.time&&partLevel(parts[i])<.004)continue
     const row=document.createElement('div')
     row.dataset.part=i;row.className='channel'
     const samples=parts[i].getChannelData(0)
@@ -119,6 +117,7 @@ function mixer(){
     row.querySelector('.mute').onclick=()=>{solo=-1;if(muted.has(i))muted.delete(i);else muted.add(i);refresh()}
     $('channels').append(row)
    }
+   if($('channels').children.length<=1)$('state').textContent='Only one part is clear here. Try Arpent for bass or House of the Rising Sun for vocals.'
    refresh()
   }catch{if(id===mixerId)$('state').textContent='Separation failed. Keep the Studio window open and try again.'}
   finally{if(id===mixerId&&studioEnabled)$('split').disabled=false}

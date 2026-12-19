@@ -4,7 +4,7 @@
 
 Practice modes and chord progressions by ear. Start in **Learn** and choose one of 31 lessons. Compare the piano examples, take a quiz in all 12 keys or one selected key, then replay the answer with piano. Tap a chord change to hear just that transition.
 
-**Song examples** gives you seven listening cues per lesson. Apple Music previews need an internet connection, vary by region and may omit the section described. Use the full-track link when needed. The graded clips are generated exercises.
+**Song examples** offers seven listening exercises per lesson, drawn from 20 CC0 recordings. Open a song to loop 7.8 seconds, solo a part, or add timed piano notes. Choose **Longer clip** for context. The notes are listening suggestions. Use the separate piano comparisons to hear the exact lesson patterns with the same reference pitch. Quizzes use generated clips.
 
 **Practice** includes a stem mixer for prepared passages in the built-in catalog. Imported audio stays in the browser tab. Progress is saved in this browser for this site, separately from other devices and local copies.
 
@@ -16,7 +16,9 @@ Separating new passages requires the optional local Studio server. Install NumPy
 
 ## Credits
 
-Open **Library → Music & model credits** for recording sources and individual Creative Commons licenses. The practice excerpts are mono edits with prepared stems. Adaptations of CC BY-SA recordings retain their respective licenses. Lesson previews play through Apple Music.
+Open **Library → Music & model credits** for each source recording. The excerpts and prepared stems are made from [CC0](https://creativecommons.org/publicdomain/zero/1.0/) releases in the [FreePD archive](https://github.com/0lhi/FreePD) and HoliznaCC0’s [Power Pop!](https://freemusicarchive.org/music/holiznacc0/power-pop/), [Interstellar Pop Songs](https://freemusicarchive.org/music/holiznacc0/interstellar-pop-songs/) and [House of the Rising Sun](https://freemusicarchive.org/music/holiznacc0/house-of-the-rising-sun/). Part separation is approximate. The loop player hides parts with very little signal.
+
+The site loads audio from this repository on demand. The standalone build embeds all 20 recordings for offline practice. No streaming account is needed. The CC0 dedication applies to the song recordings. The sampled piano and font have their own licenses.
 
 - [Salamander Grand Piano V2](https://github.com/Tonejs/audio/tree/master/salamander) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The exercises transpose and mix these samples.
 - [Inter](inter-OFL.txt) by The Inter Project Authors, SIL Open Font License 1.1.

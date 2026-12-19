@@ -20,7 +20,7 @@ const minorLoops=[
  ['i – ♭III – ♭VII – iv',[0,2,6,3],'The first move rises a minor third. Listen for the minor iv at the end.']
 ]
 const names=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B']
-const references=[{root:64,minor:true,time:22.48},{root:60,minor:false,time:17.08}]
+const references=catalog.map(({root,minor,time})=>({root,minor,time}))
 let examples=[],lesson,pattern,reference,preview=-1
 const harmony=()=>mode>=3
 function setupLesson(){
@@ -133,4 +133,3 @@ function voiceOptions(){
  ref.onclick=()=>chooseKey(track)
  box.append(ref)
 }
-

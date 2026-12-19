@@ -17,7 +17,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
     const ids=[]
     for(const btn of document.querySelectorAll('[data-record]')){
      btn.click()
-     ids.push(document.getElementById('applePlayer').src.match(/song\/(\d+)/)?.[1])
+     ids.push(document.getElementById('stream').dataset.track)
      if(/undefined|NaN/.test(document.getElementById('stream').innerText))throw Error('Missing information on '+i)
      document.getElementById('backSongs').click()
     }
@@ -29,7 +29,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
    assert(list.every(Boolean),'Missing song in lesson '+i)
    assert.equal(new Set(list).size,7,'Check lesson '+i)
   }
-  console.log('Unique Apple Music IDs',new Set(catalog.flat()).size)
+  console.log('Unique CC0 tracks',new Set(catalog.flat()).size)
   await p.click('#openSongs')
   await p.click('[data-record="0"]')
   await p.click('#studied')

@@ -187,19 +187,6 @@ button:disabled{opacity:.55}
 }
 
 #songPlayer{width:100%;height:40px} #here{margin:6px 0 0 4px} #mixName{margin:6px 0 10px} #passage{margin:8px 0} #state:empty{margin:5px} dialog:has(#channels){width:min(555px,95%)}
-#zBanner:not([hidden]){width:100%;margin-top:16px;display:flex;justify-content:space-between;text-align:left;padding:15px 19px;border-radius:14px;background:repeating-linear-gradient(120deg,transparent 0 10px,#c781ff10 11px 12px),linear-gradient(115deg,#312258,#663b9f 60%,#322150);border:1px solid #a985ed66}
-#zBanner span:first-child{letter-spacing:.04em;font-size:23px;font-weight:700}
-#zBanner small,.zcard small{font-size:11px;letter-spacing:.1em;margin:0;color:#dfcbff}
-.zcard{padding:17px;border:1px solid #ffffff1e;border-radius:15px;background:linear-gradient(130deg,hsl(var(--tint) 48% 24%),#201c31 75%);display:flex;flex-direction:column}
-.zcard h3{margin:9px 0 2px;letter-spacing:-.03em}
-.zcard div{font-size:13px;color:#d2c7e7}
-.zcard footer,.zcard a{display:flex;align-items:center;gap:7px}
-.zcard footer{margin-top:auto;justify-content:space-between}
-.zcard a{color:white;text-decoration:none;font-size:14px}
-.zcard a:hover{text-decoration:underline}
-.zcard .pill{color:#f4eaff;background:#ffffff12}
-@media(max-width:600px){#zBanner span:last-child{font-size:0}#zBanner span:last-child:after{content:'→';font-size:22px}}
-.streamBtn{padding:9px 13px;font-size:14px}
 dialog:has(#stream){width:min(710px,96%)}
 .streamTop,.streamControls,#keys{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .streamTop{justify-content:space-between;margin-bottom:12px;color:#b7afcd;font-size:14px}
@@ -213,7 +200,6 @@ dialog:has(#stream){width:min(710px,96%)}
 #backSongs{margin-top:14px}
 @media(max-width:610px){#keys{grid-template-columns:repeat(6,1fr)}#stream .pill{font-size:13px;padding:10px}.modal:has(#stream){padding:16px}}
 
-#applePlayer{width:100%;height:175px;border:0;border-radius:12px}
 .transport{gap:10px}
 #a,#b,#play,#repeat{width:auto;min-height:46px;height:auto;border-radius:12px;font-size:14px;padding:12px;white-space:nowrap}
 #play{min-width:120px}
@@ -464,7 +450,7 @@ nav .active:after{height:4px;bottom:-2px;background:var(--accent);box-shadow:non
 #steps .good{background:var(--blue)}
 #steps .bad{background:#ac2320}
 #cover,.mini{border-radius:0;box-shadow:2px 2px 0 #151519}
-.volume,#repeat,#mode svg:last-child,#bottom,.star,.streamTop,.zcard div,#stream b,#played{color:var(--ink)}
+.volume,#repeat,#mode svg:last-child,#bottom,.star,.streamTop,#stream b,#played{color:var(--ink)}
 input{accent-color:var(--accent)}
 #focusParts summary{color:var(--blue);font-weight:640}
 .answer,.answer:nth-child(n),.harmony .answer{color:var(--ink);border:1px solid var(--ink);background:transparent;border-radius:3px}
@@ -480,12 +466,6 @@ dialog .option{border:0;border-bottom:1px solid var(--line);border-radius:0;marg
 dialog small,#content p{color:#545353}
 .option.selected,.option:hover{background:#1444a810}
 a{color:var(--blue)}
-#zBanner:not([hidden]){border-radius:0;border:none;position:relative;overflow:hidden;background:#0c3998;color:white;min-height:100px;padding-right:115px}
-#zBanner:after{content:'';position:absolute;right:0;top:0;width:100px;height:100%;background:url(sleeves.png) 0 100%/201% 201%}
-.zcard{border-radius:2px;background:transparent;border:1px solid var(--ink)}
-.zcard small{color:var(--blue);font-weight:700}
-.zcard .pill{color:var(--ink)}
-.zcard .pill:hover{background:#dad8cd}
 #keys .pill{background:#fffef9;border-color:#333;color:var(--ink)}
 #keys button:is(:nth-child(2),:nth-child(4),:nth-child(7),:nth-child(9),:nth-child(11)){background:var(--ink)}
 #keys button:active{background:var(--accent)}
@@ -504,9 +484,6 @@ a{color:var(--blue)}
  .example span{width:61%}
  .example i{font-size:12px}
  .example i small{font-size:10px}
- #zBanner:not([hidden]){padding-left:10px}
- #zBanner span:first-child{font-size:18px}
- #zBanner small{font-size:9px}
  .songTask{flex-wrap:wrap}
  .songTask span{flex:1}
 }
@@ -560,4 +537,41 @@ a{color:var(--blue)}
  .recordNav{gap:5px}
  .recordNav strong{font-size:11px}
  #stream .recordNav button{padding:8px;font-size:12px}
+}
+.loopDeck{display:grid;grid-template-columns:92px 1fr;gap:16px;background:var(--ink);color:var(--paper);padding:17px;border-radius:3px}
+#loopArt{width:100%;aspect-ratio:1;grid-row:1/3;align-self:center}
+.loopMeter{align-self:center;min-width:0}
+.loopMeter div{display:flex;justify-content:space-between;font:600 12px var(--mono)}
+.loopMeter time{color:#ff9b7f}
+#loopWave{width:100%;height:42px;display:block;margin-top:6px}
+.loopButtons,.partsRow,.guideLine{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#stream .loopButtons button,#stream .partsRow button{font-size:13px;padding:9px 12px}
+.loopButtons .pill{color:white;border-color:#929397}
+.loopButtons .pill:hover,.loopButtons .pill[aria-pressed=true]{color:var(--ink);background:var(--paper)}
+.partsRow{margin-top:12px}
+.partsRow .pill.sounding{background:var(--blue);color:white}
+.guideLine{gap:2px}
+.guideLine button{flex:1;flex-direction:column;border:1px solid var(--line);padding:7px 0;font-size:19px;font-weight:720}
+#stream .guideLine small{margin:2px 0 0;color:inherit;font:500 11px var(--mono)}
+.guideLine button.active,.guideLine button:active{background:var(--blue);color:white}
+#stream p{font-size:15px;line-height:1.45;margin:12px 0;color:var(--ink)}
+#stream small{font-size:13px;margin-top:7px}
+.compareLesson{border-top:2px solid var(--ink);margin-top:15px;padding-top:14px}
+.compareLesson b{font-size:19px;letter-spacing:-.035em}
+#stream .compareLesson p{margin:4px 0 9px}
+.playAlong{margin-top:14px;border-block:1px solid var(--line);padding-block:12px}
+.playAlong summary{font-size:15px;cursor:pointer;font-weight:650}
+.playAlong .streamControls{margin-top:14px}
+#backSongs{margin-top:15px;color:var(--blue);font-weight:650;font-size:14px}
+@media(max-width:610px){
+ .loopDeck{grid-template-columns:56px minmax(0,1fr);padding:12px;gap:10px}
+ #loopArt{grid-row:1}
+ .loopButtons{grid-column:1/-1;gap:5px}
+ .loopMeter div{font-size:10px}
+ #stream .loopButtons button{font-size:12px;padding:9px 6px;flex:auto}
+ #stream .partsRow button{padding:8px;font-size:12px}
+ #loopWave{height:34px}
+ .streamTop{font-size:12px}
+ .loopButtons svg{display:none}
+ .partsRow{gap:5px}
 }

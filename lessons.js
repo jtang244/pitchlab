@@ -26,7 +26,7 @@ function extendCourse(lessons,triads,spelling,tasks){
  }
  const color='Chord colors'
  add(color,'Suspended chords','Remove the third and listen to what takes its place. In Csus2, D rises to E. In Csus4, F falls to E. Hum the moving note as the chord settles.',1,
- 'Hold a vocal note in your head. When the chord changes, does the note step up, down or stay put?',
+ 'Hold a melody note in your head. When the chord changes, does the note step up, down or stay put?',
  ['Sus2','Isus2 I','The second rises a whole step to the major third.'],
  ['Sus4','Isus4 I','The fourth falls a half step to the major third.'])
  add(color,'Major or dominant 7th?','Sing the root an octave up. The top note of a major seventh chord sits just below it. Lower that note one more semitone to make a dominant seventh.',4,
@@ -83,7 +83,7 @@ function extendCourse(lessons,triads,spelling,tasks){
  ['Minor cadence','iiø7 V7 i7','A half-diminished chord opens the phrase. The tonic is minor.'])
  const pop='Pop arrangements'
  add(pop,'The royal road','The IV–V–iii–vi loop is common in Japanese pop. The third chord lands on iii, one step below IV. Compare that detour with going straight home to I.',7,
- 'Count four changes in the chorus. Try IV–V–iii–vi in the key you hear and check the third bass note.',
+ 'Count the changes in the loop. Try IV–V–iii–vi in the key you hear and check the third bass note.',
  ['Royal road','IV V iii vi','After V, the bass drops a minor third to iii, then jumps up to vi.'],
  ['Tonic detour','IV V I vi','Chord three returns to major I before vi.'])
  add(pop,'Color the royal road','Keep the same bass line. Hear the extra top notes in the seventh chords. In the last example, the third chord becomes a dominant that points toward vi.',1,
@@ -109,7 +109,7 @@ function extendCourse(lessons,triads,spelling,tasks){
  ['Standard ii–V–I','ii7 V7 Imaj7','The bass moves from the second degree to the fifth before resolving.'],
  ['Tritone substitution','ii7 ♭II7 Imaj7','The bass descends in two half steps while the middle chord keeps the dominant tension.'])
  add(pop,'Three routes home','Listen through six chords. The opening and ending match. Catch the two chords in the middle by singing the bass first, then listen for the third of the chord before vi.',7,
- 'Write a short progression from the chorus. Play it twice, switching just the middle chord on the second pass. Which version is closer?',
+ 'Write down the roots you hear in the loop. Play it twice, switching just the middle chord on the second pass. Which version is closer?',
  ['Via iii','I IV V iii vi I','The third chord is V. It drops to minor iii before vi.'],
  ['Via V7/vi','I IV V V7/vi vi I','The same bass line now has a dominant seventh pointing to vi.'],
  ['Via ii7','I IV ii7 V7 vi I','The bass drops to ii before V7 resolves deceptively to vi.'])

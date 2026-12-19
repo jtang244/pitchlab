@@ -76,7 +76,7 @@ const tasks=[
  'Find a major-sounding passage and sing 5. Compare a half step and a whole step below it. Which fits?',
  'Sing the home note. Try a note a half step below it, then a whole step below. Which matches the melody?',
  'Over a minor chord, compare the natural sixth and the flat sixth. Which do you hear?',
- 'Find the home note, then sing a half step above it. Listen for that sound in the vocal line.',
+ 'Find the home note, then sing a half step above it. Listen for that sound in the melody.',
  'Pause before a chord change. Predict a return home or a move to a minor chord, then check.',
  'Follow four bass notes. Use the keyboard to test each root, then try major and minor chords.',
  'Listen for a descending bass. Try major and minor versions of the last chord and listen for the pull home.'
@@ -127,7 +127,7 @@ function pause(){
  cancelAnimationFrame(animation)
  nodes.forEach(n=>n.stop());nodes=[]
  timers.forEach(clearTimeout);timers=[]
- page.querySelectorAll('.sounding').forEach(el=>el.classList.remove('sounding'))
+ document.querySelectorAll('#course .sounding, #stream .sounding').forEach(el=>el.classList.remove('sounding'))
 }
 document.addEventListener('pauseLesson',pause)
 function tone(midi,at,duration,level){
@@ -226,7 +226,7 @@ function render(){
  })
  page.querySelectorAll('[data-lesson]').forEach(el=>el.onclick=()=>select(+el.dataset.lesson))
  page.querySelectorAll('[data-example]').forEach(el=>el.onclick=()=>listen(choices[+el.dataset.example][1],60,el,$('bassDemo')?.checked))
- lessonRecords(i,song,title,tasks[i])
+ lessonRecords(i,title,tasks[i],choices,(sequence,root,button)=>listen(sequence,root,button),pause)
  checkpoint()
 }
 function select(i){

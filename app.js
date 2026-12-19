@@ -18,8 +18,7 @@ const paths={
 }
 function icon(name,size=20){return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${['play','stop'].includes(name)?'currentColor':'none'}" stroke="currentColor" stroke-width="${size>25?2.4:1.9}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`}
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)))
-const tracks=[['Sleepy Thought','Josh Woodward'],['Pop Rock','Wiki Learning Tec de Monterrey']]
-catalog.slice(2).forEach(c=>{tracks.push([c.title,c.artist]);references.push({root:c.root,minor:c.minor,time:c.time})})
+const tracks=catalog.map(c=>[c.title,c.artist])
 const modes=[
  ['Pitch Shift','How did the pitch change?',['Higher','Same','Lower'],'Compare the pitch of two clips.'],
  ['Intervals','How far apart are the clips?',['Major 2nd','Major 3rd','Perfect 5th'],'Identify the distance in semitones.'],
@@ -30,6 +29,7 @@ const modes=[
 ]
 modes.push(['Triads','Which triad do you hear?',[],'Compare major, minor, augmented and diminished chords.'],['Inversions','Which inversion do you hear?',[],'Find the chord tone in the bass.'])
 let mode=3,track=1,difficulty=1,results=[],answer,delta,heard=0,graded=false,buffer,loading=0,offset=0
+let currentPack
 let stats={played:0,right:0,best:0,streak:0}
 try{Object.assign(stats,JSON.parse(localStorage.pitchlab||'{}'))}catch{}
 const ctx=new AudioContext(),master=ctx.createGain(),dialog=document.querySelector('dialog')
@@ -242,7 +242,7 @@ function options(title,items,current,select,note){
  document.querySelectorAll('.option').forEach((el,i)=>el.onclick=()=>{dialog.close();if(current!==i)select(i)})
 }
 $('mode').onclick=()=>options('Exercise',[3,4,5,6,0,1,2].map(i=>[modes[i][0],modes[i][3]]),[3,4,5,6,0,1,2].indexOf(mode),i=>{mode=[3,4,5,6,0,1,2][i];results=[];if(harmony()&&tracks[track][2]){round();chooseKey(track)}else round()},'Changing exercises starts a new session. Change songs to switch between major and minor references.')
-$('settings').onclick=()=>harmony()?show('Practice guide','<p>Choose Modes, Progressions, Triads or Inversions from the exercise menu. Open Isolate a part to hear a single voice in the exercise. Stem mixer opens the recorded song. Choose Pop Rock for major or Sleepy Thought for minor.</p><p>The song excerpt and home chord establish the key. The mystery exercise is generated in that key. Sing the home note, then follow the melody or bass.</p><p>After answering, tap each choice to hear the difference. Select Play both to hear the pair.</p>'):options('Pitch Shift difficulty',[['Easy','5 semitones'],['Medium','3 semitones'],['Hard','1 semitone']],difficulty,i=>{difficulty=i;if(mode===0&&!graded)round()},'Applies to Pitch Shift only. Use Space to play, the named playback buttons to replay one clip, 1–3 to answer and Enter to advance.')
+$('settings').onclick=()=>harmony()?show('Practice guide','<p>Choose Modes, Progressions, Triads or Inversions from the exercise menu. Open Isolate a part to hear a single voice in the exercise. Stem mixer opens the recorded song. Try Advertime for major or Motions for minor.</p><p>The song excerpt and home chord establish the key. The mystery exercise is generated in that key. Sing the home note, then follow the melody or bass.</p><p>After answering, tap each choice to hear the difference. Select Play both to hear the pair.</p>'):options('Pitch Shift difficulty',[['Easy','5 semitones'],['Medium','3 semitones'],['Hard','1 semitone']],difficulty,i=>{difficulty=i;if(mode===0&&!graded)round()},'Applies to Pitch Shift only. Use Space to play, the named playback buttons to replay one clip, 1–3 to answer and Enter to advance.')
 $('library').onclick=$('change').onclick=browse
 $('mixer').onclick=mixer
 $('file').onchange=e=>{
@@ -263,11 +263,12 @@ async function loadTrack(i){
  $('song').textContent=name;$('artist').textContent=artist;art($('cover'),i)
  $('hint').textContent='Loading audio…'
  try{
- const bytes=file?await file.arrayBuffer():Uint8Array.from(atob(catalog[i].audio),c=>c.charCodeAt(0)).buffer
+ const pack=file?null:await getAudio(i)
+ const bytes=file?await file.arrayBuffer():Uint8Array.from(atob(pack.audio),c=>c.charCodeAt(0)).buffer
  const audio=await ctx.decodeAudioData(bytes)
  if(id!==loading)return
  if(audio.duration<4)throw Error()
- references[i].time=Math.min(references[i].time,audio.duration-1.5);buffer=audio;$('mixer').disabled=false;round()
+ references[i].time=Math.min(references[i].time,audio.duration-1.5);currentPack=pack;buffer=audio;$('mixer').disabled=false;round()
  }catch{
  if(id===loading)$('hint').textContent='Couldn’t read this track. Choose another song of at least 4 seconds.'
  }

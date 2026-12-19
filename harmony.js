@@ -97,6 +97,12 @@ function choiceText(label,clip){
  const line=chordLine(clip.events)
  return label===clip.events.map(e=>e.symbol).join(' – ')?line:label+' · '+line
 }
+function inversionText(i){
+ const degree=[0,2,4][i],scale=(reference.minor?minorModes:majorModes)[0][1]
+ const root=names[reference.root%12]
+ const symbol=(reference.minor?'i':'I')+['','⁶','⁶₄'][i]
+ return chordPair({symbol,name:root+(reference.minor?'m':'')+(i?'/'+spelling(degree,scale[degree]):'')})
+}
 function progressionText(i){
  const [label,degrees]=lesson[i],symbols=label.split(' – ')
  const scale=(reference.minor?minorModes:majorModes)[0][1]
@@ -107,7 +113,7 @@ function explain(i){
  const scale=(reference.minor?minorModes:majorModes)[0][1]
  const notes=mode>=5?degrees.map((v,k)=>spelling(2*(((mode===6?i:0)+k)%3),v)):mode===3?pattern.map(d=>spelling(d,degrees[d])):
  degrees.map(d=>spelling(d,scale[d])+((reference.minor?[0,3].includes(d):d===5)?'m':''))
- $('hint').textContent=(mode===4?progressionText(i):label+'  ·  '+notes.join(' – '))+'  ·  '+tip
+ $('hint').textContent=(mode===4?progressionText(i):mode===6?inversionText(i)+' · '+label+' · '+notes.join(' – '):label+'  ·  '+notes.join(' – '))+'  ·  '+tip
 }
 function compare(i){
  stop();preview=i;explain(i);play(1,i)
@@ -144,4 +150,9 @@ function voiceOptions(){
  ref.textContent='Edit key';ref.className='pill'
  ref.onclick=()=>chooseKey(track)
  box.append(ref)
+ if(mode===4||mode===6){
+  const guide=document.createElement('button')
+  guide.className='pill';guide.textContent='Chord notation';guide.onclick=openNotation
+  box.append(guide)
+ }
 }

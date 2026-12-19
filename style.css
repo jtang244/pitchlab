@@ -735,3 +735,32 @@ dialog:has(#earTest){width:min(710px,96%)}
 #songQuiz .sqChoices .romanPair{font-size:15px}
 #songQuiz .sqChoices .romanPair small{font-size:18px;font-weight:800}
 #songQuiz .sqVariant small{line-height:1.5;text-wrap:balance}
+#course #notationGuide{display:inline-flex;align-items:center;gap:6px;font:650 14px var(--sans,Arial);background:none;border:0;border-bottom:1px solid currentColor;color:var(--blue);padding:6px 0;letter-spacing:0}
+dialog:has(#notation){width:min(635px,96%)}
+#notation{font-size:15px;line-height:1.4}
+#notation .figTitle,.figActions,#figDegrees,.figNotes{display:flex;align-items:center;gap:7px}
+#notation .figTitle{margin-top:18px;justify-content:space-between;border-top:1px solid var(--ink);padding-top:10px}
+#figKey{font-size:16px;color:var(--ink);background:transparent;border:1px solid;border-radius:3px;padding:5px}
+#figDegrees{margin-top:12px;gap:4px}
+#figDegrees button,#figRows button{font:700 19px Georgia,serif;flex:1;padding:8px 0;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:3px}
+#figDegrees button{display:block;min-width:0}
+#figDegrees small,.figNotes small{white-space:nowrap;display:block;font:12px var(--mono);margin-top:4px;color:inherit}
+#notation button[aria-pressed=true],#notation .figRight{background:var(--blue);color:white;opacity:1}
+#figRows{display:grid;grid-template-columns:auto repeat(4,1fr);gap:5px;align-items:center}
+#figRows b{grid-column:1;font-size:13px;margin-right:6px}
+#figDemo{margin:14px 0 10px;background:var(--ink);color:var(--paper);padding:14px 16px;border-radius:3px;font-size:14px}
+#figDemo strong{font:700 24px Georgia,serif}
+#content #figDemo p{color:inherit;margin:4px 0 0}
+.figNotes{margin:11px 0}
+.figNotes span{flex:1;text-align:center;border:1px solid #ffffff66;padding:6px;font-size:20px;font-weight:700}
+.figNotes span:first-child{background:#ff683e;color:#151515;border-color:#ff683e}
+.figActions{flex-wrap:wrap}
+#notation .pill{font-size:14px;min-height:40px;padding:8px 12px}
+#notation summary{cursor:pointer;color:var(--blue);font-weight:650;margin-top:16px}
+@media(max-width:480px){
+ #figDegrees small{font-size:10px}
+ #figDegrees button,#figRows button{font-size:16px}
+ #notation .pill{font-size:12px;padding:7px}
+ #course #notationGuide{font-size:12px}
+ #notation .figTitle{font-size:13px}
+}

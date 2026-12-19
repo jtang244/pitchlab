@@ -4,6 +4,8 @@
 
 Practice modes and chord progressions by ear. Start in **Learn** and choose one of 31 lessons. Compare the piano examples, take a quiz in all 12 keys or one selected key, then replay the answer with piano. Tap a chord change to hear just that transition.
 
+Open **Learn → Chord notation** beside **Listen & compare** to hear a chord, its bass or the individual notes in sequence. Try V⁶ (G/B) in C major. B is the bass and G is a sixth above it. Compare V⁶₄ (G/D), then practice all seven triad and seventh-chord positions in the review.
+
 Chord labels pair the Roman numeral with the chord in the current key. In D major, I (D) → V (A) → vi (Bm) → IV (G) follows the same pattern as I (C) → V (G) → vi (Am) → IV (F) in C major. Slash chords show the root first and the bass after the slash.
 
 **Song quiz** plays five real recordings per set. Pick the progression you hear. The same section replays automatically with piano chords at the changes. Use **Song only**, **Piano only**, or tap a transition to practice it. After the set you can retry missed clips. The 48 passages from 26 songs use simplified triads. The reference key is for the excerpt, and extra passing notes and extensions are left out. The default uses the original recording. Other quiz keys change playback speed and pitch together.

@@ -194,14 +194,15 @@ function render(){
  <label class="tempo">Speed<select aria-label="Example speed" id="tempo">${[.5,.75,1,1.25].map(t=>'<option value="'+t+'" '+(t===tempo?'selected':'')+'>'+t+'×</option>').join('')}</select></label></div></div>
  ${keyboard(i)}
  </div>
- <div class="demoLabel"><strong>Listen & compare</strong><span>${triad?'Chord names / numerals':'Notes / scale degrees'}</span></div>
+ <div class="demoLabel"><strong>Listen & compare</strong><button id="notationGuide">${icon("book",15)} Chord notation</button></div>
  <div class="examples">
- ${choices.map(([label,seq],k)=>`<button class="example" data-example="${k}"><b>${icon('play',15)}${icon('stop',14)}</b><strong>${label}</strong><span>${seq.split(' ').map((v,j)=>`<i class="${choices.some(c=>c[1].split(' ')[j]!==v)?'contrast':''}">${spellingInC[v]}<small>${v.replace(/[↓↑]/g,'').replace('V/3','V⁶').replace('I/5','I⁶₄')}</small></i>`).join('')}</span></button>`).join('')}
+ ${choices.map(([label,seq],k)=>`<button class="example" data-example="${k}"><b>${icon('play',15)}${icon('stop',14)}</b><strong>${label}</strong><span>${seq.split(' ').map((v,j)=>`<i class="${choices.some(c=>c[1].split(' ')[j]!==v)?'contrast':''}">${spellingInC[v]}<small>${romanSymbol(v)}</small></i>`).join('')}</span></button>`).join('')}
  </div>
  <section id="checkpoint"></section>
  <section class="lessonSongBar"><div><b>Song quiz · ${title}</b><small id="lessonScore"></small></div><button id="quizSet" class="pill">Play 5 clips ${icon('next',15)}</button></section>
  <section id="songExamples"></section>
  ${saved?'':'<small>Progress is available for this tab only.</small>'}</article></div>`
+ $('notationGuide').onclick=openNotation
  updateLessonScore(i)
  $('lessonQuiz').onclick=$('quizSet').onclick=()=>document.dispatchEvent(new CustomEvent('startSongQuiz',{detail:{course:{index:i,lesson:lessons[i],makeClip}}}))
  $('lessonMenu').onchange=()=>select(+$('lessonMenu').value)
@@ -258,7 +259,7 @@ function makeClip(seq,root,stage,rhythm){
   const offset=cursor;cursor+=len
   const intervals=isChord?triads[item]:[degrees[item]]
   const pitches=intervals.map(v=>root+v)
-  const symbol=item.replace(/[↑↓]/g,'').replace('V/3','V⁶').replace('I/5','I⁶₄')
+  const symbol=romanSymbol(item)
   const name=spellingInC[item].replace(/[A-G][♭♯]?/g,n=>{
    const p=['C','D','E','F','G','A','B'].indexOf(n[0])
    const letterShift='CDEFGAB'.indexOf(names[root%12][0])

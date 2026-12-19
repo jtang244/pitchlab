@@ -33,7 +33,7 @@ function extendCourse(lessons,triads,spelling,tasks){
  'Try major 7 and dominant 7 on the same root. Listen for which top note agrees with the recording.',
  ['Major 7','I Imaj7','The major seventh is one semitone below the upper root.'],
  ['Dominant 7','I I7','The flat seventh is a whole step below the upper root.'])
- add(color,'Sixths and sevenths','The triad stays put. Follow the added note at the top, moving from A to B♭ to B across the examples. Compare the smallest change first.',8,
+ add(color,'Sixths and sevenths','I(add6) adds a sixth to the triad. I⁶ puts the third in the bass. Follow the added note at the top, moving from A to B♭ to B across the examples. Compare the smallest change first.',8,
  'Find a major chord. Sing the sixth and seventh in turn over the bass, then match the top note by ear.',
  ['Major 6','I I6','The sixth is a whole step above the fifth.'],
  ['Dominant 7','I I7','The flat seventh is three semitones above the fifth.'],
@@ -91,7 +91,7 @@ function extendCourse(lessons,triads,spelling,tasks){
  ['Triads','IV V iii vi','Each chord has three distinct notes.'],
  ['Sevenths','IVmaj7 V7 iii7 vi7','The chord on degree three has a minor third and a flat seventh.'],
  ['Dominant turn','IVmaj7 V7 V7/vi vi7','The third chord has a major third that leads into vi.'])
- add(pop,'Walk down the bass','A slash names the bass note. G/B means a G chord with B at the bottom. Listen for a smooth line from C down through B and A to G.',0,
+ add(pop,'Walk down the bass','V⁶ means first inversion. In C, that’s G/B with B at the bottom. I⁶₄ is C/G with G at the bottom. Listen for a smooth line from C down through B and A to G.',0,
  'Hum the bass without the vocal melody. Test whether each step is a chord root or another note from the chord.',
  ['Stepwise','I V/3 vi↓ I/5','The bass falls one scale degree at a time.'],
  ['Root leap','I V vi↓ I/5','The second bass note leaps up to the root of V.'])

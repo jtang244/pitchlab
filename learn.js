@@ -461,6 +461,9 @@ $('practice').onclick=()=>{
 const progress=$('progress').onclick
 $('progress').onclick=()=>{
  progress()
+ let songs
+ try{songs=JSON.parse(localStorage.pitchlabSongs||'null')}catch{}
+ if(songs?.played)$('content').insertAdjacentHTML('beforeend','<h3>Song quiz</h3><p>'+Number(songs.right)+' of '+Number(songs.played)+' progressions correct</p>')
  $('content').insertAdjacentHTML('afterbegin','<h3>Learning path</h3><p>'+state.marks.filter(v=>v>=total).length+' of '+lessons.length+' lessons complete · '+due().length+' due for review</p><button class="pill" id="resumeLearn">Continue learning</button><h3>Free practice</h3>')
  $('resumeLearn').onclick=()=>{dialog.close();$('learn').click()}
 }

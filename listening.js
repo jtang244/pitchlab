@@ -52,7 +52,8 @@ function lessonRecords(i,title,task,choices,listen,pause){
    <div class="streamControls"><label>Try a <select aria-label="Chord type" id="voicing"><option>Single note</option><option>Major</option><option>Minor</option><option>Major 7</option><option>Minor 7</option><option>Dominant 7</option><option>Sus2</option><option>Sus4</option><option>Add9</option><option>Major 6</option><option>Augmented</option><option>Diminished</option><option>Half-diminished 7</option></select></label><span id="played"></span></div>
    <div id="keys"></div></details>
    <div class="recordNav"><button class="pill" id="prevSong" aria-label="Previous song">${icon('prev',16)}</button><strong>${j+1} / 7</strong><button class="pill" id="nextSong">Next song ${icon('next',16)}</button><button class="pill" id="studied"></button></div>
-   <button id="backSongs">← Lesson recordings</button></div>`)
+   <div class="sqLinks">${songQuestions.some(q=>q.track===k)?'<button class="pill" id="quizRecording">Quiz this song</button>':''}
+   <button id="backSongs">← Lesson recordings</button></div></div>`)
   const panel=$('stream'),wave=$('loopWave'),paint=wave.getContext('2d')
   const bars=[],cells=[...panel.querySelectorAll('[data-guide]')]
   art($('loopArt'),k)
@@ -197,6 +198,10 @@ function lessonRecords(i,title,task,choices,listen,pause){
    dialog.removeEventListener('close',cleanup)
   }
   dialog.addEventListener('close',cleanup)
+  if($('quizRecording'))$('quizRecording').onclick=()=>{
+   cleanup()
+   document.dispatchEvent(new CustomEvent('startSongQuiz',{detail:{track:k}}))
+  }
   $('backSongs').onclick=()=>{cleanup();dialog.close();box.querySelectorAll('[data-record]')[j].focus()}
   $('prevSong').onclick=()=>{cleanup();openRecord((j+list.length-1)%list.length)}
   $('nextSong').onclick=()=>{cleanup();openRecord((j+1)%list.length)}

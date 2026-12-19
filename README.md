@@ -4,7 +4,9 @@
 
 Practice modes and chord progressions by ear. Start in **Learn** and choose one of 31 lessons. Compare the piano examples, take a quiz in all 12 keys or one selected key, then replay the answer with piano. Tap a chord change to hear just that transition.
 
-**Song examples** offers seven listening exercises per lesson, drawn from 20 CC0 recordings. Open a song to loop 7.8 seconds, solo a part, or add timed piano notes. Choose **Longer clip** for context. The notes are listening suggestions. Use the separate piano comparisons to hear the exact lesson patterns with the same reference pitch. Quizzes use generated clips.
+**Song quiz** plays five real recordings per set. Pick the progression you hear. The same section replays automatically with piano chords at the changes. Use **Song only**, **Piano only**, or tap a transition to practice it. After the set you can retry missed clips. The 26 passages from 12 songs use simplified triads. The reference key is for the excerpt, and extra passing notes and extensions are left out. The default uses the original recording. Other quiz keys change playback speed and pitch together.
+
+**Song examples** offers seven listening exercises per lesson, drawn from 20 CC0 recordings. Open a song to loop 7.8 seconds, solo a part, or add timed piano notes. Choose **Longer clip** for context. The notes are listening suggestions. Choose **Quiz this song** on supported recordings to start a set with that song. The separate lesson quizzes use generated clips to target specific patterns.
 
 **Practice** includes a stem mixer for prepared passages in the built-in catalog. Imported audio stays in the browser tab. Progress is saved in this browser for this site, separately from other devices and local copies.
 

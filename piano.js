@@ -5,7 +5,7 @@ const pianoReady=Promise.all(Object.entries(sampleData).map(async([note,encoded]
  for(const x of audio.getChannelData(0))peak=Math.max(peak,Math.abs(x))
  pianoBank[note]={audio,peak:Math.max(peak,.03)}
 }))
-function pianoNote(midi,at,duration,level,sources){
+function pianoNote(midi,at,duration,level,sources,bus=master){
  const pitch=Math.max(33,Math.min(84,Math.round(midi/3)*3))
  const sample=pianoBank[pitch]
  if(!sample)return false
@@ -15,7 +15,7 @@ function pianoNote(midi,at,duration,level,sources){
  g.gain.setValueAtTime(level/sample.peak,at)
  g.gain.setValueAtTime(level/sample.peak,at+duration*.86)
  g.gain.linearRampToValueAtTime(0,at+duration)
- voice.connect(g).connect(master);voice.start(at);voice.stop(at+duration+.01);sources.push(voice)
+ voice.connect(g).connect(bus);voice.start(at);voice.stop(at+duration+.01);sources.push(voice)
  return true
 }
 function progressionKey(){

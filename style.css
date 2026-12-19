@@ -575,3 +575,73 @@ a{color:var(--blue)}
  .loopButtons svg{display:none}
  .partsRow{gap:5px}
 }
+
+/* Recording quiz */
+dialog:has(#songQuiz){width:min(680px,95%)}
+.sqBar,.sqControls,.sqPlays,.sqFoot,.sqVolume,.sqLinks{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.sqBar,.sqControls,.sqFoot,.sqLinks{justify-content:space-between}
+.sqBar{font-size:13px;min-height:34px;font-weight:650}
+.sqBar b{color:var(--blue);text-transform:uppercase;font:700 14px var(--mono)}
+#sqScore{margin-right:auto}
+.sqDeck{display:grid;grid-template-columns:116px minmax(0,1fr);gap:12px 20px;background:var(--ink);color:var(--paper);margin:13px 0 20px;padding:18px}
+#sqCover{width:100%;grid-row:1/3;align-self:center;aspect-ratio:1}
+.sqDeck strong{display:block;font-size:21px;line-height:1.17;letter-spacing:-.04em}
+.sqDeck span{font-size:14px;color:#d1cfc9}
+.sqWave{position:relative;margin-top:7px}
+#sqWave{width:100%;height:38px;display:block}
+#sqHead{width:3px;position:absolute;top:0;bottom:0;background:#ff5936;left:0}
+.sqControls span{font:600 12px var(--mono)}
+#sqListen{border:1px solid #ebe6d7;color:var(--paper);min-width:120px}
+#sqListen.now,#sqListen:hover{color:var(--ink);background:var(--paper)}
+#songQuiz h3{font-size:23px;letter-spacing:-.04em;margin:0;line-height:1.18}
+#songQuiz p{font-size:15px;color:var(--ink);margin:8px 0 14px;line-height:1.45}
+#songQuiz small{font-size:13px;line-height:1.4;margin:0}
+.sqChoices{display:grid;gap:8px;margin-bottom:12px}
+.sqChoices button{display:flex;width:100%;gap:0;padding:12px 0;border:1px solid var(--ink);border-radius:3px}
+.sqChoices button span{flex:1;display:grid;gap:3px;font-size:19px;font-weight:750}
+.sqChoices button span+span{border-left:1px solid var(--line)}
+#songQuiz .sqChoices small{color:var(--blue);font-family:var(--mono)}
+.sqChoices button:hover{color:var(--ink);background:#1348af0e;border-color:var(--blue)}
+#songQuiz .sqResult{border-bottom:1px solid var(--line);padding:6px 0 12px}
+.sqResult strong{display:block}
+.sqRight{color:#095844}
+.sqMiss{color:#962c14}
+.sqPlays{gap:7px}
+.sqPlays button,#songQuiz button.primary{font-size:14px;min-height:39px;padding:9px 14px}
+.sqPlays button.now,#songQuiz .sqPlays button.now{background:var(--blue);color:white}
+#sqChords .now small{color:white}
+#sqChords small{font-family:var(--mono)}
+.sqVolume{font-size:13px;font-weight:640;margin:14px 0}
+#sqVolume{display:block;width:135px;height:20px;accent-color:var(--blue)}
+.sqJoins b{font-size:13px}
+.sqJoins button{font-size:13px;padding:7px 11px;min-height:34px}
+.sqJoins .sqFix{border-color:var(--accent);color:#ab2108}
+.sqFoot{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.sqLinks{margin-top:12px}
+.sqLinks #backSongs{margin:0}
+.sqLinks #quizRecording{background:var(--blue);color:white}
+@media(min-width:1001px) and (max-width:1120px){nav{gap:20px}}
+@media(min-width:721px) and (max-width:860px){nav{gap:13px}nav button{font-size:13px}.brand{font-size:23px}.tools{gap:9px}}
+@media(max-width:720px){nav button{font-size:clamp(11px,3.3vw,14px)}nav{white-space:nowrap}}
+@media(max-width:560px){
+ .modal:has(#songQuiz){padding:15px}
+ .modal:has(#songQuiz) .row{margin-bottom:10px;padding-bottom:10px}
+ .sqBar,.sqBar b,.sqBar .keyMenu,.sqBar select{font-size:12px;gap:5px}
+ .sqBar{gap:7px}
+ .sqBar select{padding:6px 3px}
+ .sqDeck{grid-template-columns:70px minmax(0,1fr);padding:12px;gap:10px;margin:10px 0 14px}
+ #sqCover{grid-row:1}
+ .sqControls{grid-column:1/-1;gap:6px}
+ .sqDeck strong{font-size:17px}
+ .sqDeck span{font-size:12px}
+ .sqControls span{font-size:11px}
+ #sqWave{height:27px}
+ #sqListen{padding:8px 9px;font-size:12px;min-width:96px}
+ #songQuiz h3{font-size:20px}
+ #songQuiz .sqPlays button{font-size:12px;padding:8px;flex:auto}
+ #songQuiz .sqJoins b{width:100%}
+ .sqFoot small{flex:1}
+ .sqChoices button{padding:10px 0}
+ .sqChoices button span{font-size:17px}
+ .sqLinks #backSongs{font-size:12px}
+}

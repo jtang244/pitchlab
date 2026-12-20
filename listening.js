@@ -21,6 +21,15 @@ const additionalSongs=[
  [51,44,20],[51,28,45],[44,35,32],[26,47,46],
  [37,35,45],[43,34,31],[51,44,21]
 ]
+// Minor harmony, bass motion and modal lines use contrasting listening references.
+songSets.push(
+ [2,0,6,16,17,19,28,31,36,44],[6,2,0,12,16,17,28,31,38,45],
+ [0,2,17,19,3,28,36,42,46,51],[16,6,8,2,0,12,28,33,36,44],
+ [2,6,0,4,17,19,28,36,45,48],[4,1,6,10,12,17,23,32,35,48],
+ [1,5,9,13,18,20,25,30,32,44],[9,1,4,6,15,18,25,30,34,44],
+ [0,2,6,12,16,19,28,31,36,42],[17,0,2,3,6,19,28,36,39,45],
+ [6,0,12,17,19,28,31,35,42,43],[10,1,7,9,11,18,22,25,40,51]
+)
 additionalSongs.forEach((extra,i)=>songSets[i].push(...extra))
 function lessonRecords(i,title,task,choices,listen,pause,course){
  const list=songSets[i],box=$('songExamples'),storage='pitchlabCC0-'+i

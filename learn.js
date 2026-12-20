@@ -185,9 +185,9 @@ function render(){
  <div class="chapter"><span>${group} <span class="sep">/</span> <em>Lesson ${number(i)}</em></span>
  <select aria-label="Choose lesson" id="lessonMenu">${lessons.map((l,k)=>'<option value="'+k+'" '+(k===i?'selected':'')+'>'+number(k)+' · '+l[1]+'</option>').join('')}</select>
  <div class="stepNav"><button id="prevLesson" aria-label="Previous lesson" ${i===0?'disabled':''}>${icon('prev',18)}</button><button id="nextLesson" aria-label="Next lesson" ${i===lessons.length-1?'disabled':''}>${icon('next',18)}</button></div></div>
- <div class="jacket"><div class="liner"><div class="kicker">PL–${number(i)} <span lang="ja">${['基礎','モード','コード進行','和音','モード奏法','借用和音','アレンジ'][groups.indexOf(group)]}</span></div>
+ <div class="jacket"><div class="liner"><div class="kicker">PL–${number(i)} <span lang="ja">${['基礎','モード','コード進行','和音','モード奏法','借用和音','アレンジ','短調進行','転回形','旋律'][groups.indexOf(group)]}</span></div>
  <h1>${title}</h1><p class="intro">${intro}</p><div class="lessonLaunch"><button id="lessonQuiz" class="primary">${icon("headphones",16)} Song quiz</button><button id="openSongs">${icon('headphones',16)}${songSets[i].length} song examples ${icon('down',15)}</button></div></div>
- <div class="album" aria-hidden="true"><div class="vinyl"></div><div class="sleeve pic${[0,2,1,3,0,1,2][groups.indexOf(group)]}"></div></div></div>
+ <div class="album" aria-hidden="true"><div class="vinyl"></div><div class="sleeve pic${[0,2,1,3,0,1,2,3,0,1][groups.indexOf(group)]}"></div></div></div>
  <div class="instrument">
  <div class="panelTop"><div><span class="led"></span>Piano</div>
  <div class="panelRight">${triad&&i!==1?'<label class="bassToggle"><input type="checkbox" id="bassDemo" '+(bass?'checked':'')+'>Bass only</label>':''}
@@ -287,6 +287,10 @@ function replayClip(clip,button,layer='original',single=-1,span=1){
  if(!isChord&&layer!=='piano')tone(root-12,when,length,.12)
  chosen.forEach((event,j)=>{
   const at=when+(event.offset-start)/slow,d=event.len/slow,notes=event.pitches
+  if(layer==='bass'){
+   pianoNote(notes[0]-12,at,d*.96,.28,nodes)
+   return
+  }
   if(layer!=='piano'){
    if(isChord)tone(notes[0]-12,at,d*.96,.17)
    if(stage>=3){
@@ -412,6 +416,7 @@ function checkpoint(){
  <p class="keyMap">${clip.isChord?'Chords':'Notes'} in ${root} · ${clip.isChord?chordLine(clip.events):clip.events.map(e=>e.name).join(' → ')}</p>
  <div id="answerStrip" class="chordStrip">${clip.events.map((v,k)=>`<button aria-label="Hear ${clip.isChord?chordPair(v):v.name} at ${(v.offset/(challenge.slow ? .72 : 1)).toFixed(1)} seconds"><strong>${v.name}</strong><small>${v.symbol}</small><time>${(v.offset/(challenge.slow ? .72 : 1)).toFixed(1)}s</time></button>`).join('')}</div>
  <div class="courseActions"><button class="pill" id="withPiano">${icon('play',14)} Clip + piano</button>
+ ${clip.isChord?'<button class="pill" id="answerBass">Bass only</button>':''}
  <button class="pill" id="pianoOnly">${icon('play',14)} Piano only</button>
  ${!correct?'<button class="pill" id="compareWrong">'+icon('play',14)+' Your choice · '+options[pick][0]+'</button>':''}</div>
  <p>${review?'':n>=total?'Mastery check passed.':nextStage?'Stage complete. Next up, '+stages[level+1][0].toLowerCase()+'.':level===4?'Last six attempts · '+(state.recent[i]||[]).filter(Boolean).length+' correct. Keep going until you have six correct in this stage and five of the last six.':''}</p>
@@ -432,17 +437,35 @@ function checkpoint(){
  }
  $('withPiano').onclick=()=>replayClip(clip,$('withPiano'),'both')
  $('pianoOnly').onclick=()=>replayClip(clip,$('pianoOnly'),'piano')
- if(!correct)$('compareWrong').onclick=()=>replayClip(makeClip(options[pick][1],clip.root,level,challenge.rhythm),$('compareWrong'),'wrong')
+ if(clip.isChord)$('answerBass').onclick=()=>replayClip(clip,$('answerBass'),'bass')
+ if(!correct){
+  const wrong=makeClip(options[pick][1],clip.root,level,challenge.rhythm)
+  $('compareWrong').onclick=()=>replayClip(wrong,$('compareWrong'),'wrong')
+  const diff=clip.events.findIndex((e,j)=>e.pitches.join()!==wrong.events[j]?.pitches.join())
+  if(diff>=0&&wrong.events[diff]){
+   const label=e=>clip.isChord?chordPair(e):e.symbol+' ('+e.name+')'
+   const focus=document.createElement('div')
+   focus.className='mistakeFocus'
+   focus.innerHTML=`<b>${clip.isChord?'Chord':'Note'} ${diff+1} · First difference</b>
+    <div class="courseActions"><button class="pill" id="spotWrong">Your choice · ${label(wrong.events[diff])}</button>
+    <button class="pill" id="spotRight">Answer · ${label(clip.events[diff])}</button></div>`
+   $('answerStrip').children[diff].classList.add('diffStep')
+   $('answerStrip').after(focus)
+   const from=Math.max(0,diff-1),count=diff-from+1
+   $('spotWrong').onclick=()=>replayClip(wrong,$('spotWrong'),'wrong',from,count)
+   $('spotRight').onclick=()=>replayClip(clip,$('spotRight'),'original',from,count)
+  }
+ }
  Array.from($('answerStrip').children).forEach((el,k)=>el.onclick=()=>{pause();replayClip(clip,el,'both',k)})
  $('continueCheck').onclick=()=>{pause();challenge=null;if(n>=total)checkpoint();else ask()}
 }
-function ask(){
+function ask(retryTarget){
  const i=state.current,n=state.marks[i]||0,stage=levelAt(n)
  const count=lessons[i].length-4
  const all=Array.from({length:count},(_,k)=>k)
  const unseen=all.filter(k=>!state.covered[i]?.includes(k))
  const pool=unseen.length&&(stage===0||Math.random()<.65)?unseen:all
- const target=pool.includes(state.mistakes[i])&&Math.random()<.55?state.mistakes[i]:pool[Math.floor(Math.random()*pool.length)]
+ const target=retryTarget??(pool.includes(state.mistakes[i])&&Math.random()<.55?state.mistakes[i]:pool[Math.floor(Math.random()*pool.length)])
  const root=nextLessonKey(i)
  state.turns[i]=(state.turns[i]||0)+1;save()
  const rhythm=[[1,1],[1.3,.7],[.85,.85,1.3],[.75,1.25]][Math.floor(Math.random()*4)]
@@ -472,6 +495,16 @@ $('progress').onclick=()=>{
  if(songs?.played)$('content').insertAdjacentHTML('beforeend','<h3>Song quiz</h3><p>'+Number(songs.right)+' of '+Number(songs.played)+' progressions correct</p>')
  $('content').insertAdjacentHTML('afterbegin','<h3>Learning path</h3><p>'+state.marks.filter(v=>v>=total).length+' of '+lessons.length+' lessons complete · '+due().length+' due for review</p><button class="pill" id="resumeLearn">Continue learning</button><h3>Free practice</h3>')
  $('resumeLearn').onclick=()=>{dialog.close();$('learn').click()}
+ const misses=Object.entries(state.mistakes).filter(([i,k])=>Number.isInteger(k)&&lessons[i]?.[4+k])
+ if(misses.length){
+  $('resumeLearn').insertAdjacentHTML('afterend',`<section id="missedLessons"><h3>Review missed patterns</h3>
+   <p>Try the last pattern you missed in each lesson. A correct answer clears it from this list.</p>
+   ${misses.map(([i])=>`<button class="option" data-retry="${i}"><span>${number(+i)} · ${lessons[i][1]}</span>${icon('play',15)}</button>`).join('')}</section>`)
+  $('missedLessons').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+   const i=+b.dataset.retry
+   dialog.close();$('learn').click();select(i);ask(state.mistakes[i])
+  })
+ }
 }
 try{if(localStorage.pitchlabView!=='practice')$('learn').click()}catch{$('learn').click()}
 })()

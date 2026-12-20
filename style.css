@@ -805,3 +805,7 @@ dialog:has(#invQuiz){width:min(600px,96%)}
  #invQuiz .figSelectors{grid-template-columns:1fr 1fr}
  #invQuiz .figSelectors label:first-child{grid-column:1/-1}
 }
+.mistakeFocus{border-left:4px solid var(--blue);padding:12px;background:#1544b50b;margin-top:12px;font-size:14px}
+#checkpoint .mistakeFocus .courseActions{margin:8px 0 0}
+#checkpoint .diffStep{box-shadow:inset 0 -4px var(--blue)}
+#checkpoint #spotRight{color:var(--blue);border-color:currentColor}

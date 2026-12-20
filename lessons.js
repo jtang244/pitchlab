@@ -18,6 +18,9 @@ function extendCourse(lessons,triads,spelling,tasks){
   'iv/1':['Fm/C',0,5,8],'IV/1':['F/C',0,5,9],
   'V/1':['G/C',0,7,11,14],'♭VII/1':['B♭/C',0,5,10,14],
   '♯iv°':['F♯dim',6,9,12],'♭II7':['D♭7',1,5,8,11],
+  'i⁶':['Cm/E♭',3,7,12],'i⁶₄':['Cm/G',7,12,15],
+  'V⁶₅':['G7/B',-1,2,5,7],'V⁴₃':['G7/D',2,5,7,11],'V⁴₂':['G7/F',5,7,11,14],
+  'V⁶₄':['G/D',2,7,11],'iv⁶':['Fm/A♭',-4,0,5],
   'I+':['Caug',0,4,8],'i°':['Cdim',0,3,6]
  }
  for(const [id,[name,...notes]] of Object.entries(colors)){triads[id]=notes;spelling[id]=name}
@@ -128,5 +131,64 @@ function extendCourse(lessons,triads,spelling,tasks){
   ['I – V – IV','I V IV','The second bass note jumps a fifth, then drops one whole step. Listen for the change from V to IV.'],
   ['I – IV – V','I IV V','The second bass note rises a fourth, then climbs one whole step from IV to V.'],
   ['I – V – I','I V I','The bass jumps to the fifth and returns all the way home. The first and last chords match.']])
+ // Append units so existing progress and saved reviews retain their indices.
+ const minor='Minor progressions'
+ add(minor,'Minor scales and the dominant','In C minor, the chord on G can contain B♭ or B. Compare the last two chords. The higher B leads up by a semitone to C.',2,
+ 'Hum the tonic over the last chord. Back up and see whether the note below it is a whole step or a half step away.',
+ ['Natural minor','i iv v i','The minor v contains ♭7. It sits a whole step below the tonic.'],
+ ['Harmonic minor','i iv V↓ i','The major V contains the raised seventh, a half step below home.'])
+ add(minor,'Two chords over the same bass','Sing C–B♭–A♭–G. Both A♭ major and F minor in first inversion fit the third bass note. Listen above A♭ for E♭ in the major chord or F in the minor chord.',6,
+ 'Try bass only first. Then bring back the other instruments and check whether the third chord sounds major or minor.',
+ ['Major ♭VI','i ♭VII ♭VI V↓','The third bass note is the root of a major triad. Its top note is a fifth above the bass.'],
+ ['Minor iv⁶','i ♭VII iv⁶ V↓','The third bass note is the third of a minor chord. Its top note is a sixth above the bass.'])
+ add(minor,'Minor and relative major','C minor and E♭ major share a key signature. Start with i–♭VI and listen to where the third chord lands. Does it move to E♭ or return to C minor?',0,
+ 'Sing the tonic of the minor key, then its minor third. Check which one matches the third bass note.',
+ ['Relative major','i ♭VI ♭III ♭VII','The third chord is major, rooted a minor third above the starting tonic.'],
+ ['Back to minor','i ♭VI i ♭VII','Chord three repeats the opening minor chord before moving down a whole step.'])
+ add(minor,'Deceptive endings in minor','Both examples approach the ending through iv and V. Sing the bass after V. A leap back to C gives i. A half step up from G gives A♭ major instead.',16,
+ 'Pause on the dominant and predict the next bass note before you play the ending.',
+ ['Return to i','i iv V i','The dominant resolves to the original minor chord.'],
+ ['Deceptive ♭VI','i iv V ♭VI↑','The bass rises by a semitone. The tonic note is now the third of a major chord.'])
+ const inversions='Inversions in context'
+ add(inversions,'Minor tonic inversions','Listen to the first two chords. Both are C minor. Hum the second bass note before the progression moves on to F minor and G major.',2,
+ 'Find a moving bass under a sustained chord. Compare its lowest pitch with the chord’s root, third and fifth.',
+ ['Root position','i i iv V','The bass stays on the tonic through the second chord.'],
+ ['First inversion','i i⁶ iv V','The bass climbs a minor third. It then steps up to the root of iv.'],
+ ['Second inversion','i i⁶₄ iv V','The fifth is in the bass. It steps down to the root of iv.'])
+ add(inversions,'Passing six-four chords','A passing chord can connect I to I⁶. Listen for the bass C–D–E beneath C, G and C. Compare that stepwise line with two other bass notes under G.',4,
+ 'Sing the first three bass notes, then play them on the keyboard. Which version moves up in steps?',
+ ['Passing V⁶₄','I V⁶₄ I⁶ IV','The fifth of V fills the gap between the tonic and its third.'],
+ ['First inversion V⁶','I V/3 I⁶ IV','The bass dips a semitone to the third of V before rising.'],
+ ['Root position V','I V I⁶ IV','The bass jumps up a fifth and comes back down to the third of I.'])
+ add(inversions,'Cadential six-four','Listen to the bass under the two chords before the ending. In a cadential six-four it holds G while the upper notes C and E move to B and D.',1,
+ 'Find a phrase ending. Try holding the dominant bass while playing the last two chords before home.',
+ ['Cadential I⁶₄','IV I⁶₄ V I','The fifth of I is also the root of V. The bass holds while the upper voices settle.'],
+ ['Root position I','IV I V I','The bass returns to the tonic early, then jumps to the dominant.'],
+ ['First inversion I⁶','IV I⁶ V I','The bass takes a half step down from the root of IV before jumping to V.'])
+ add(inversions,'Dominant seventh inversions','The middle chord is always G7. Its four notes can each take the bass. Listen for G, B, D or F before the return to C major.',9,
+ 'Solo the bass near a dominant seventh. Sing its lowest note, then locate it in the four-note chord.',
+ ['Root position','I V7 I','The dominant root is in the bass. It leaps back to the tonic.'],
+ ['First inversion','I V⁶₅ I','The leading tone is in the bass and rises a semitone to the tonic.'],
+ ['Second inversion','I V⁴₃ I','The fifth of the seventh chord sits one whole step above the tonic.'],
+ ['Third inversion','I V⁴₂ I⁶','The chordal seventh is in the bass. It resolves down by a half step to the third of I.'])
+ const lines='Modal melodies'
+ add(lines,'Minor sixth and seventh','Sing the last four notes of each rising minor scale. A lowered sixth followed by a raised seventh creates the wide step you hear in harmonic minor.',0,
+ 'Hum a rising phrase into home. Listen for which note makes the widest step in the last three moves.',
+ ['Natural minor','5 ♭6 ♭7 8','A half step from 5 to ♭6 is followed by two whole steps.'],
+ ['Harmonic minor','5 ♭6 7 8','The gap from ♭6 to 7 spans three semitones. The last step is a semitone.'],
+ ['Ascending melodic minor','5 6 7 8','Two whole steps lead to a final half step. Both 6 and 7 are raised from natural minor.'])
+ add(lines,'Dorian and melodic minor','Both phrases have a minor third and a natural sixth. Focus on the note just before the upper tonic. How close is it to home?',17,
+ 'Hold the last note of a rising phrase and try singing one half step below it. Compare that pitch with the recording.',
+ ['Dorian','1 ♭3 5 6 ♭7 8','The lowered seventh is a whole step below the upper tonic.'],
+ ['Melodic minor','1 ♭3 5 6 7 8','The leading tone rises by a semitone to the upper tonic.'])
+ add(lines,'Phrygian and Phrygian dominant','Both melodies start with a half step. Follow the jump from the lowered second to the third. A larger jump changes the opening triad from minor to major.',6,
+ 'Find the tonic and sing a half step up. Compare a minor and a major third above the tonic against the melody.',
+ ['Phrygian','1 ♭2 ♭3 4 5 1','The move from ♭2 to ♭3 is a whole step. The third is minor.'],
+ ['Phrygian dominant','1 ♭2 3 4 5 1','The three-semitone gap after ♭2 lands on the major third.'])
+ add(lines,'Lydian dominant','Listen for two landmarks. The fourth can sit a semitone below 5, and the seventh can sit a whole step below the upper tonic. Lydian dominant does both.',10,
+ 'Hum the approach to the fifth and then the approach to the octave. Which ends with a half step?',
+ ['Lydian','1 3 ♯4 5 6 7 8','The raised fourth leads into 5. The natural seventh also leads into 8 by a semitone.'],
+ ['Mixolydian','1 3 4 5 6 ♭7 8','Both 4 to 5 and ♭7 to 8 are whole steps.'],
+ ['Lydian dominant','1 3 ♯4 5 6 ♭7 8','The raised fourth leads to 5 by a half step, but ♭7 rises a whole step to 8.'])
  tasks.splice(7,0,'Find the home chord. Play the chords a fourth and a fifth above it. Listen to which comes first in a three-chord passage.')
 }

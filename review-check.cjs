@@ -1,0 +1,42 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome'})
+ try{
+  const p=await b.newPage({viewport:{width:375,height:812}})
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.setDefaultTimeout(7000)
+  await p.addInitScript(()=>Math.random=()=>.05)
+  await p.goto(process.argv[2]||require('url').pathToFileURL(process.cwd()+'/Pitchlab.html').href,{timeout:60000})
+  await p.waitForSelector('#begin')
+  await p.evaluate(()=>pianoReady)
+  assert.equal(await p.locator('[data-lesson]').count(),43)
+  await p.evaluate(()=>{
+   for(let i=31;i<43;i++){
+    document.querySelectorAll('[data-lesson]')[i].click()
+    for(const b of document.querySelectorAll('.example'))b.click()
+    document.getElementById('begin').click()
+    document.querySelector('[data-choice="1"]').click()
+    if(!document.querySelector('.diffStep')||/undefined|NaN/.test(document.querySelector('article').innerText))throw Error('Lesson '+i)
+    for(const id of ['spotWrong','spotRight','answerBass'])document.getElementById(id)?.click()
+    if(document.body.scrollWidth>innerWidth)throw Error('Overflow '+i)
+   }
+  })
+  await p.reload()
+  await p.click('#progress')
+  assert.equal(await p.locator('[data-retry]').count(),12)
+  await p.click('[data-retry="32"]')
+  await p.click('[data-choice="1"]')
+  assert.match(await p.innerText('#spotRight'),/♭VI/)
+  assert.match(await p.innerText('#spotWrong'),/iv⁶/)
+  await p.locator('.mistakeFocus').scrollIntoViewIfNeeded()
+  await p.screenshot({path:'mistake.png'})
+  await p.click('#progress')
+  await p.click('[data-retry="32"]')
+  await p.click('[data-choice="0"]')
+  await p.click('#progress')
+  assert.equal(await p.locator('[data-retry]').count(),11)
+  assert.deepEqual(errors,[])
+  console.log('New lessons, comparison audio controls, saved mistakes and targeted review passed')
+ }finally{await b.close()}
+})()

@@ -16,8 +16,8 @@ function saveLessonScore(i,ok){
 
 function initLevels({lessons,makeClip,select}){
  const skills=[
-  ['Tonic',[0]],['Triads',[1,15]],['Inversions',[2,26]],
-  ['Modes',[3,4,5,6]],['Progressions',[7,8,9,10]],['Chord colors',[11,12,13,14,15]],
+  ['Tonic',[0]],['Triads',[1,15]],['Inversions',[2,26,35,36,37,38]],
+  ['Modes',[3,4,5,6,39,40,41,42]],['Progressions',[7,8,9,10,31,32,33,34]],['Chord colors',[11,12,13,14,15]],
   ['Modal harmony',[16,17,18,19]],['Borrowing & cadences',[20,21,22,23]],
   ['Pop arrangements',[24,25,26,27,28,29,30]],['Pitch changes',[],0],['Intervals',[],1],['Dynamics',[],2]
  ]

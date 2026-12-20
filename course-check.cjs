@@ -44,7 +44,7 @@ const {pathToFileURL}=require('node:url')
   await p.screenshot({path:'coursephone.png'})
   const select=i=>p.evaluate(i=>document.querySelectorAll('[data-lesson]')[i].click(),i)
   const full=process.argv.includes('--all')
-  for(const i of full?Array.from({length:31},(_,i)=>i):[3,7,9,24,30]){
+  for(const i of full?Array.from({length:43},(_,i)=>i):[3,7,9,24,30,32,38,42]){
    await select(i)
    await p.click('#lessonQuiz')
    const tracks=new Set()

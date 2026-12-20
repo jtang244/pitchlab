@@ -2,7 +2,9 @@
 
 [Open Pitchlab in your browser](https://jtang244.github.io/pitchlab/)
 
-Practice modes and chord progressions by ear. Start in **Learn** and choose one of 31 lessons. Compare the piano examples, take a quiz in all 12 keys or one selected key, then replay the answer with piano. Tap a chord change to hear just that transition.
+Practice modes and chord progressions by ear. Start in **Learn** and choose one of 43 lessons. Compare the piano examples, take a quiz in all 12 keys or one selected key, then replay the answer with piano. Tap a chord change to hear just that transition.
+
+Lessons 32–43 cover minor progressions, inversions in context and modal melodies. After a missed lesson question, **First difference** marks where your answer diverged. Compare the two short clips to hear the change in context. **Bass only** plays the lowest note of each chord. Open **Progress → Review missed patterns** to retry the most recent unresolved mistake in each lesson.
 
 Choose **Learn → Inversion quiz** to identify the highlighted chord’s bass position in a four-chord piano progression. Try seven clips in one key or shuffle keys. Choose major, natural minor, harmonic minor or all scales. Select triads or seventh chords to focus the exercise. The piano arrangements keep the upper voices fixed when comparing answers. Use **Bass only**, **Play slowly** or **Hear your choice**, then retry missed questions.
 

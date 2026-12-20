@@ -190,5 +190,6 @@ function extendCourse(lessons,triads,spelling,tasks){
  ['Lydian','1 3 ♯4 5 6 7 8','The raised fourth leads into 5. The natural seventh also leads into 8 by a semitone.'],
  ['Mixolydian','1 3 4 5 6 ♭7 8','Both 4 to 5 and ♭7 to 8 are whole steps.'],
  ['Lydian dominant','1 3 ♯4 5 6 ♭7 8','The raised fourth leads to 5 by a half step, but ♭7 rises a whole step to 8.'])
+ addJpopLessons(add,lessons,triads,spelling)
  tasks.splice(7,0,'Find the home chord. Play the chords a fourth and a fifth above it. Listen to which comes first in a three-chord passage.')
 }

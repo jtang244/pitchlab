@@ -19,7 +19,7 @@ function initLevels({lessons,makeClip,select}){
   ['Tonic',[0]],['Triads',[1,15]],['Inversions',[2,26,35,36,37,38]],
   ['Modes',[3,4,5,6,39,40,41,42]],['Progressions',[7,8,9,10,31,32,33,34]],['Chord colors',[11,12,13,14,15]],
   ['Modal harmony',[16,17,18,19]],['Borrowing & cadences',[20,21,22,23]],
-  ['Pop arrangements',[24,25,26,27,28,29,30]],['Pitch changes',[],0],['Intervals',[],1],['Dynamics',[],2]
+  ['Pop arrangements',[24,25,26,27,28,29,30,43,44,45,46,47,48,49,50,51]],['Pitch changes',[],0],['Intervals',[],1],['Dynamics',[],2]
  ]
  const key='pitchlabSkills1',data=readScores(key,{results:{},pending:{}})
  let nodes=[],run=[],skill,idx,question,saved=true,version=0

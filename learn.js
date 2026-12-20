@@ -185,9 +185,9 @@ function render(){
  <div class="chapter"><span>${group} <span class="sep">/</span> <em>Lesson ${number(i)}</em></span>
  <select aria-label="Choose lesson" id="lessonMenu">${lessons.map((l,k)=>'<option value="'+k+'" '+(k===i?'selected':'')+'>'+number(k)+' · '+l[1]+'</option>').join('')}</select>
  <div class="stepNav"><button id="prevLesson" aria-label="Previous lesson" ${i===0?'disabled':''}>${icon('prev',18)}</button><button id="nextLesson" aria-label="Next lesson" ${i===lessons.length-1?'disabled':''}>${icon('next',18)}</button></div></div>
- <div class="jacket"><div class="liner"><div class="kicker">PL–${number(i)} <span lang="ja">${['基礎','モード','コード進行','和音','モード奏法','借用和音','アレンジ','短調進行','転回形','旋律'][groups.indexOf(group)]}</span></div>
+ <div class="jacket"><div class="liner"><div class="kicker">PL–${number(i)} <span lang="ja">${['基礎','モード','コード進行','和音','モード奏法','借用和音','アレンジ','短調進行','転回形','旋律','定番進行'][groups.indexOf(group)]}</span></div>
  <h1>${title}</h1><p class="intro">${intro}</p><div class="lessonLaunch"><button id="lessonQuiz" class="primary">${icon("headphones",16)} Song quiz</button><button id="openSongs">${icon('headphones',16)}${songSets[i].length} song examples ${icon('down',15)}</button></div></div>
- <div class="album" aria-hidden="true"><div class="vinyl"></div><div class="sleeve pic${[0,2,1,3,0,1,2,3,0,1][groups.indexOf(group)]}"></div></div></div>
+ <div class="album" aria-hidden="true"><div class="vinyl"></div><div class="sleeve pic${[0,2,1,3,0,1,2,3,0,1,2][groups.indexOf(group)]}"></div></div></div>
  <div class="instrument">
  <div class="panelTop"><div><span class="led"></span>Piano</div>
  <div class="panelRight">${triad&&i!==1?'<label class="bassToggle"><input type="checkbox" id="bassDemo" '+(bass?'checked':'')+'>Bass only</label>':''}
@@ -198,6 +198,7 @@ function render(){
  <div class="examples">
  ${choices.map(([label,seq],k)=>`<button class="example" data-example="${k}"><b>${icon('play',15)}${icon('stop',14)}</b><strong>${label}</strong><span>${seq.split(' ').map((v,j)=>`<i class="${choices.some(c=>c[1].split(' ')[j]!==v)?'contrast':''}">${spellingInC[v]}<small>${romanSymbol(v)}</small></i>`).join('')}</span></button>`).join('')}
  </div>
+ ${jpopNote(i)}
  <section id="checkpoint"></section>
  <section class="lessonSongBar"><div><b>Song quiz · ${title}</b><small id="lessonScore"></small></div><button id="quizSet" class="pill">Play 5 clips ${icon('next',15)}</button></section>
  <section id="songExamples"></section>
@@ -506,5 +507,13 @@ $('progress').onclick=()=>{
   })
  }
 }
-try{if(localStorage.pitchlabView!=='practice')$('learn').click()}catch{$('learn').click()}
+function linkedLesson(){
+ const match=location.hash.match(/^#lesson-(\d+)$/)
+ if(!match||!lessons[+match[1]-1])return false
+ $('learn').click();select(+match[1]-1)
+ try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+ return true
+}
+window.addEventListener('hashchange',linkedLesson)
+try{if(!linkedLesson()&&localStorage.pitchlabView!=='practice')$('learn').click()}catch{$('learn').click()}
 })()

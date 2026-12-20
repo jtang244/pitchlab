@@ -2,7 +2,9 @@
 
 [Open Pitchlab in your browser](https://jtang244.github.io/pitchlab/)
 
-Practice modes and chord progressions by ear. Start in **Learn** and choose one of 43 lessons. Compare the piano examples, take a quiz in all 12 keys or one selected key, then replay the answer with piano. Tap a chord change to hear just that transition.
+Practice modes and chord progressions by ear. Start in **Learn** and choose one of 52 lessons. Compare the piano examples, take a quiz in all 12 keys or one selected key, then replay the answer with piano. Tap a chord change to hear just that transition.
+
+[J-pop progressions](https://jtang244.github.io/pitchlab/#lesson-44) covers lessons 44–52. Practice the Komuro progression, 4156, 6345, Canon variations, major III, Marusa and a diminished approach to vi. The unit closes with four contrasting loops. Song references link to analyses from [Bass Note](https://bassnote.jp/blog/chord-progression/), [Sound House](https://www.soundhouse.co.jp/en/contents/staff-blog/index?post=3461) and [Wellen](https://wellen.jp/compose/byoshin-o-kamu-code/). The named commercial recordings are listening suggestions only.
 
 Lessons 32–43 cover minor progressions, inversions in context and modal melodies. After a missed lesson question, **First difference** marks where your answer diverged. Compare the two short clips to hear the change in context. **Bass only** plays the lowest note of each chord. Open **Progress → Review missed patterns** to retry the most recent unresolved mistake in each lesson.
 

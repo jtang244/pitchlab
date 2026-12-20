@@ -12,7 +12,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   const select=i=>p.evaluate(i=>document.querySelectorAll('[data-lesson]')[i].click(),i)
   const catalog=await p.evaluate(()=>{
    const all=[]
-   for(let i=0;i<43;i++){
+   for(let i=0;i<52;i++){
     document.querySelectorAll('[data-lesson]')[i].click()
     const ids=[]
     for(const btn of document.querySelectorAll('[data-record]')){
@@ -39,7 +39,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   assert.equal(await p.getAttribute('#studied','aria-pressed'),'true')
   await p.click('#backSongs')
   await p.reload()
-  assert.equal(await p.inputValue('#lessonMenu'),'42')
+  assert.equal(await p.inputValue('#lessonMenu'),'51')
   assert.equal(await p.innerText('.recordHeading span'),'1 / 10 studied')
   await select(7)
   await p.click('#begin')
@@ -76,7 +76,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   await p.click('#learn')
   const issues=await p.evaluate(()=>{
    const issues=[]
-   for(let i=0;i<43;i++){
+   for(let i=0;i<52;i++){
     document.querySelectorAll('[data-lesson]')[i].click()
     document.getElementById('begin').click()
     const key=document.getElementById('lessonKey')

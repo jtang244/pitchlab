@@ -50,7 +50,7 @@ await p.evaluate(()=>{
 console.log(await p.innerText('#checkpoint'))
 await p.click('#advance');await p.reload()
 assert.match(await p.innerText('#course article'),/V–I and V–vi cadences/)
-for(let i=0;i<43;i++){
+for(let i=0;i<52;i++){
  await select(i)
  await p.evaluate(()=>{
  for(const btn of document.querySelectorAll('.example'))btn.click()
@@ -61,7 +61,7 @@ for(let i=0;i<43;i++){
  assert(!/undefined|NaN/.test(await p.innerText('#course article')))
 }
 await p.click('[data-record="6"]')
-assert.match(await p.innerText('#stream'),/Lydian dominant/)
+assert.match(await p.innerText('#stream'),/J-pop loop review/)
 await p.click('#close')
 await p.evaluate(()=>{const c=JSON.parse(localStorage.pitchlabCourse);c.due[7]=Date.now()-1;localStorage.pitchlabCourse=JSON.stringify(c)})
 await p.reload()
@@ -79,7 +79,7 @@ await p.setViewportSize({width:390,height:844})
 await p.click('#next');await p.screenshot({path:'smallgame.png'})
 await p.click('#learn')
 await p.selectOption('#lessonMenu','3');await p.screenshot({path:'smalllearn.png',fullPage:true})
-for(let i=0;i<43;i++){
+for(let i=0;i<52;i++){
  await select(i)
  const overflow=await p.evaluate(()=>document.body.scrollWidth-window.innerWidth)
  if(overflow)console.log(i,overflow)

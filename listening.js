@@ -108,10 +108,10 @@ function lessonRecords(i,title,task,choices,listen,pause,course){
    cycle=Math.max(cycle,Math.floor(elapsed/length))
    while(cycle*length<elapsed+.35){
     sources=sources.filter(s=>s===sources[0]||s.endTime>ctx.currentTime)
-    for(const n of song.guide){
+    for(const [i,n] of song.guide.entries()){
      const when=start+cycle*length+n.at
      if(when<ctx.currentTime-.05)continue
-     const duration=Math.min(.95,length-n.at)
+     const duration=Math.min(.95,(song.guide[i+1]?.at??length)-n.at)
      const v=[]
      pianoNote(rootMidi(n.pc),when,duration,.35,v)
      for(const s of v){s.endTime=when+duration;sources.push(s)}

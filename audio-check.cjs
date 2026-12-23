@@ -25,10 +25,12 @@ const {pathToFileURL}=require('node:url')
   await p.click('#guide')
   await p.waitForSelector('[data-guide].active')
   await p.screenshot({path:'deck.png'})
-  await p.waitForTimeout(8100)
+  await p.waitForFunction(()=>hits.length-hits.findLastIndex(x=>x[0])>=6,null,{timeout:30000})
   const hits=await p.evaluate(()=>window.hits.slice(window.hits.findLastIndex(x=>x[0])))
   console.log('Guide schedule',hits)
   assert.equal(hits[0][0],true)
+  // Motions has alternating short and long chords, not four equal beats.
+  assert.deepEqual(hits.slice(1,5).map(h=>Math.round((h[1]-hits[0][1])*1000)),[120,1620,4120,5620])
   assert(Math.abs(hits[5][1]-hits[1][1]-7.8)<.001)
   await p.click('#partsRow button:nth-child(2)')
   const switched=await p.evaluate(()=>window.hits.filter(h=>h[0]).at(-1))
@@ -67,6 +69,19 @@ const {pathToFileURL}=require('node:url')
   }),['I (D) → V (A) → vi (Bm) → IV (G)','i (Am) → ♭VII (G) → ♭VI (F) → V (E)'])
   await p.click('#close')
   await p.click('#learn')
+  // These six downbeats have a distinct attack in the actual recording.
+  const attacks=await p.evaluate(async()=>{
+   const clips=songQuestions.filter(q=>q.id==='a-small-town-on-pluto-1')
+   const audio=await decode64((await getAudio(clips[0].track)).audio)
+   const samples=audio.getChannelData(0)
+   function energy(t){
+    const start=Math.round(t*audio.sampleRate)
+    return samples.subarray(start,start+Math.round(.05*audio.sampleRate)).reduce((sum,x)=>sum+x*x,0)
+   }
+   return clips.flatMap(q=>q.times.slice(0,-1).map(t=>energy(t)/energy(t-.05)))
+  })
+  assert.equal(attacks.length,6)
+  assert(attacks.every(ratio=>ratio>2),'Piano markers missed recorded attacks: '+attacks)
   const result=await p.evaluate(async()=>{
    let out=[]
    for(let i=0;i<catalog.length;i++){

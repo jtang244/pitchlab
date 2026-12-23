@@ -56,7 +56,10 @@ function initLevels({lessons,makeClip,select}){
  }
  function overview(){
   const {count,pct,title}=overall()
-  const unfinished=skills.map((_,i)=>i).filter(i=>!data.results[i]||data.pending[i])
+  const order=skills.map((_,i)=>i)
+  const pendingSkills=order.filter(i=>data.pending[i])
+  const untouched=order.filter(i=>!data.results[i]&&!data.pending[i])
+  const unfinished=pendingSkills.concat(untouched)
   const lowest=Object.keys(data.results).sort((a,b)=>data.results[a].correct-data.results[b].correct)[0]
   panel('Ear training level',`<div class="earSummary"><div><strong>${title}</strong><span>${count} of ${skills.length} skills tested</span></div>${bar(pct,'Overall ear level')}
    <p>Five listening questions per skill. Your overall score averages the latest completed test for each skill. Untested skills and practice scores are excluded.</p></div>
@@ -68,7 +71,7 @@ function initLevels({lessons,makeClip,select}){
     return `<button data-test="${i}"><b>${name}</b><span>${result?score+'%':'—'}</span>${bar(score,name)}<small>${pending?'Resume · '+pending.answers.length+' / 5':result?label(score)+' · Retest':'Take test'}</small>${icon('next',15)}</button>`
    }).join('')}</div>
    <small>These are short practice estimates. A five-question score can change by 20 points with one answer.</small>`)
-  $('earAll').onclick=()=>start(unfinished.length?unfinished:skills.map((_,i)=>i))
+  $('earAll').onclick=()=>start(unfinished.length?unfinished:order)
   if($('earWeak'))$('earWeak').onclick=()=>practice(+lowest)
   document.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>start([+b.dataset.test]))
  }

@@ -19,6 +19,18 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
    await p.click('[data-choice="1"]')
    assert.equal((await p.locator('#answerStrip strong').allTextContents()).join(' '),expected)
    assert.equal(await p.locator('.jpNote a').count(),1)
+   if(i===0){
+    const chord=p.locator('#answerStrip button').nth(1)
+    const label=await chord.getAttribute('aria-label')
+    assert.match(label,/^Hear IV \(F\) at /)
+    await p.check('#slower')
+    const time=await chord.locator('time').innerText()
+    const slowLabel='Hear IV (F) at '+time.slice(0,-1)+' seconds'
+    assert.notEqual(slowLabel,label)
+    assert.equal(await chord.getAttribute('aria-label'),slowLabel)
+    await p.uncheck('#slower')
+    assert.equal(await chord.getAttribute('aria-label'),label)
+   }
    if(i===7){
     await p.locator('.examples').scrollIntoViewIfNeeded()
     await p.screenshot({path:'jpopmobile.png'})

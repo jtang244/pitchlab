@@ -359,6 +359,7 @@ function checkpoint(){
   return
  }
  const {clip,target,pick,review}=challenge
+ const eventLabel=event=>clip.isChord?chordPair(event):event.name
  const right=options[target]
  const step=Math.min(goal,n-startAt[level])
  const root=names[clip.root%12]
@@ -375,7 +376,7 @@ function checkpoint(){
   box.querySelectorAll('time').forEach((t,k)=>{
    const seconds=(clip.events[k].offset/(challenge.slow ? .72 : 1)).toFixed(1)
    t.textContent=seconds+'s'
-   t.parentElement.ariaLabel='Hear '+clip.events[k].name+' at '+seconds+' seconds'
+   t.parentElement.ariaLabel='Hear '+eventLabel(clip.events[k])+' at '+seconds+' seconds'
   })
   pause()
   replayClip(clip,answered?$('withPiano'):$('againSound'),answered?'both':'original')
@@ -415,7 +416,7 @@ function checkpoint(){
  explain.innerHTML=`<h3 role="status">${correct?'Correct · ':'Answer · '}${right[0]}</h3>
  <p>${right[2]}</p>
  <p class="keyMap">${clip.isChord?'Chords':'Notes'} in ${root} · ${clip.isChord?chordLine(clip.events):clip.events.map(e=>e.name).join(' → ')}</p>
- <div id="answerStrip" class="chordStrip">${clip.events.map((v,k)=>`<button aria-label="Hear ${clip.isChord?chordPair(v):v.name} at ${(v.offset/(challenge.slow ? .72 : 1)).toFixed(1)} seconds"><strong>${v.name}</strong><small>${v.symbol}</small><time>${(v.offset/(challenge.slow ? .72 : 1)).toFixed(1)}s</time></button>`).join('')}</div>
+ <div id="answerStrip" class="chordStrip">${clip.events.map((v,k)=>`<button aria-label="Hear ${eventLabel(v)} at ${(v.offset/(challenge.slow ? .72 : 1)).toFixed(1)} seconds"><strong>${v.name}</strong><small>${v.symbol}</small><time>${(v.offset/(challenge.slow ? .72 : 1)).toFixed(1)}s</time></button>`).join('')}</div>
  <div class="courseActions"><button class="pill" id="withPiano">${icon('play',14)} Clip + piano</button>
  ${clip.isChord?'<button class="pill" id="answerBass">Bass only</button>':''}
  <button class="pill" id="pianoOnly">${icon('play',14)} Piano only</button>

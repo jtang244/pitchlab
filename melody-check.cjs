@@ -1,0 +1,71 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url')
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome'})
+ try{
+  const p=await b.newPage({viewport:{width:360,height:740},hasTouch:true})
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  const url=process.argv[2]||pathToFileURL(process.cwd()+'/Pitchlab.html').href
+  await p.goto(url+'#lesson-1',{timeout:60000})
+  await p.waitForSelector('#begin')
+  await p.evaluate(async()=>{
+   await pianoReady
+   window.notes=[]
+   const play=AudioBufferSourceNode.prototype.start
+   AudioBufferSourceNode.prototype.start=function(at,...args){
+    const key=Object.keys(pianoBank).find(k=>pianoBank[k].audio===this.buffer)
+    if(key)notes.push({at,midi:Math.round(+key+12*Math.log2(this.playbackRate.value))})
+    return play.call(this,at,...args)
+   }
+  })
+  const score=()=>p.evaluate(()=>localStorage.getItem('pitchlabCourse'))
+  const audio=()=>p.evaluate(()=>notes.splice(0))
+  const status=()=>p.innerText('#melodyStatus')
+  const key=n=>p.locator('[data-midi="'+n+'"]')
+  const before=await score()
+  await p.tap('#melodyToggle')
+  const cue=await audio()
+  assert.equal(cue.length,4)
+  assert.equal(cue[0].midi,60)
+  assert(cue[1].at-cue[0].at>.8)
+  assert(cue.slice(1).every((n,i)=>n.at>cue[i].at))
+  assert.equal(await p.locator('#piano .sounding').count(),0)
+  assert.doesNotMatch(await status(),/[A-G1-5]/)
+  const tune=cue.slice(1).map(n=>n.midi)
+  await key(tune[0]).tap()
+  await key(61).press('Enter')
+  const partial=await status()
+  assert.doesNotMatch(partial,/Check|Matched/)
+  await audio()
+  await p.tap('#melodyReplay')
+  assert.equal(await status(),partial)
+  assert.deepEqual((await audio()).map(n=>n.midi),[60,...tune])
+  await key(tune[2]).press('Space')
+  assert.match(await status(),/Check note 2/)
+  await p.tap('#melodyRetry')
+  assert.doesNotMatch(await status(),/[A-G1-5]/)
+  for(const n of tune)await key(n-12).press('Enter')
+  assert.match(await status(),/Matched/)
+  await audio()
+  await p.tap('#melodyNext')
+  assert.doesNotMatch(await status(),/Matched/)
+  assert.notEqual((await audio())[0].midi,60)
+  for(let i=0;i<12;i++){
+   await p.selectOption('#melodyKey',String(i))
+   const notes=await audio()
+   assert.equal(notes[0].midi%12,i)
+   assert(notes.every(n=>n.midi>=48&&n.midi<=72))
+  }
+  assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
+  await p.tap('#melodyToggle')
+  await key(60).tap()
+  assert.equal((await audio()).length,1)
+  assert(await p.isHidden('#melodyPractice'))
+  assert.equal(await score(),before)
+  await p.click('#nextLesson')
+  assert.equal(await p.locator('#melodyToggle').count(),0)
+  assert.deepEqual(errors,[])
+  console.log('Play by ear passed across 12 keys, touch, keyboard, replay, retry and free play')
+ }finally{await b.close()}
+})()

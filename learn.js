@@ -101,6 +101,59 @@ function keyboard(i){
  }
  return '<div id="piano" style="--whites:'+whites+'">'+html+'</div>'
 }
+// Optional ear-to-instrument practice. Keep the quiz and its key queue untouched.
+function melodyPractice(){
+ const box=$('melodyPractice'),toggle=$('melodyToggle')
+ const phrases=['132','321','123','352','531','235','513','342','432','121','545','253']
+ const keys=[]
+ let root,phrase,answer=[],target=[]
+ function replay(){
+  pause();ctx.resume()
+  const start=ctx.currentTime+.06,beat=.56/tempo
+  demoNote(root,start,.68,.23)
+  target.forEach((note,i)=>demoNote(note,start+.95+i*beat,beat*.86,.23))
+ }
+ function update(){
+  const status=$('melodyStatus')
+  const entries=answer.map(n=>noteNames[n])
+  while(entries.length<3)entries.push('＿')
+  status.textContent=entries.join(' · ')
+  $('melodyRetry').disabled=!answer.length
+  if(answer.length<3)return
+  const miss=target.findIndex((n,i)=>n%12!==answer[i])
+  status.textContent+=miss<0?' — Matched! Degrees '+[...phrase].join(' → '):
+   ' — Check note '+(miss+1)+'. '+(miss?'Replay and listen for the move from note '+miss+'.':'Compare it with home.')
+ }
+ function next(){
+  const mode=$('melodyKey').value
+  const pc=mode==='all'?drawKey(keys,keys.previous===undefined):+mode
+  // Fit the whole major pentachord on the C3–C5 keyboard.
+  root=pc===6?54:rootMidi(pc)
+  const pool=phrases.filter(p=>p!==phrase)
+  phrase=pool[Math.floor(Math.random()*pool.length)]
+  target=[...phrase].map(d=>root+degrees[d])
+  $('melodyHome').textContent='Home · '+names[pc]
+  answer=[];update();replay()
+ }
+ toggle.onclick=()=>{
+  pause()
+  box.hidden=!box.hidden
+  toggle.setAttribute('aria-expanded',String(!box.hidden))
+  toggle.firstElementChild.textContent=box.hidden?'Play by ear':'Exit drill'
+  if(box.hidden)return
+  $('melodyKey').value=state.keyMode
+  next()
+  $('melodyReplay').focus({preventScroll:true})
+  $('piano').scrollIntoView({block:'nearest'})
+ }
+ $('melodyKey').onchange=$('melodyNext').onclick=next
+ $('melodyReplay').onclick=replay
+ $('melodyRetry').onclick=()=>{answer=[];update();replay()}
+ return midi=>{
+  if(box.hidden||answer.length===3)return
+  answer.push(midi%12);update()
+ }
+}
 function illuminate(notes){
  page.querySelectorAll('.key').forEach(k=>k.classList.toggle('sounding',notes.includes(+k.dataset.midi)))
 }
@@ -188,9 +241,15 @@ function render(){
  <div class="jacket"><div class="liner"><div class="kicker">PL–${number(i)} <span lang="ja">${['基礎','モード','コード進行','和音','モード奏法','借用和音','アレンジ','短調進行','転回形','旋律','定番進行'][groups.indexOf(group)]}</span></div>
  <h1>${title}</h1><p class="intro">${intro}</p><div class="lessonLaunch"><button id="lessonQuiz" class="primary">${icon("headphones",16)} Song quiz</button><button id="openSongs">${icon('headphones',16)}${songSets[i].length} song examples ${icon('down',15)}</button></div></div>
  <div class="album" aria-hidden="true"><div class="vinyl"></div><div class="sleeve pic${[0,2,1,3,0,1,2,3,0,1,2][groups.indexOf(group)]}"></div></div></div>
+ ${i===0?`<section id="melodyPractice" hidden>
+ <div class="courseActions"><strong id="melodyHome"></strong>${quizKeyMenu('melodyKey',state.keyMode)}</div>
+ <p>Listen for home, then hum the next three notes or try them on your instrument. Play just those three on the piano below, in any octave.</p>
+ <div class="courseActions"><button class="pill" id="melodyReplay">${icon('play',14)} Replay</button>
+ <button class="pill" id="melodyRetry">Retry</button><button class="pill" id="melodyNext">New tune</button></div>
+ <p role="status" id="melodyStatus"></p></section>`:''}
  <div class="instrument">
  <div class="panelTop"><div><span class="led"></span>Piano</div>
- <div class="panelRight">${triad&&i!==1?'<label class="bassToggle"><input type="checkbox" id="bassDemo" '+(bass?'checked':'')+'>Bass only</label>':''}
+ <div class="panelRight">${i===0?'<button id="melodyToggle" aria-controls="melodyPractice" aria-expanded="false"><u>Play by ear</u></button>':''}${triad&&i!==1?'<label class="bassToggle"><input type="checkbox" id="bassDemo" '+(bass?'checked':'')+'>Bass only</label>':''}
  <label class="tempo">Speed<select aria-label="Example speed" id="tempo">${[.5,.75,1,1.25].map(t=>'<option value="'+t+'" '+(t===tempo?'selected':'')+'>'+t+'×</option>').join('')}</select></label></div></div>
  ${keyboard(i)}
  </div>
@@ -222,10 +281,12 @@ function render(){
  const current=aside.querySelector('[aria-current="step"]')
  if(current&&current.offsetTop+current.offsetHeight>aside.scrollTop+aside.clientHeight)aside.scrollTop=current.offsetTop-aside.clientHeight*.5
  if(current&&current.offsetTop<aside.scrollTop)aside.scrollTop=Math.max(0,current.offsetTop-120)
+ const enterNote=i===0?melodyPractice():null
  page.querySelectorAll('[data-midi]').forEach(key=>{
   key.onclick=()=>{
    pause();ctx.resume()
    demoNote(+key.dataset.midi,ctx.currentTime+.015,.85,.22)
+   enterNote?.(+key.dataset.midi)
    key.classList.add('sounding')
    timers.push(setTimeout(pause,830))
   }

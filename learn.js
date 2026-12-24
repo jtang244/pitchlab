@@ -101,9 +101,97 @@ function keyboard(i){
  }
  return '<div id="piano" style="--whites:'+whites+'">'+html+'</div>'
 }
+let disconnectMidi
+function setupMidi(box){
+ const connect=$('connectMidi'),picker=$('midiInput'),status=$('midiStatus')
+ if(typeof navigator.requestMIDIAccess!=='function'){
+  connect.parentElement.remove()
+  return
+ }
+ let access,input,pending=false,session=0
+ function release(){
+  if(!input)return
+  input.onmidimessage=null
+  input.close().catch(()=>{})
+  input=null
+ }
+ function disconnect(message=''){
+  session++
+  pending=false
+  if(access)access.onstatechange=null
+  access=null
+  release()
+  picker.hidden=true
+  picker.disabled=false
+  picker.replaceChildren()
+  connect.textContent='Connect MIDI keyboard'
+  status.textContent=message
+ }
+ disconnectMidi=disconnect
+ function receive({data}){
+  if(box.hidden||page.hidden||dialog.open||document.hidden||!box.isConnected)return
+  if(data.length!==3||(data[0]&0xf0)!==0x90||!data[2])return
+  // Fold notes outside the visible piano into the same pitch class.
+  const note=data[1],key=note>=48&&note<=72?note:60+note%12
+  page.querySelector('[data-midi="'+key+'"]').click()
+ }
+ function refresh(){
+  const ports=[...access.inputs.values()].filter(p=>p.state==='connected')
+  if(input&&!ports.includes(input))return disconnect('Keyboard disconnected.')
+  picker.replaceChildren(new Option('Choose input',''))
+  ports.forEach((p,i)=>picker.add(new Option(p.name||'Keyboard '+(i+1),p.id)))
+  picker.value=input?.id||''
+  picker.hidden=!ports.length
+  status.textContent=ports.length?'':'No keyboard found. Plug one in or use the piano.'
+ }
+ picker.onchange=async()=>{
+  const port=access.inputs.get(picker.value)
+  release()
+  if(!port)return
+  const id=session
+  input=port
+  picker.disabled=true
+  try{
+   await port.open()
+   if(id!==session)return
+   port.onmidimessage=event=>{
+    if(input===port&&id===session)receive(event)
+   }
+   picker.disabled=false
+  }catch{
+   if(id===session)disconnect('Keyboard unavailable. Try another input.')
+  }
+ }
+ connect.onclick=async()=>{
+  if(access||pending)return disconnect()
+  const id=++session
+  pending=true
+  connect.textContent='Cancel'
+  status.textContent=''
+  try{
+   const granted=await navigator.requestMIDIAccess({sysex:false})
+   if(id!==session)return
+   pending=false
+   access=granted
+   connect.textContent='Disconnect MIDI'
+   access.onstatechange=refresh
+   refresh()
+   if(picker.options.length===2){
+    picker.selectedIndex=1
+    picker.onchange()
+   }
+  }catch{
+   if(id===session)disconnect('MIDI access unavailable. Use the piano below.')
+  }
+ }
+}
+window.addEventListener('pagehide',()=>disconnectMidi?.())
+document.addEventListener('visibilitychange',()=>{if(document.hidden)disconnectMidi?.()})
+
 // Optional ear-to-instrument practice. Keep the quiz and its key queue untouched.
 function melodyPractice(){
  const box=$('melodyPractice'),toggle=$('melodyToggle')
+ setupMidi(box)
  const phrases=['132','321','123','352','531','235','513','342','432','121','545','253']
  const keys=[]
  let root,phrase,answer=[],target=[]
@@ -140,7 +228,7 @@ function melodyPractice(){
   box.hidden=!box.hidden
   toggle.setAttribute('aria-expanded',String(!box.hidden))
   toggle.firstElementChild.textContent=box.hidden?'Play by ear':'Exit drill'
-  if(box.hidden)return
+  if(box.hidden)return disconnectMidi?.()
   $('melodyKey').value=state.keyMode
   next()
   $('melodyReplay').focus({preventScroll:true})
@@ -222,6 +310,8 @@ function listen(seq,root,button,bassOnly=false){
 }
 const number=i=>String(i+1).padStart(2,'0')
 function render(){
+ disconnectMidi?.()
+ disconnectMidi=null
  pause()
  const i=state.current,[group,title,intro,song,...choices]=lessons[i],done=state.marks.filter(n=>n>=total).length
  const triad=chord(choices[0][1].split(' ')[0])
@@ -243,9 +333,12 @@ function render(){
  <div class="album" aria-hidden="true"><div class="vinyl"></div><div class="sleeve pic${[0,2,1,3,0,1,2,3,0,1,2][groups.indexOf(group)]}"></div></div></div>
  ${i===0?`<section id="melodyPractice" hidden>
  <div class="courseActions"><strong id="melodyHome"></strong>${quizKeyMenu('melodyKey',state.keyMode)}</div>
- <p>Listen for home, then hum the next three notes or try them on your instrument. Play just those three on the piano below, in any octave.</p>
+ <p>Listen for home, then hum the next three notes or try them on your instrument. Enter those three notes in any octave on the piano below or a connected keyboard.</p>
  <div class="courseActions"><button class="pill" id="melodyReplay">${icon('play',14)} Replay</button>
  <button class="pill" id="melodyRetry">Retry</button><button class="pill" id="melodyNext">New tune</button></div>
+ <div class="courseActions"><button class="pill" id="connectMidi">Connect MIDI keyboard</button>
+ <select hidden aria-label="MIDI input" id="midiInput" style="max-width:100%"></select>
+ <small id="midiStatus" role="status"></small></div>
  <p role="status" id="melodyStatus"></p></section>`:''}
  <div class="instrument">
  <div class="panelTop"><div><span class="led"></span>Piano</div>
@@ -545,6 +638,7 @@ $('learn').onclick=()=>{
 }
 $('practice').onclick=()=>{
  try{localStorage.pitchlabView='practice'}catch{}
+ disconnectMidi?.()
  pause();page.hidden=true;$('game').hidden=false
  $('learn').classList.remove('active');$('practice').classList.add('active')
  waveform()

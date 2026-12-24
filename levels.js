@@ -67,7 +67,8 @@ function initLevels({lessons,makeClip,select}){
  }
  function overview(){
   const {count,pct,title}=overall()
-  const order=skills.map((_,i)=>i)
+  // Display in teaching order without changing stored skill indices.
+  const order=[0,9,10,1,2,5,4,7,3,6,8]
   const pendingSkills=order.filter(i=>data.pending[i])
   const untouched=order.filter(i=>!data.results[i]&&!data.pending[i])
   const unfinished=pendingSkills.concat(untouched)
@@ -77,7 +78,8 @@ function initLevels({lessons,makeClip,select}){
    <div class="earActions"><button class="primary" id="earAll">${!unfinished.length?'Retest all skills':count||Object.keys(data.pending).length?'Continue level test':'Start level test'} ${icon('next',15)}</button>
    ${lowest!==undefined?'<button class="pill" id="earWeak">Practice '+skills[lowest][0].toLowerCase()+'</button>':''}</div>
    <p>Choose one skill below or work through all ${skills.length}. You can pause after any answer. ${saved?'':'Storage is unavailable. Scores last for this tab only.'}</p>
-   <div class="earGrid">${skills.map(([name],i)=>{
+   <div class="earGrid">${order.map(i=>{
+    const [name]=skills[i]
     const result=data.results[i],pending=data.pending[i],score=result?result.correct*20:0
     return `<button data-test="${i}"><b>${name}</b><span>${result?score+'%':'—'}</span>${bar(score,name)}<small>${pending?'Resume · '+pending.answers.length+' / 5':result?label(score)+' · Retest':'Take test'}</small>${icon('next',15)}</button>`
    }).join('')}</div>

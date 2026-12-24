@@ -33,7 +33,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   assert.match(await p.innerText('#figScore'),/7 correct/)
   await p.click('#close')
   for(const [i,s] of [[2,'I⁶₄'],[13,'I(add6)'],[26,'V⁶'],[27,'IV⁶₄'],[23,'V⁷']]){
-   await p.evaluate(i=>document.querySelectorAll('[data-lesson]')[i].click(),i)
+   await p.evaluate(i=>document.querySelector('[data-lesson="'+i+'"]').click(),i)
    assert((await p.innerText('.examples')).includes(s),s)
   }
   assert.deepEqual(errors,[])

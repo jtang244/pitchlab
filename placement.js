@@ -8,7 +8,7 @@ function placementItems(skills,lessons,shuffle){
   while(topics.length<8)topics.push(...(ids.length?shuffle(ids):[-1]))
   // Start with the simpler lessons within a skill before testing extensions.
   topics.length=8
-  topics.sort((a,b)=>a-b)
+  topics.sort((a,b)=>courseOrder.indexOf(a)-courseOrder.indexOf(b))
   const bags={}
   for(let i=0;i<8;i++){
    const lesson=topics[i],count=lesson<0?3:lessons[lesson].length-4
@@ -18,11 +18,13 @@ function placementItems(skills,lessons,shuffle){
     target:bags[lesson].pop(),pattern:i<4?0:1+i%2,order})
   }
  })
- // Ease into the first section with pitch and the tonic.
- const warmup=[9,0,10,1]
- const first=blocks[0]
- const start=warmup.map(skill=>first.splice(first.findIndex(q=>q.skill===skill),1)[0])
- return start.concat(blocks.flatMap(shuffle))
+ // Keep each listening task together and progress from simple to complex.
+ return blocks.flatMap(shuffle).sort((a,b)=>courseOrder.indexOf(placementLesson(a))-courseOrder.indexOf(placementLesson(b)))
+}
+
+function placementLesson(item){
+ if(item.lesson>=0)return item.lesson
+ return item.skill===9?52:53
 }
 
 function placementReport(skills,items,answers){
@@ -56,7 +58,35 @@ function placementReport(skills,items,answers){
  return {rows,correct,chance,unsure,title:titles[level],plan,stretch:!gaps.length,uneven,drill}
 }
 
+// Score actual lesson content, even on older tests that sampled different topics.
+function pathResults(items,answers){
+ return learningPaths.map(path=>{
+  let count=0,hits=0,chance=0
+  const misses=new Set()
+  items.forEach(({lesson,skill,target,order},i)=>{
+   const id=placementLesson({skill,lesson})
+   if(!path.ids.includes(id))return
+   count++
+   chance+=1/order.length
+   if(answers[i]===target)hits++
+   else misses.add(id)
+  })
+  const adjusted=(hits-chance)/(count-chance)
+  const firstMiss=path.ids.find(id=>misses.has(id))
+  const lesson=!count||adjusted<.25?path.ids[0]:firstMiss??path.ids.at(-1)
+  const band=!count?'Not sampled':adjusted<.25?'Start here':adjusted<.55?'Developing':adjusted<.8?'Intermediate':'Advanced'
+  return {name:path.name,lesson,count,hits,band}
+ })
+}
+
 function initPlacement({skills,lessons,select,shuffled,makeQuestion,playQuestion,panel,bar,practice}){
+ // Keep short checks unchanged. Split the eight tonic prompts between home
+ // and melodic recall, and reserve the pop sample for applied listening.
+ skills=skills.slice()
+ skills[0]=['Tonic and melody',[0,54,55,56,0,54,55,62]]
+ skills[4]=['Progressions',[57,7,8,9,10,31,33,34]]
+ skills[8]=['Applied listening',learningPaths[5].ids]
+
  const key='pitchlabPlacement1',total=skills.length*8,block=total/4
  let test=readScores(key,null),saved=true
  // Remove retired questions and their matching answers together, including
@@ -82,7 +112,7 @@ function initPlacement({skills,lessons,select,shuffled,makeQuestion,playQuestion
  }
  function intro(){
   const n=test?.answers.length||0,retake=n===total
-  panel('Placement test',`<div class="testIntro"><div class="earCount">4 sections · ${total} questions</div>
+  panel('Placement test',`<div class="testIntro"><div class="earCount">${test&&!retake&&!test.grouped?'4 sections':'6 paths'} · ${total} questions</div>
    <h3>Where should you start?</h3>
    <p>Listen for pitch, melody and chord changes. We’ll use your answers to pick lessons for you.</p>
    <p>Replay any clip. Choose “Not sure” to mark a miss. You can review every miss at the end.</p>
@@ -94,14 +124,16 @@ function initPlacement({skills,lessons,select,shuffled,makeQuestion,playQuestion
    <p id="placementStatus">${storage()}</p>`)
   if(retake)$('placeCancel').onclick=report
   $('placeStart').onclick=()=>{
-   if(!test||retake){test={items:placementItems(skills,lessons,shuffled),answers:[]};save()}
+   if(!test||retake){test={grouped:true,items:placementItems(skills,lessons,shuffled),answers:[]};save()}
    ask()
   }
  }
  function ask(){
   const i=test.answers.length,item=test.items[i],q=makeQuestion(item,item.skill,item.step)
-  const end=(i+1)%block===0
-  panel(skills[item.skill][0],`<div class="earCount">Section ${1+Math.floor(i/block)} / 4 ${bar(Math.round(100*i/total),'Placement progress')} Question ${i+1} / ${total}</div>
+  const path=pathFor(placementLesson(item))
+  const section=test.grouped?learningPaths.indexOf(path):Math.floor(i/block)
+  const end=test.grouped?(i+1===total||pathFor(placementLesson(test.items[i+1]))!==path):(i+1)%block===0
+  panel(test.grouped?path.name:skills[item.skill][0],`<div class="earCount">Section ${1+section} / ${test.grouped?learningPaths.length:4} ${bar(Math.round(100*i/total),'Placement progress')} Question ${i+1} / ${total}</div>
    <h3>${q.prompt}</h3>
    ${quizPlayer('placeReplay')}
    <div class="earChoices">${[...item.order,-1].map(v=>`<button class="pill" data-ear-choice disabled aria-pressed="false">${v<0?'Not sure':q.choices[v]}</button>`).join('')}</div>
@@ -125,7 +157,7 @@ function initPlacement({skills,lessons,select,shuffled,makeQuestion,playQuestion
    if(!end)return ask()
    panel('Section complete',`<h3>${i+1} of ${total} complete</h3>${bar(100*(i+1)/total,'Placement progress')}
     <p>Give your ears a break. ${storage()}</p>
-    <div class="earActions"><button class="primary" id="placeContinue">Start section ${2+Math.floor(i/block)}</button><button class="pill" id="placePause">Pause</button></div>`)
+    <div class="earActions"><button class="primary" id="placeContinue">${test.grouped?'Next · '+learningPaths[section+1].name:'Start section '+(section+2)}</button><button class="pill" id="placePause">Pause</button></div>`)
    $('placeContinue').onclick=ask
    $('placePause').onclick=()=>dialog.close()
   }
@@ -134,7 +166,8 @@ function initPlacement({skills,lessons,select,shuffled,makeQuestion,playQuestion
  function report(){
   const {title,correct,chance,unsure,rows,plan,stretch,uneven,drill}=placementReport(skills,test.items,test.answers)
   const missed=test.items.map((q,i)=>i).filter(i=>test.items[i].target!==test.answers[i])
-  const lessonName=i=>'Lesson '+(i+1)+' · '+lessons[i][1]
+  const lessonName=i=>lessonCode(i)+' · '+lessons[i][1]
+  const paths=pathResults(test.items,test.answers)
   panel('Your lesson plan',`<div class="earSummary"><div><strong>${title}</strong><span>${correct} / ${total} correct · ${unsure} unsure</span></div>
    ${bar(Math.round(100*correct/total),'Placement accuracy')}</div>
    <p>${uneven?'Your skills are uneven. Review '+rows.filter(r=>r.hits<4).map(r=>r.name).join(', ')+' before moving on. ':''}This estimate accounts for guessing. Each skill has only eight questions, so use the breakdown as a guide.</p>
@@ -143,6 +176,10 @@ function initPlacement({skills,lessons,select,shuffled,makeQuestion,playQuestion
    <h3>${stretch?'Try these challenges':'Start here'}</h3>
    ${plan.map(r=>`<button class="planLink" data-plan="${r.lesson}"><span>${lessonName(r.lesson)}<small>${r.name} · ${r.hits}/8 · ${stretch?'Extend your skills':r.misses[r.lesson]+' missed in this lesson'}</small></span>${icon('next',16)}</button>`).join('')}
    ${missed.length?`<button class="pill" id="placeReview">Review missed questions · ${missed.length}</button>`:''}
+   <h3>Where to start in each path</h3>
+   <p>These listening scores are independent. A short sample gives a rough guide. Try Play by ear to check your playing.</p>
+   ${paths.map(r=>`<button class="planLink" data-start="${r.lesson}"><span>${r.name} · ${r.band}
+    <small>${r.count?r.hits+'/'+r.count+' correct · ':''}${lessonName(r.lesson)}</small></span>${icon('next',16)}</button>`).join('')}
    <h3>All skills</h3><p>Choose a skill to open its lesson or practice exercise.</p>
    <div class="earGrid">${rows.map(r=>`<button data-skill="${r.skill}"><b>${r.name}</b><span>${r.hits}/8</span>${bar(r.hits*12.5,r.name)}<small>${r.lesson===undefined?'Free practice':lessonName(r.lesson)}</small>${icon('next',14)}</button>`).join('')}</div>
    <button id="placeRetake" class="pill">Retake placement test</button>
@@ -150,6 +187,7 @@ function initPlacement({skills,lessons,select,shuffled,makeQuestion,playQuestion
   function openLesson(i){
    dialog.close();$('learn').click();select(i)
   }
+  document.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>openLesson(+b.dataset.start))
   document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>openLesson(+b.dataset.plan))
   document.querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>{
    const row=rows[+b.dataset.skill]

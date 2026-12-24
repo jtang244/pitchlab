@@ -885,3 +885,9 @@ dialog:has(.quizPlayer,.testIntro){width:min(590px,96%)}
 #songQuiz .sqChoices button:has(.romanPair){gap:0;text-align:center}
 #songQuiz .sqChoices .sqVariant{padding:0}
 #songQuiz .sqChoices .sqVariant small{line-height:1.45}
+
+#allPaths{white-space:nowrap;min-height:32px;gap:4px;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){
+ .liner .kicker{width:62%;display:block;font-size:11px;line-height:1.35}
+ #allPaths{display:flex;font-size:13px}
+}

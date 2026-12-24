@@ -832,7 +832,6 @@ dialog:has(#invQuiz){width:min(600px,96%)}
 #earTest .planLink{display:flex;width:100%;justify-content:space-between;text-align:left;gap:12px;padding:14px 0;border-top:1px solid var(--line);font-weight:680;color:var(--blue)}
 .planLink small{display:block;margin:4px 0 0;font-weight:450}
 #earTest .earChoices .pill{white-space:normal;overflow-wrap:anywhere}
-#earTest [data-ear-choice][aria-pressed=true]{background:var(--blue);color:white}
 #placementStatus{font-size:13px;line-height:1.5}
 @media(max-width:650px){
  #placement{font-size:12px}
@@ -843,3 +842,46 @@ dialog:has(#invQuiz){width:min(600px,96%)}
  .assessments .earRow .earMeter{display:none}
  .assessments .earRow strong{margin-left:auto}
 }
+
+/* Listening tests share a transport and a ruled answer sheet. */
+dialog:has(.quizPlayer,.testIntro){width:min(590px,96%)}
+.modal:has(.quizPlayer,.testIntro) .row{margin-bottom:16px;padding-bottom:12px}
+.modal:has(.quizPlayer,.testIntro) #heading{font:700 13px var(--mono);letter-spacing:.04em}
+#earTest:has(.quizPlayer) h3,#earTest .testIntro h3{font-size:clamp(23px,4vw,32px);line-height:1.12;letter-spacing:-.045em;margin:20px 0}
+#earTest .earCount{font-size:12px;gap:12px}
+#earTest .earCount .earMeter{height:4px}
+#earTest .quizPlayer{display:flex;align-items:center;gap:12px;width:100%;background:var(--ink);color:var(--paper);padding:16px;font-weight:650;border-radius:4px}
+.quizPlayer svg,.quizPlayer:hover svg{color:#ff8962}
+.quizPlayer time{font:12px var(--mono);min-width:4ch}
+.tape{flex:1;background:#75777b;position:relative;height:3px}
+.tape i{display:block;background:#ff8962;height:100%;transform-origin:left;transform:scaleX(0)}
+.tape:after{content:"";position:absolute;inset:-6px 0;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 6px)}
+#earTest .earChoices,.sqChoices,#checkpoint .courseActions:has([data-choice]){
+ display:grid;grid-template-columns:minmax(0,1fr);gap:0;counter-reset:choice;margin:16px 0;border-bottom:1px solid var(--line)
+}
+#earTest .earChoices .pill,#songQuiz .sqChoices button,#checkpoint .courseActions [data-choice]{
+ counter-increment:choice;display:flex;align-items:center;justify-content:flex-start;text-align:left;
+ background:transparent;color:var(--ink);transition:none;min-height:54px;padding:12px 9px;gap:12px;border:0;border-top:1px solid var(--line);border-radius:0;
+ font-size:15px;line-height:1.42;font-weight:620;white-space:normal;overflow-wrap:anywhere
+}
+#earTest .earChoices .pill:before,.sqChoices button:before,#checkpoint [data-choice]:before{
+ content:counter(choice,upper-alpha);font:650 13px var(--mono);display:grid;place-items:center;
+ flex:none;width:25px;height:25px;border:1px solid #88877e;border-radius:3px
+}
+#earTest .earChoices .unsure{font-weight:450;font-size:14px}
+#earTest .earChoices .unsure:before{content:"?"}
+#earTest .earChoices .pill[aria-pressed=true]{background:#dfe6ff;color:#113786;box-shadow:inset 3px 0 var(--blue)}
+#earTest .earChoices .pill[aria-pressed=true]:before{border-color:var(--blue);background:var(--blue);color:white}
+@media(hover:hover){
+ #earTest .earChoices button[aria-pressed=false]:enabled:hover,#earTest .earChoices button:not([aria-pressed]):enabled:hover,#checkpoint [data-choice]:enabled:hover{background:#1744a210;color:var(--blue)}
+}
+#earTest .earChoices .earYes,#checkpoint .courseActions .rightChoice{background:#daeddb;color:#095844}
+#earTest .earChoices .earNo,#checkpoint .courseActions .missedChoice{background:#ffdfd8;color:#ab2108}
+#earTest #earFeedback:empty{display:none}
+#earTest .quizFoot{justify-content:space-between}
+#placePause{padding:12px 6px;text-decoration:underline;text-underline-offset:4px}
+#placeNext{min-width:116px}
+.testIntro{margin-bottom:20px}
+#songQuiz .sqChoices button:has(.romanPair){gap:0;text-align:center}
+#songQuiz .sqChoices .sqVariant{padding:0}
+#songQuiz .sqChoices .sqVariant small{line-height:1.45}

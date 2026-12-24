@@ -33,6 +33,13 @@ const {pathToFileURL}=require('node:url')
   await p.locator('[data-ear-choice]').last().tap()
   await p.tap('#placeNext')
   const question=await p.innerText('#earTest')
+  // Simulate an old test with the retired skill interspersed throughout.
+  await p.evaluate(()=>{
+   const t=JSON.parse(localStorage.pitchlabPlacement1)
+   for(let i=0;i<8;i++)t.items.splice(12*i,0,{skill:11})
+   t.answers.unshift(1)
+   localStorage.pitchlabPlacement1=JSON.stringify(t)
+  })
   await p.tap('#placePause')
   await p.reload({timeout:60000})
   await p.tap('#placement')
@@ -42,11 +49,11 @@ const {pathToFileURL}=require('node:url')
   // Answer every tonic question incorrectly and everything else correctly.
   await p.evaluate(async()=>{
    const {items}=JSON.parse(localStorage.pitchlabPlacement1)
-   for(let s=0;s<12;s++){
+   for(let s=0;s<11;s++){
     const rows=items.filter(q=>q.skill===s)
     if(rows.length!==8||new Set(rows.map(q=>q.root)).size!==8)throw Error('Coverage '+s)
    }
-   for(let i=1;i<96;i++){
+   for(let i=1;i<88;i++){
     const row=items[i]
     const choices=document.querySelectorAll('[data-ear-choice]')
     if(choices.length!==row.order.length+1||choices[0].disabled)throw Error('Question '+i)
@@ -54,12 +61,12 @@ const {pathToFileURL}=require('node:url')
     if(/undefined|NaN/.test(document.querySelector('#earTest').innerText))throw Error('Text '+i)
     choices[row.skill===0?row.order.length:row.order.indexOf(row.target)].click()
     document.querySelector('#placeNext').click()
-    if((i+1)%24===0&&i!==95)document.querySelector('#placeContinue').click()
+    if((i+1)%22===0&&i!==87)document.querySelector('#placeContinue').click()
     await Promise.resolve()
    }
   })
   await fit()
-  assert.equal(await p.locator('[data-skill]').count(),12)
+  assert.equal(await p.locator('[data-skill]').count(),11)
   assert.equal(await p.locator('[data-plan]').first().getAttribute('data-plan'),'0')
   assert.match(await p.innerText('[data-skill="0"]'),/0\/8/)
   assert.deepEqual(await other(),before)
@@ -70,7 +77,7 @@ const {pathToFileURL}=require('node:url')
   await p.click('#placeBack')
   const profiles=await p.evaluate(()=>{
    const {items}=JSON.parse(localStorage.pitchlabPlacement1)
-   const skills=Array.from({length:12},(_,s)=>[String(s),items.filter(q=>q.skill===s&&q.lesson>=0).map(q=>q.lesson)])
+   const skills=Array.from({length:11},(_,s)=>[String(s),items.filter(q=>q.skill===s&&q.lesson>=0).map(q=>q.lesson)])
    return [0,4,5,6,7,8].map(hits=>{
     const counts=skills.map(()=>0)
     const answers=items.map(q=>counts[q.skill]++<hits?q.target:-1)
@@ -78,7 +85,7 @@ const {pathToFileURL}=require('node:url')
     return [r.correct,r.title,r.stretch,r.plan[0].lesson]
    })
   })
-  assert.deepEqual(profiles.map(r=>r[0]),[0,48,60,72,84,96])
+  assert.deepEqual(profiles.map(r=>r[0]),[0,44,55,66,77,88])
   assert.equal(profiles[0][3],0)
   assert.equal(profiles[0][1],'Getting started')
   assert.equal(profiles[2][1],'Developing')
@@ -96,12 +103,28 @@ const {pathToFileURL}=require('node:url')
   await p.click('#placement')
   await p.click('#placeRetake')
   await p.click('#placeStart')
-  assert.match(await p.innerText('.earCount'),/Question 1 \/ 96/)
+  assert.match(await p.innerText('.earCount'),/Question 1 \/ 88/)
   await p.click('#close')
+  await p.evaluate(()=>{
+   localStorage.pitchlabSkills1=JSON.stringify({results:{0:{correct:5},11:{correct:0}},pending:{11:{answers:[true]}}})
+  })
+  await p.reload({timeout:60000})
+  assert.match(await p.innerText('#levelStrip'),/100%/)
   await p.click('#levelStrip')
+  assert.equal(await p.locator('[data-test]').count(),11)
+  assert.doesNotMatch(await p.innerText('#earTest'),/Dynamics/)
   await p.click('#earAll')
   assert.match(await p.innerText('.earCount'),/Question 1 \/ 5/)
+  await p.click('#close')
+  await p.click('#practice')
+  for(const [i,name] of ['Modes','Progressions','Triads','Inversions','Pitch Shift','Intervals'].entries()){
+   await p.click('#mode')
+   assert.equal(await p.locator('#content .option').count(),6)
+   await p.locator('#content .option').nth(i).click()
+   assert.match(await p.innerText('#mode'),new RegExp(name))
+   assert.doesNotMatch(await p.innerText('#game'),/undefined|Dynamics|louder|softer/i)
+  }
   assert.deepEqual(errors,[])
-  console.log('Placement playback, 96 questions, resume, lesson plan, practice, retake and Ear level passed')
+  console.log('Placement playback, 88 questions, resume, lesson plan, practice, retake and Ear level passed')
  }finally{await b.close()}
 })()

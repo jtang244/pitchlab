@@ -22,13 +22,13 @@ const minorLoops=[
 const names=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B']
 const references=catalog.map(({root,minor,time})=>({root,minor,time}))
 let examples=[],lesson,pattern,reference,preview=-1
-const harmony=()=>mode>=3
+const harmony=()=>mode>=2
 function setupLesson(){
  reference=setPracticeKey()
  const {minor,root}=reference
- lesson=mode===3?(minor?minorModes:majorModes):(minor?minorLoops:majorLoops)
- if(mode===5)lesson=[['Major',[0,4,7],'Major third below a minor third.'],['Minor',[0,3,7],'A lower third gives this triad its minor sound.'],['Diminished',[0,3,6],'Stack two minor thirds and listen for the flat fifth.'],['Augmented',[0,4,8],'Two major thirds create a raised fifth.']]
- if(mode===6){
+ lesson=mode===2?(minor?minorModes:majorModes):(minor?minorLoops:majorLoops)
+ if(mode===4)lesson=[['Major',[0,4,7],'Major third below a minor third.'],['Minor',[0,3,7],'A lower third gives this triad its minor sound.'],['Diminished',[0,3,6],'Stack two minor thirds and listen for the flat fifth.'],['Augmented',[0,4,8],'Two major thirds create a raised fifth.']]
+ if(mode===5){
   const third=minor?3:4
   lesson=[['Root position',[0,third,7],'The root is in the bass.'],['1st inversion',[third,7,12],'The third is in the bass.'],['2nd inversion',[7,12,third+12],'The fifth is in the bass.']]
  }
@@ -62,11 +62,11 @@ function renderLesson(index){
   }
   note(root-24,1.5,duration-1.5,.21)
   ;[0,minor?3:4,7,12].forEach((v,i)=>note(root+v,1.5+.12*i,duration-1.5-.12*i,.13))
- }else if(mode===3){
+ }else if(mode===2){
   const scale=lesson[index][1]
   for(let i=0;i<4;i++)note(root-24,i,1,.18,2)
   pattern.forEach((degree,i)=>note(root+scale[degree],i*.5,.5,.24,1))
- }else if(mode>=5){
+ }else if(mode>=4){
   lesson[index][1].forEach((v,k)=>{
    note(root+v,0,1.7,.16,k+1)
    note(root+v,1.8+k*.65,.65,.2,k+1)
@@ -111,9 +111,9 @@ function progressionText(i){
 function explain(i){
  const [label,degrees,tip]=lesson[i]
  const scale=(reference.minor?minorModes:majorModes)[0][1]
- const notes=mode>=5?degrees.map((v,k)=>spelling(2*(((mode===6?i:0)+k)%3),v)):mode===3?pattern.map(d=>spelling(d,degrees[d])):
+ const notes=mode>=4?degrees.map((v,k)=>spelling(2*(((mode===5?i:0)+k)%3),v)):mode===2?pattern.map(d=>spelling(d,degrees[d])):
  degrees.map(d=>spelling(d,scale[d])+((reference.minor?[0,3].includes(d):d===5)?'m':''))
- $('hint').textContent=(mode===4?progressionText(i):mode===6?inversionText(i)+' · '+label+' · '+notes.join(' – '):label+'  ·  '+notes.join(' – '))+'  ·  '+tip
+ $('hint').textContent=(mode===3?progressionText(i):mode===5?inversionText(i)+' · '+label+' · '+notes.join(' – '):label+'  ·  '+notes.join(' – '))+'  ·  '+tip
 }
 function compare(i){
  stop();preview=i;explain(i);play(1,i)
@@ -134,7 +134,7 @@ let voice=0
 function voiceOptions(){
  const box=$('parts');box.replaceChildren()
  if(!harmony())return
- const choices=mode===3?['Full sound','Melody','Drone']:mode===4?['Full sound','Bass','Root','Third','Fifth']:['Full sound','Low','Middle','High']
+ const choices=mode===2?['Full sound','Melody','Drone']:mode===3?['Full sound','Bass','Root','Third','Fifth']:['Full sound','Low','Middle','High']
  $('focusParts').querySelector('summary').textContent=voice?'Listening to '+choices[voice].toLowerCase()+' only':'Isolate a part'
  choices.forEach((label,i)=>{
   const button=document.createElement('button')
@@ -150,7 +150,7 @@ function voiceOptions(){
  ref.textContent='Edit key';ref.className='pill'
  ref.onclick=()=>chooseKey(track)
  box.append(ref)
- if(mode===4||mode===6){
+ if(mode===3||mode===5){
   const guide=document.createElement('button')
   guide.className='pill';guide.textContent='Chord notation';guide.onclick=openNotation
   box.append(guide)

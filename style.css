@@ -647,7 +647,11 @@ dialog:has(#songQuiz){width:min(680px,95%)}
 }
 
 /* Listening level and skill tests */
-#levelStrip{width:100%;display:flex;position:sticky;top:0;z-index:8;background:var(--ink);color:var(--paper);padding:0 3%;cursor:pointer}
+.assessments{display:flex;position:sticky;top:0;z-index:8;background:var(--ink)}
+#placement{padding:0 3%;white-space:nowrap;color:var(--ink);background:#ff916b;font-weight:750;font-size:14px}
+#placement:hover{background:#ffad91}
+#placement:focus-visible{outline-offset:-4px}
+#levelStrip{flex:1;min-width:0;display:flex;background:var(--ink);color:var(--paper);padding:0 3%;cursor:pointer}
 .earRow{width:100%;max-width:1340px;display:flex;align-items:center;gap:15px;min-height:42px;text-align:left}
 .earRow b,.earRow em,.earRow strong,.earRow small{font-size:13px;line-height:1.2;margin:0}
 .earRow b{text-transform:uppercase;font:700 12px var(--mono);letter-spacing:.08em}
@@ -823,4 +827,19 @@ dialog:has(#invQuiz){width:min(600px,96%)}
 }
 @media(max-width:700px){
  article:has(.jpNote) .example strong{width:auto;max-width:none}
+}
+
+#earTest .planLink{display:flex;width:100%;justify-content:space-between;text-align:left;gap:12px;padding:14px 0;border-top:1px solid var(--line);font-weight:680;color:var(--blue)}
+.planLink small{display:block;margin:4px 0 0;font-weight:450}
+#earTest .earChoices .pill{white-space:normal;overflow-wrap:anywhere}
+#earTest [data-ear-choice][aria-pressed=true]{background:var(--blue);color:white}
+#placementStatus{font-size:13px;line-height:1.5}
+@media(max-width:650px){
+ #placement{font-size:12px}
+ .assessments .earRow em,.assessments .earRow small{display:none}
+ .assessments .earRow .earMeter{width:auto;flex:1}
+}
+@media(max-width:390px){
+ .assessments .earRow .earMeter{display:none}
+ .assessments .earRow strong{margin-left:auto}
 }

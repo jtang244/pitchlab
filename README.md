@@ -22,6 +22,10 @@ Chord labels pair the Roman numeral with the chord in the current key. In D majo
 
 In **Learn**, choose **Song quiz** for five clips focused on the lesson. **Recording** uses the original passage. **Lesson mix** pairs isolated drums from a recording with newly arranged parts that demonstrate the lesson pattern. Listen for the piano on the answer replay. Each lesson tracks your last ten answers.
 
+Choose **Placement test** to find a starting point. Four sections of 24 listening questions cover all 12 skills in eight keys per skill. Replay as needed and choose **Not sure** when you cannot identify a sound. Advancing saves each answer in this browser. After the final section, **My lesson plan** opens your skill breakdown, missed-question replays and recommended lessons. Retaking replaces this report and leaves course marks and Ear level scores alone.
+
+Placement estimates listening recognition, not performance on an instrument. The test subtracts the expected number of correct random guesses (the sum of one divided by the number of musical choices per question), then divides by the remaining possible points. The bands start at 25% for Developing, 55% for Intermediate and 80% for Advanced, which also requires at least four correct in each skill. These thresholds are practice guidelines and have not been calibrated against learner outcomes.
+
 Open **Ear level** to test one skill or all 12. Each skill has five questions in different keys. You can resume unfinished tests in this browser. The overall estimate averages the latest completed score for each tested skill. Practice scores are separate.
 
 **Practice** includes a stem mixer for prepared passages in the built-in catalog. Imported audio stays in the browser tab. Progress is saved in this browser for this site, separately from other devices and local copies.

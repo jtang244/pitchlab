@@ -10,10 +10,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   await p.goto(process.argv[2]||require('url').pathToFileURL(process.cwd()+'/Pitchlab.html').href,{timeout:60000})
   await p.waitForSelector('#begin')
   await p.evaluate(()=>pianoReady)
-  assert.equal(await p.locator('[data-lesson]').count(),52)
+  assert.equal(await p.locator('[data-lesson]').count(),64)
   await p.evaluate(()=>{
    for(let i=31;i<43;i++){
-    document.querySelectorAll('[data-lesson]')[i].click()
+    document.querySelector('[data-lesson="'+i+'"]').click()
     for(const b of document.querySelectorAll('.example'))b.click()
     document.getElementById('begin').click()
     document.querySelector('[data-choice="1"]').click()

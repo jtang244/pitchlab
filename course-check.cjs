@@ -67,9 +67,9 @@ const {pathToFileURL}=require('node:url')
   assert.match(await p.innerText('#levelStrip'),/11 \/ 11/)
   await p.setViewportSize({width:375,height:812})
   await p.screenshot({path:'coursephone.png'})
-  const select=i=>p.evaluate(i=>document.querySelectorAll('[data-lesson]')[i].click(),i)
+  const select=i=>p.evaluate(i=>document.querySelector('[data-lesson="'+i+'"]').click(),i)
   const full=process.argv.includes('--all')
-  for(const i of full?Array.from({length:52},(_,i)=>i):[3,7,9,24,30,32,38,42,43,44,45,46,47,48,49,50,51]){
+  for(const i of full?Array.from({length:64},(_,i)=>i):[3,7,9,24,30,32,38,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63]){
    await select(i)
    await p.click('#lessonQuiz')
    const tracks=new Set()

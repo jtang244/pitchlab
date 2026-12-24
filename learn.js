@@ -41,7 +41,7 @@ const lessons=[
  ['Minor v','i ♭VII ♭VI v','The last chord contains the flat seventh of the key, one whole step below home.'],
  ['Major V','i ♭VII ♭VI V↓','The raised seventh in the last chord leads up a half step to the tonic.']]
 ]
-let state={current:0,marks:[]},saved=true
+let state={current:courseOrder[0],version:2,marks:[]},saved=true
 try{const old=JSON.parse(localStorage.getItem('pitchlabCourse'));if(old&&Number.isInteger(old.current)&&old.current>=0&&Array.isArray(old.marks))state=old}catch{saved=false}
 state.due??={}
 state.stage??={}
@@ -82,10 +82,11 @@ const tasks=[
  'Listen for a descending bass. Try major and minor versions of the last chord and listen for the pull home.'
 ]
 extendCourse(lessons,triads,spellingInC,tasks)
-if(!lessons[state.current])state.current=0
-const due=()=>lessons.map((_,k)=>k).filter(k=>state.due[k]&&state.due[k]<=Date.now())
+addPathDrills(lessons,tasks)
+if(!lessons[state.current])state.current=courseOrder[0]
+const due=()=>courseOrder.filter(k=>state.due[k]&&state.due[k]<=Date.now())
 let nodes=[],timers=[],challenge=null,tempo=1,expanded=new Set(),bass=false
-const groups=[...new Set(lessons.map(l=>l[0]))]
+const groups=learningPaths.map(path=>path.name)
 const noteNames=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B']
 function keyboard(i){
  const events=lessons[i].slice(4).flatMap(c=>c[1].split(' ')).flatMap(v=>chord(v)?[triads[v][0]-12,...triads[v]]:[-12,degrees[v]])
@@ -189,10 +190,15 @@ window.addEventListener('pagehide',()=>disconnectMidi?.())
 document.addEventListener('visibilitychange',()=>{if(document.hidden)disconnectMidi?.()})
 
 // Optional ear-to-instrument practice. Keep the quiz and its key queue untouched.
-function melodyPractice(){
+function melodyPractice(i){
  const box=$('melodyPractice'),toggle=$('melodyToggle')
  setupMidi(box)
- const phrases=['132','321','123','352','531','235','513','342','432','121','545','253']
+ const triples=['132','321','123','352','531','235','513','342','432','121','545','253']
+ const phrases=i===54?['1','2','3','4','5']:
+  i===62?triples.flatMap(a=>triples.map(b=>a+b)):
+  i===56||i===60?triples.flatMap(a=>triples.map(b=>a+b.slice(1))):triples
+ const length=phrases[0].length
+ $('echoHelp').textContent='Listen for home, then hum '+(length===1?'the next note':'the next '+length+' notes')+'. Play back only what follows home, in any octave.'
  const keys=[]
  let root,phrase,answer=[],target=[]
  function replay(){
@@ -204,10 +210,10 @@ function melodyPractice(){
  function update(){
   const status=$('melodyStatus')
   const entries=answer.map(n=>noteNames[n])
-  while(entries.length<3)entries.push('＿')
+  while(entries.length<length)entries.push('＿')
   status.textContent=entries.join(' · ')
   $('melodyRetry').disabled=!answer.length
-  if(answer.length<3)return
+  if(answer.length<length)return
   const miss=target.findIndex((n,i)=>n%12!==answer[i])
   status.textContent+=miss<0?' — Matched! Degrees '+[...phrase].join(' → '):
    ' — Check note '+(miss+1)+'. '+(miss?'Replay and listen for the move from note '+miss+'.':'Compare it with home.')
@@ -238,7 +244,7 @@ function melodyPractice(){
  $('melodyReplay').onclick=replay
  $('melodyRetry').onclick=()=>{answer=[];update();replay()}
  return midi=>{
-  if(box.hidden||answer.length===3)return
+  if(box.hidden||answer.length===length)return
   answer.push(midi%12);update()
  }
 }
@@ -246,10 +252,10 @@ function illuminate(notes){
  page.querySelectorAll('.key').forEach(k=>k.classList.toggle('sounding',notes.includes(+k.dataset.midi)))
 }
 function sectionList(i){
- const active=lessons[i][0]
+ const active=pathFor(i).name
  if(!expanded.size)expanded.add(active)
  return groups.map((name,j)=>{
-  const rows=lessons.map((x,k)=>x[0]===name?k:-1).filter(k=>k>=0)
+  const rows=learningPaths[j].ids
   return '<details class="unit" '+(expanded.has(name)?'open':'')+'><summary><b>'+name+'</b><small>'+rows.filter(k=>state.marks[k]>=total).length+' / '+rows.length+'</small>'+icon('chevron',15)+'</summary>'+
    rows.map(k=>'<button data-lesson="'+k+'" aria-current="'+(i===k?'step':'false')+'"><span>'+number(k)+'</span>'+lessons[k][1]+(state.marks[k]>=total?icon('check',15):state.marks[k]?'<small>'+state.marks[k]+'/'+total+'</small>':'')+'</button>').join('')+'</details>'
  }).join('')
@@ -308,32 +314,43 @@ function listen(seq,root,button,bassOnly=false){
  })
  timers.push(setTimeout(()=>{pause()},80+items.length*beat*1000))
 }
-const number=i=>String(i+1).padStart(2,'0')
+const number=lessonCode
+function showPaths(){
+ show('Learning paths',learningPaths.map(({name,ids,goal},index)=>{
+  const complete=ids.filter(id=>state.marks[id]>=total).length
+  const next=ids.find(id=>!(state.marks[id]>=total))??ids[0]
+  return `<button class="option" data-path="${next}"><span>${index+1}. ${name} · ${complete}/${ids.length}
+   <small>${goal}</small><small>${complete===ids.length?'Review':'Start at'} · ${lessons[next][1]}</small></span>${icon('next',16)}</button>`
+ }).join(''))
+ document.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{dialog.close();select(+b.dataset.path)})
+}
 function render(){
  disconnectMidi?.()
  disconnectMidi=null
  pause()
- const i=state.current,[group,title,intro,song,...choices]=lessons[i],done=state.marks.filter(n=>n>=total).length
+ const i=state.current,[,title,intro,song,...choices]=lessons[i],done=state.marks.filter(n=>n>=total).length
+ const path=pathFor(i),group=path.name,pos=courseOrder.indexOf(i)
+ const echo=[0,54,55,56,60,62].includes(i)
  const triad=chord(choices[0][1].split(' ')[0])
  const sidebarScroll=page.querySelector('aside')?.scrollTop||0
  const dueList=due()
  page.innerHTML=`<div class="courseLayout">
  <aside aria-label="Lessons">
- <div class="courseTitle">Course index <span>${done} / ${lessons.length}</span></div>
+ <div class="courseTitle">Learning paths <span>${done} / ${lessons.length}</span></div>
  <div class="meter"><div style="width:${done/lessons.length*100}%"></div></div>
  ${dueList.length?'<button class="due" id="due">Review due ('+dueList.length+')</button>':''}
  ${sectionList(i)}
  </aside>
  <article>
- <div class="chapter"><span>${group} <span class="sep">/</span> <em>Lesson ${number(i)}</em></span>
- <select aria-label="Choose lesson" id="lessonMenu">${lessons.map((l,k)=>'<option value="'+k+'" '+(k===i?'selected':'')+'>'+number(k)+' · '+l[1]+'</option>').join('')}</select>
- <div class="stepNav"><button id="prevLesson" aria-label="Previous lesson" ${i===0?'disabled':''}>${icon('prev',18)}</button><button id="nextLesson" aria-label="Next lesson" ${i===lessons.length-1?'disabled':''}>${icon('next',18)}</button></div></div>
- <div class="jacket"><div class="liner"><div class="kicker">PL–${number(i)} <span lang="ja">${['基礎','モード','コード進行','和音','モード奏法','借用和音','アレンジ','短調進行','転回形','旋律','定番進行'][groups.indexOf(group)]}</span></div>
+ <div class="chapter"><span>${group} <span class="sep">/</span> <em>Step ${pathStep(i)} of ${path.ids.length}</em></span>
+ <select aria-label="Choose lesson" id="lessonMenu">${learningPaths.map(p=>`<optgroup label="${p.name}">${p.ids.map(k=>`<option value="${k}" ${k===i?'selected':''}>${number(k)} · ${lessons[k][1]}</option>`).join('')}</optgroup>`).join('')}</select>
+ <div class="stepNav"><button id="prevLesson" aria-label="Previous lesson" ${pos===0?'disabled':''}>${icon('prev',18)}</button><button id="nextLesson" aria-label="Next lesson" ${pos===courseOrder.length-1?'disabled':''}>${icon('next',18)}</button></div></div>
+ <div class="jacket"><div class="liner"><div class="kicker"><button id="allPaths">All paths ${icon('down',13)}</button> ${number(i)} · ${group}</div>
  <h1>${title}</h1><p class="intro">${intro}</p><div class="lessonLaunch"><button id="lessonQuiz" class="primary">${icon("headphones",16)} Song quiz</button><button id="openSongs">${icon('headphones',16)}${songSets[i].length} song examples ${icon('down',15)}</button></div></div>
- <div class="album" aria-hidden="true"><div class="vinyl"></div><div class="sleeve pic${[0,2,1,3,0,1,2,3,0,1,2][groups.indexOf(group)]}"></div></div></div>
- ${i===0?`<section id="melodyPractice" hidden>
+ <div class="album" aria-hidden="true"><div class="vinyl"></div><div class="sleeve pic${[0,2,1,3,0,1][groups.indexOf(group)]}"></div></div></div>
+ ${echo?`<section id="melodyPractice" hidden>
  <div class="courseActions"><strong id="melodyHome"></strong>${quizKeyMenu('melodyKey',state.keyMode)}</div>
- <p>Listen for home, then hum the next three notes or try them on your instrument. Enter those three notes in any octave on the piano below or a connected keyboard.</p>
+ <p id="echoHelp"></p>
  <div class="courseActions"><button class="pill" id="melodyReplay">${icon('play',14)} Replay</button>
  <button class="pill" id="melodyRetry">Retry</button><button class="pill" id="melodyNext">New tune</button></div>
  <div class="courseActions"><button class="pill" id="connectMidi">Connect MIDI keyboard</button>
@@ -342,7 +359,7 @@ function render(){
  <p role="status" id="melodyStatus"></p></section>`:''}
  <div class="instrument">
  <div class="panelTop"><div><span class="led"></span>Piano</div>
- <div class="panelRight">${i===0?'<button id="melodyToggle" aria-controls="melodyPractice" aria-expanded="false"><u>Play by ear</u></button>':''}${triad&&i!==1?'<label class="bassToggle"><input type="checkbox" id="bassDemo" '+(bass?'checked':'')+'>Bass only</label>':''}
+ <div class="panelRight">${echo?'<button id="melodyToggle" aria-controls="melodyPractice" aria-expanded="false"><u>Play by ear</u></button>':''}${triad&&i!==1?'<label class="bassToggle"><input type="checkbox" id="bassDemo" '+(bass?'checked':'')+'>Bass only</label>':''}
  <label class="tempo">Speed<select aria-label="Example speed" id="tempo">${[.5,.75,1,1.25].map(t=>'<option value="'+t+'" '+(t===tempo?'selected':'')+'>'+t+'×</option>').join('')}</select></label></div></div>
  ${keyboard(i)}
  </div>
@@ -355,13 +372,14 @@ function render(){
  <section class="lessonSongBar"><div><b>Song quiz · ${title}</b><small id="lessonScore"></small></div><button id="quizSet" class="pill">Play 5 clips ${icon('next',15)}</button></section>
  <section id="songExamples"></section>
  ${saved?'':'<small>Progress is available for this tab only.</small>'}</article></div>`
+ $('allPaths').onclick=showPaths
  $('notationGuide').onclick=openNotation
  $('inversionQuiz').onclick=()=>openInversionQuiz()
  updateLessonScore(i)
  $('lessonQuiz').onclick=$('quizSet').onclick=()=>document.dispatchEvent(new CustomEvent('startSongQuiz',{detail:{course:{index:i,lesson:lessons[i],makeClip}}}))
  $('lessonMenu').onchange=()=>select(+$('lessonMenu').value)
- $('prevLesson').onclick=()=>select(i-1)
- $('nextLesson').onclick=()=>select(i+1)
+ $('prevLesson').onclick=()=>select(courseOrder[pos-1])
+ $('nextLesson').onclick=()=>select(courseOrder[pos+1])
  $('tempo').onchange=()=>{pause();tempo=+$('tempo').value}
  if($('bassDemo'))$('bassDemo').onchange=()=>{pause();bass=$('bassDemo').checked}
  if($('due'))$('due').onclick=()=>{select(dueList[0]);ask()}
@@ -374,7 +392,7 @@ function render(){
  const current=aside.querySelector('[aria-current="step"]')
  if(current&&current.offsetTop+current.offsetHeight>aside.scrollTop+aside.clientHeight)aside.scrollTop=current.offsetTop-aside.clientHeight*.5
  if(current&&current.offsetTop<aside.scrollTop)aside.scrollTop=Math.max(0,current.offsetTop-120)
- const enterNote=i===0?melodyPractice():null
+ const enterNote=echo?melodyPractice(i):null
  page.querySelectorAll('[data-midi]').forEach(key=>{
   key.onclick=()=>{
    pause();ctx.resume()
@@ -391,8 +409,8 @@ function render(){
 }
 function select(i){
  if(!lessons[i])return
- if(lessons[state.current][0]!==lessons[i][0])expanded.clear()
- expanded.add(lessons[i][0]);bass=false
+ if(pathFor(state.current)!==pathFor(i))expanded.clear()
+ expanded.add(pathFor(i).name);bass=false
  state.current=i;challenge=null;save();render()
  window.scrollTo(0,0)
 }
@@ -495,14 +513,14 @@ function checkpoint(){
  const [name,goal,detail]=stages[level]
  const answered=challenge?.pick!==undefined
  const correct=answered&&challenge.pick===challenge.target
- const next=lessons.findIndex((_,k)=>k>i&&!(state.marks[k]>=total))
- const pending=next<0?lessons.findIndex((_,k)=>!(state.marks[k]>=total)):next
+ const pos=courseOrder.indexOf(i)
+ const pending=courseOrder.slice(pos+1).concat(courseOrder.slice(0,pos)).find(k=>!(state.marks[k]>=total))??-1
  const finished=n>=total&&!challenge
  box.className=finished?'complete':challenge?'testing':'ready'
  const steps=stages.map(([label],j)=>'<span class="'+(j<level||finished?'passed':j===level?'current':'')+'">'+(j+1)+' '+label+'</span>').join('')
  box.innerHTML='<div class="stages">'+steps+'</div>'
  if(finished){
-  box.innerHTML+='<h3>Lesson mastered</h3><p>Review on '+new Date(state.due[i]||Date.now()).toLocaleDateString(undefined,{month:'short',day:'numeric'})+'</p><div class="courseActions"><button class="primary" id="advance">'+(pending<0?'Free practice':'Next lesson')+icon('next',16)+'</button><button class="pill" id="review">Review</button></div>'
+  box.innerHTML+='<h3>Lesson mastered</h3><p>Review on '+new Date(state.due[i]||Date.now()).toLocaleDateString(undefined,{month:'short',day:'numeric'})+'</p><div class="courseActions"><button class="primary" id="advance">'+(pending<0?'Free practice':pathFor(pending)===pathFor(i)?'Next lesson':'Next · '+pathFor(pending).name)+icon('next',16)+'</button><button class="pill" id="review">Review</button></div>'
   $('advance').onclick=()=>pending<0?$('practice').click():select(pending)
   $('review').onclick=()=>ask()
   return

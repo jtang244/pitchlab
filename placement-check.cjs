@@ -1,0 +1,107 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url')
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome'})
+ try{
+  const p=await b.newPage({viewport:{width:360,height:780},hasTouch:true})
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  const url=process.argv[2]||pathToFileURL(process.cwd()+'/Pitchlab.html').href
+  await p.addInitScript(()=>{
+   window.hits=[]
+   const start=AudioBufferSourceNode.prototype.start
+   AudioBufferSourceNode.prototype.start=function(...args){
+    hits.push([this.buffer.length,this.playbackRate.value])
+    return start.apply(this,args)
+   }
+  })
+  await p.goto(url,{timeout:60000})
+  await p.waitForSelector('#begin')
+  const other=()=>p.evaluate(()=>[localStorage.pitchlabCourse,localStorage.pitchlabSkills1])
+  const before=await other()
+  const fit=async()=>assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth&&document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth))
+  await p.tap('#placement')
+  await fit()
+  await p.evaluate(async()=>{await pianoReady;hits.length=0})
+  await p.tap('#placeStart')
+  await p.waitForSelector('[data-ear-choice]:enabled')
+  const initial=await p.evaluate(()=>hits.splice(0))
+  assert(initial.length>=2)
+  await p.tap('#placeReplay')
+  assert.deepEqual(await p.evaluate(()=>hits.splice(0)),initial)
+  assert(await p.isDisabled('#placeNext'))
+  await p.locator('[data-ear-choice]').last().tap()
+  await p.tap('#placeNext')
+  const question=await p.innerText('#earTest')
+  await p.tap('#placePause')
+  await p.reload({timeout:60000})
+  await p.tap('#placement')
+  await p.tap('#placeStart')
+  await p.waitForSelector('[data-ear-choice]:enabled')
+  assert.equal(await p.innerText('#earTest'),question)
+  // Answer every tonic question incorrectly and everything else correctly.
+  await p.evaluate(async()=>{
+   const {items}=JSON.parse(localStorage.pitchlabPlacement1)
+   for(let s=0;s<12;s++){
+    const rows=items.filter(q=>q.skill===s)
+    if(rows.length!==8||new Set(rows.map(q=>q.root)).size!==8)throw Error('Coverage '+s)
+   }
+   for(let i=1;i<96;i++){
+    const row=items[i]
+    const choices=document.querySelectorAll('[data-ear-choice]')
+    if(choices.length!==row.order.length+1||choices[0].disabled)throw Error('Question '+i)
+    if(document.querySelector('dialog').scrollWidth>document.querySelector('dialog').clientWidth)throw Error('Overflow '+i)
+    if(/undefined|NaN/.test(document.querySelector('#earTest').innerText))throw Error('Text '+i)
+    choices[row.skill===0?row.order.length:row.order.indexOf(row.target)].click()
+    document.querySelector('#placeNext').click()
+    if((i+1)%24===0&&i!==95)document.querySelector('#placeContinue').click()
+    await Promise.resolve()
+   }
+  })
+  await fit()
+  assert.equal(await p.locator('[data-skill]').count(),12)
+  assert.equal(await p.locator('[data-plan]').first().getAttribute('data-plan'),'0')
+  assert.match(await p.innerText('[data-skill="0"]'),/0\/8/)
+  assert.deepEqual(await other(),before)
+  assert.match(await p.innerText('#earTest'),/uneven/)
+  await p.click('#placeReview')
+  assert.match(await p.innerText('#earTest'),/You chose · Not sure/)
+  await p.click('#placeMore')
+  await p.click('#placeBack')
+  const profiles=await p.evaluate(()=>{
+   const {items}=JSON.parse(localStorage.pitchlabPlacement1)
+   const skills=Array.from({length:12},(_,s)=>[String(s),items.filter(q=>q.skill===s&&q.lesson>=0).map(q=>q.lesson)])
+   return [0,4,5,6,7,8].map(hits=>{
+    const counts=skills.map(()=>0)
+    const answers=items.map(q=>counts[q.skill]++<hits?q.target:-1)
+    const r=placementReport(skills,items,answers)
+    return [r.correct,r.title,r.stretch,r.plan[0].lesson]
+   })
+  })
+  assert.deepEqual(profiles.map(r=>r[0]),[0,48,60,72,84,96])
+  assert.equal(profiles[0][3],0)
+  assert.equal(profiles[0][1],'Getting started')
+  assert.equal(profiles[2][1],'Developing')
+  assert.equal(profiles[3][1],'Intermediate')
+  assert.equal(profiles[5][1],'Advanced')
+  assert.equal(profiles[5][2],true)
+  await p.click('#placeRetake')
+  await p.click('#placeCancel')
+  await p.click('[data-plan="0"]')
+  assert.equal(await p.inputValue('#lessonMenu'),'0')
+  await p.reload({timeout:60000})
+  await p.click('#placement')
+  await p.click('[data-skill="10"]')
+  assert.match(await p.innerText('#mode'),/Intervals/)
+  await p.click('#placement')
+  await p.click('#placeRetake')
+  await p.click('#placeStart')
+  assert.match(await p.innerText('.earCount'),/Question 1 \/ 96/)
+  await p.click('#close')
+  await p.click('#levelStrip')
+  await p.click('#earAll')
+  assert.match(await p.innerText('.earCount'),/Question 1 \/ 5/)
+  assert.deepEqual(errors,[])
+  console.log('Placement playback, 96 questions, resume, lesson plan, practice, retake and Ear level passed')
+ }finally{await b.close()}
+})()

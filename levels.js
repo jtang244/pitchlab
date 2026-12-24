@@ -109,30 +109,31 @@ function initLevels({lessons,makeClip,select}){
   }
   ask()
  }
- function makeQuestion({lesson,target,root,pattern}){
+ function makeQuestion({lesson,target,root,pattern},skillIndex=skill,step=idx){
   const midi=rootMidi(root)
   if(lesson>=0){
    const l=lessons[lesson],options=l.slice(4),example=options[target]
-   const clip=makeClip(example[1],midi,idx<2?0:2,[[1,1],[.8,1.2],[1.15,.85]][pattern])
+   const clip=makeClip(example[1],midi,step<2?0:2,[[1,1],[.8,1.2],[1.15,.85]][pattern])
    return {title:l[1],prompt:clip.isChord?'Which chord pattern do you hear?':'Which melody do you hear?',
     events:clip.events,drone:clip.isChord?null:midi-12,choices:options.map(o=>choiceText(o[0],makeClip(o[1],midi,0,[1]))),answer:target,detail:example[2]+' '+(clip.isChord?chordLine(clip.events):clip.events.map(e=>e.name).join(' → '))}
   }
-  const test=skills[skill][2],amount=[4,3,2,1,1][idx]
+  const test=skills[skillIndex][2],amount=[4,3,2,1,1][step]
   const interval=[2,4,7][target]
   const change=test===0?(1-target)*amount:test===1?interval:0
-  const db=test===2?(1-target)*[8,6,5,4,3][idx]:0
-  return {title:skills[skill][0],prompt:['How did the second note move?','How far apart are these notes?','How did the volume change?'][test],
+  const db=test===2?(1-target)*[8,6,5,4,3][step]:0
+  return {title:skills[skillIndex][0],prompt:['How did the second note move?','How far apart are these notes?','How did the volume change?'][test],
    events:[{pitches:[midi],offset:0,len:.86},{pitches:[midi+change],offset:1.08,len:.86,ratio:10**(db/20)}],
    choices:[['Higher','Same','Lower'],['Major second','Major third','Perfect fifth'],['Louder','Same','Softer']][test],
    answer:target,detail:test===2?(db?'The second note changed by '+(db>0?'+':'')+db+' dB.':'Both notes have the same level.'):change?'The second note is '+Math.abs(change)+' semitone'+(Math.abs(change)===1?'':'s')+(change>0?' higher.':' lower.'):'The pitches match.'}
  }
- async function play(){
+ function play(){return playQuestion(question)}
+ async function playQuestion(clip){
   ctx.resume();stopTest()
   const id=version
   await pianoReady
   if(id!==version||!dialog.open)return
   const at=ctx.currentTime+.055
-  const {events,drone}=question
+  const {events,drone}=clip
   if(drone)pianoNote(drone,at,events.at(-1).offset+events.at(-1).len,.17,nodes)
   events.forEach(({pitches,offset,len,ratio=1})=>{
    if(pitches.length>1)pianoNote(pitches[0]-12,at+offset,len*.98,.17,nodes)
@@ -186,6 +187,7 @@ function initLevels({lessons,makeClip,select}){
   if(run.length)$('earContinue').onclick=nextSkill
  }
  dialog.addEventListener('close',stopTest)
+ initPlacement({skills,lessons,select,shuffled,makeQuestion,playQuestion,panel,bar,practice})
  $('levelStrip').onclick=overview
  status()
 }

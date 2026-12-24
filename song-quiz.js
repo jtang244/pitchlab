@@ -265,9 +265,9 @@ const songQuestions=[
    </div>
    <div id="sqPanel">
     <h3>${q.focus||"Which progression did you hear?"}</h3>
-    <p>${q.mix?'Which example did you hear? This mix uses the song’s drums with a new '+(q.melody?'melody.':'chord part.'):q.variants?'Which lesson example matches the original recording?':'Follow the chord changes in the recording. Choose the closest simple triads.'}</p>
+    <p>${q.mix?'Which example did you hear? This mix uses the song’s drums with a new '+(q.melody?'melody.':'chord part.'):q.variants?'Which lesson example matches the original recording?':'Choose the closest match.'}</p>
     <div class="sqChoices">${options.map((seq,i)=>`<button data-seq="${i}">${option(seq)}</button>`).join('')}</div>
-    <small>After you choose, the same clip plays with piano on every change.</small>
+    <small>Listen again with piano after you answer.</small>
    </div>`
   art($('sqCover'),q.track);wave()
   $('sqKey').onchange=e=>{keyMode=e.target.value;setKey();question()}

@@ -18,8 +18,8 @@ function placementItems(skills,lessons,shuffle){
     target:bags[lesson].pop(),pattern:i<4?0:1+i%2,order})
   }
  })
- // Ease into the first section with pitch, dynamics and the tonic.
- const warmup=[9,11,0,10,1]
+ // Ease into the first section with pitch and the tonic.
+ const warmup=[9,0,10,1]
  const first=blocks[0]
  const start=warmup.map(skill=>first.splice(first.findIndex(q=>q.skill===skill),1)[0])
  return start.concat(blocks.flatMap(shuffle))
@@ -59,6 +59,13 @@ function placementReport(skills,items,answers){
 function initPlacement({skills,lessons,select,shuffled,makeQuestion,playQuestion,panel,bar,practice}){
  const key='pitchlabPlacement1',total=skills.length*8,block=total/4
  let test=readScores(key,null),saved=true
+ // Remove retired questions and their matching answers together, including
+ // when only a prefix of the original 96 questions was answered.
+ const legacy=test?.items?.length===96&&Array.isArray(test.answers)
+ if(legacy){
+  test.answers=test.answers.filter((_,i)=>test.items[i].skill!==11)
+  test.items=test.items.filter(q=>q.skill!==11)
+ }
  if(!Array.isArray(test?.items)||test.items.length!==total||!Array.isArray(test.answers))test=null
  const trigger=$('placement')
  function status(){
@@ -75,10 +82,11 @@ function initPlacement({skills,lessons,select,shuffled,makeQuestion,playQuestion
  }
  function intro(){
   const n=test?.answers.length||0,retake=n===total
-  panel('Placement test',`<div class="earSummary"><div><strong>Find your starting point</strong><span>4 sections · ${total} questions</span></div></div>
-   <p>Hear pitch changes and intervals, follow melodies and bass lines, and identify chords and progressions. You’ll get a level estimate and a lesson plan.</p>
-   <p>Use headphones if possible. Replay as needed. Choose “Not sure” instead of guessing. It counts as a miss. Answers stay hidden until the end.</p>
-   <p>Each section has ${block} questions. Your course progress and Ear level scores stay separate.</p>
+  panel('Placement test',`<div class="testIntro"><div class="earCount">4 sections · ${total} questions</div>
+   <h3>Where should you start?</h3>
+   <p>Listen for pitch, melody and chord changes. We’ll use your answers to pick lessons for you.</p>
+   <p>Replay any clip. Choose “Not sure” to mark a miss. You can review every miss at the end.</p>
+   <small>Separate from your course and Ear level scores.</small></div>
    ${n&&!retake?bar(100*n/total,'Placement progress')+'<p>'+n+' of '+total+' complete</p>':''}
    ${retake?'<p>Starting over replaces your current placement report.</p>':''}
    <div class="earActions"><button class="primary" id="placeStart">${retake?'Replace report and start':n?'Resume test':'Start placement test'}</button>
@@ -93,15 +101,16 @@ function initPlacement({skills,lessons,select,shuffled,makeQuestion,playQuestion
  function ask(){
   const i=test.answers.length,item=test.items[i],q=makeQuestion(item,item.skill,item.step)
   const end=(i+1)%block===0
-  panel(skills[item.skill][0],`<div class="earCount">Section ${1+Math.floor(i/block)} / 4 · Question ${i+1} / ${total} ${bar(Math.round(100*i/total),'Placement progress')}</div>
+  panel(skills[item.skill][0],`<div class="earCount">Section ${1+Math.floor(i/block)} / 4 ${bar(Math.round(100*i/total),'Placement progress')} Question ${i+1} / ${total}</div>
    <h3>${q.prompt}</h3>
-   <button class="pill" id="placeReplay">${icon('play',15)} Replay</button>
+   ${quizPlayer('placeReplay')}
    <div class="earChoices">${[...item.order,-1].map(v=>`<button class="pill" data-ear-choice disabled aria-pressed="false">${v<0?'Not sure':q.choices[v]}</button>`).join('')}</div>
-   <div class="earActions"><button class="primary" id="placeNext" disabled>${i+1===total?'See my plan':end?'Finish section':'Next question'}</button>
-   <button class="pill" id="placePause">Pause</button></div>
-   <p id="placementStatus">${storage()}</p>`)
+   <div class="earActions quizFoot"><button id="placePause">Pause</button>
+   <button class="primary" id="placeNext" disabled>${i+1===total?'See my plan':end?'Finish section':'Next'} ${icon('next',15)}</button></div>
+   ${saved?'':'<p id="placementStatus">'+storage()+'</p>'}`)
   const buttons=[...document.querySelectorAll('[data-ear-choice]')]
   let pick
+  buttons.at(-1).classList.add('unsure')
   buttons.forEach((button,k)=>button.onclick=()=>{
    pick=item.order[k]??-1
    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
@@ -154,7 +163,7 @@ function initPlacement({skills,lessons,select,shuffled,makeQuestion,playQuestion
  function review(missed,k){
   const i=missed[k],item=test.items[i],q=makeQuestion(item,item.skill,item.step)
   panel('Review · '+(k+1)+' / '+missed.length,`<p>Question ${i+1} · ${q.title}</p>
-   <h3>${q.prompt}</h3><button class="pill" id="placeReplay">Replay</button>
+   <h3>${q.prompt}</h3>${quizPlayer('placeReplay')}
    <p>You chose · ${q.choices[test.answers[i]]??'Not sure'}</p>
    <strong>Answer · ${q.choices[q.answer]}</strong><p>${q.detail}</p>
    <div class="earActions"><button class="pill" id="placeBack">My lesson plan</button>
@@ -165,5 +174,6 @@ function initPlacement({skills,lessons,select,shuffled,makeQuestion,playQuestion
   playQuestion(q)
  }
  trigger.onclick=()=>test?.answers.length===total?report():intro()
- status()
+ if(legacy&&test)save()
+ else status()
 }

@@ -22,13 +22,11 @@ const tracks=catalog.map(c=>[c.title,c.artist])
 const modes=[
  ['Pitch Shift','How did the pitch change?',['Higher','Same','Lower'],'Compare the pitch of two clips.'],
  ['Intervals','How far apart are the clips?',['Major 2nd','Major 3rd','Perfect 5th'],'Identify the distance in semitones.'],
- ['Dynamics','How did the volume change?',['Louder','Same','Softer'],'Listen for a difference in loudness.']
-,
  ['Modes','Which mode do you hear? ',[],'Hear a melody against a tonic drone.'],
  ['Progressions','Which progression do you hear?',[],'Trace the roots of four chords by ear.']
 ]
 modes.push(['Triads','Which triad do you hear?',[],'Compare major, minor, augmented and diminished chords.'],['Inversions','Which inversion do you hear?',[],'Find the chord tone in the bass.'])
-let mode=3,track=1,difficulty=1,results=[],answer,delta,heard=0,graded=false,buffer,loading=0,offset=0
+let mode=2,track=1,difficulty=1,results=[],answer,delta,heard=0,graded=false,buffer,loading=0,offset=0
 let currentPack
 let stats={played:0,right:0,best:0,streak:0}
 try{Object.assign(stats,JSON.parse(localStorage.pitchlab||'{}'))}catch{}
@@ -89,10 +87,9 @@ function prepare(){
  for(let j=0;j<x.length;j++)x[j]+=data[offset+j]/buffer.numberOfChannels
  }
  const y=shift(x,2**(delta/12),sr)
- clips=[shift(x,1,sr),y].map((v,i)=>{
+ clips=[shift(x,1,sr),y].map(v=>{
  const b=ctx.createBuffer(1,n,sr),data=b.getChannelData(0)
- const amp=mode!==2?.9:(i===0?.65:[1,.65,.4225][answer])
- for(let j=0;j<n;j++)data[j]=v[j]*amp*Math.min(1,j/(sr*.018),(n-j)/(sr*.035))
+ for(let j=0;j<n;j++)data[j]=v[j]*.9*Math.min(1,j/(sr*.018),(n-j)/(sr*.035))
  return b
  })
  waveform()
@@ -194,11 +191,11 @@ function round(){
  }
  $('question').textContent=modes[mode][1]
  $('a').innerHTML=icon('play',14)+(harmony()?(reference.shift?'Transposed song':'Song + home chord'):'Original')
- $('b').innerHTML=icon('play',14)+['Pitch test','Interval test','Volume test','Mystery melody','Mystery chords','Mystery triad','Mystery inversion'][mode]
+ $('b').innerHTML=icon('play',14)+['Pitch test','Interval test','Mystery melody','Mystery chords','Mystery triad','Mystery inversion'][mode]
  $('focusParts').hidden=!harmony()
  $('focusParts').open=false
- $('hint').textContent=['Listen for a higher or lower version of the original.','How far did the recording move from its original pitch?','Compare the loudness of the two recordings.','Hum the home note, then listen for the notes that give the melody its color.','Follow the lowest note of each chord. Listen for where the minor chords land.','Listen to the chord, then hear its three notes separately.','Which chord tone is lowest? Listen for the root, third or fifth.'][mode]
- $('answers').innerHTML=modes[mode][2].map((name,i)=>`<button class="answer">${mode===1||harmony()?'':icon(['up','same','lower'][i],32)}${mode===4?progressionText(i):mode===6?name+' · '+inversionText(i):name}<kbd>${i+1}</kbd></button>`).join('')
+ $('hint').textContent=['Listen for a higher or lower version of the original.','How far did the recording move from its original pitch?','Hum the home note, then listen for the notes that give the melody its color.','Follow the lowest note of each chord. Listen for where the minor chords land.','Listen to the chord, then hear its three notes separately.','Which chord tone is lowest? Listen for the root, third or fifth.'][mode]
+ $('answers').innerHTML=modes[mode][2].map((name,i)=>`<button class="answer">${mode===1||harmony()?'':icon(['up','same','lower'][i],32)}${mode===3?progressionText(i):mode===5?name+' · '+inversionText(i):name}<kbd>${i+1}</kbd></button>`).join('')
  Array.from($('answers').children).forEach((el,i)=>el.onclick=()=>guess(i))
  $('bottom').innerHTML='<kbd>Space</kbd> Play both clips'
  voice=0;voiceOptions();if(buffer)prepare()
@@ -218,10 +215,10 @@ function guess(i){
  if(j===answer)el.classList.add('correct')
  else if(j===i)el.classList.add('wrong')
  })
- $('question').textContent=harmony()?(ok?'Correct! +100 pts':'Answer · '+(mode===4?progressionText(answer):mode===6?inversionText(answer):lesson[answer][0])):ok?'Correct! +100 pts':'The answer was '+modes[mode][2][answer].toLowerCase()+'.'
- $('hint').textContent=mode===2?['The second clip was louder by 3.7 dB.','Both clips had the same volume.','The second clip was softer by 3.7 dB.'][answer]:delta?'The second clip was '+Math.abs(delta)+' semitone'+(Math.abs(delta)>1?'s':'')+(delta>0?' higher.':' lower.'):'Both clips had the same pitch.'
+ $('question').textContent=harmony()?(ok?'Correct! +100 pts':'Answer · '+(mode===3?progressionText(answer):mode===5?inversionText(answer):lesson[answer][0])):ok?'Correct! +100 pts':'The answer was '+modes[mode][2][answer].toLowerCase()+'.'
+ $('hint').textContent=delta?'The second clip was '+Math.abs(delta)+' semitone'+(Math.abs(delta)>1?'s':'')+(delta>0?' higher.':' lower.'):'Both clips had the same pitch.'
  if(harmony())explain(answer)
- if(mode===4)progressionKey()
+ if(mode===3)progressionKey()
  $('bottom').innerHTML=(harmony()?'<span>Tap any answer to hear it</span>':'')+'<button class="primary" id="next">'+(results.length===10?'View results':'Next round')+icon('next')+'</button>'
  $('next').onclick=()=>results.length===10?summary():round()
 }
@@ -241,7 +238,7 @@ function options(title,items,current,select,note){
  show(title,items.map(([label,description],i)=>`<button class="option ${current===i?'selected':''}"><span>${label}<small>${description}</small></span></button>`).join('')+'<p>'+note+'</p>')
  document.querySelectorAll('.option').forEach((el,i)=>el.onclick=()=>{dialog.close();if(current!==i)select(i)})
 }
-$('mode').onclick=()=>options('Exercise',[3,4,5,6,0,1,2].map(i=>[modes[i][0],modes[i][3]]),[3,4,5,6,0,1,2].indexOf(mode),i=>{mode=[3,4,5,6,0,1,2][i];results=[];if(harmony()&&tracks[track][2]){round();chooseKey(track)}else round()},'Changing exercises starts a new session. Change songs to switch between major and minor references.')
+$('mode').onclick=()=>options('Exercise',[2,3,4,5,0,1].map(i=>[modes[i][0],modes[i][3]]),[2,3,4,5,0,1].indexOf(mode),i=>{mode=[2,3,4,5,0,1][i];results=[];if(harmony()&&tracks[track][2]){round();chooseKey(track)}else round()},'Changing exercises starts a new session. Change songs to switch between major and minor references.')
 $('settings').onclick=()=>harmony()?show('Practice guide','<p>Choose Modes, Progressions, Triads or Inversions from the exercise menu. Open Isolate a part to hear a single voice in the exercise. Stem mixer opens the recorded song. Try Advertime for major or Motions for minor.</p><p>The song excerpt and home chord establish the key. The mystery exercise is generated in that key. Sing the home note, then follow the melody or bass.</p><p>After answering, tap each choice to hear the difference. Select Play both to hear the pair.</p>'):options('Pitch Shift difficulty',[['Easy','5 semitones'],['Medium','3 semitones'],['Hard','1 semitone']],difficulty,i=>{difficulty=i;if(mode===0&&!graded)round()},'Applies to Pitch Shift only. Use Space to play, the named playback buttons to replay one clip, 1–3 to answer and Enter to advance.')
 $('library').onclick=$('change').onclick=browse
 $('mixer').onclick=mixer

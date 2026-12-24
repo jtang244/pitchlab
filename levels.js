@@ -14,14 +14,24 @@ function saveLessonScore(i,ok){
  updateLessonScore(i)
 }
 
+function quizPlayer(id){
+ return `<button class="quizPlayer" id="${id}" aria-label="Replay clip">
+  ${icon('play',16)} Replay<span class="tape" aria-hidden="true"><i></i></span><time></time>
+ </button>`
+}
+
 function initLevels({lessons,makeClip,select}){
  const skills=[
   ['Tonic',[0]],['Triads',[1,15]],['Inversions',[2,26,35,36,37,38]],
   ['Modes',[3,4,5,6,39,40,41,42]],['Progressions',[7,8,9,10,31,32,33,34]],['Chord colors',[11,12,13,14,15]],
   ['Modal harmony',[16,17,18,19]],['Borrowing & cadences',[20,21,22,23]],
-  ['Pop arrangements',[24,25,26,27,28,29,30,43,44,45,46,47,48,49,50,51]],['Pitch changes',[],0],['Intervals',[],1],['Dynamics',[],2]
+  ['Pop arrangements',[24,25,26,27,28,29,30,43,44,45,46,47,48,49,50,51]],['Pitch changes',[],0],['Intervals',[],1]
  ]
  const key='pitchlabSkills1',data=readScores(key,{results:{},pending:{}})
+ // Exclude the retired skill from old scores and unfinished attempts.
+ delete data.results[11]
+ delete data.pending[11]
+ let transportFrame
  let nodes=[],run=[],skill,idx,question,saved=true,version=0
  const random=n=>Math.floor(Math.random()*n)
  const shuffled=items=>{
@@ -46,6 +56,7 @@ function initLevels({lessons,makeClip,select}){
   status()
  }
  function stopTest(){
+  cancelAnimationFrame(transportFrame)
   version++
   nodes.forEach(n=>n.stop());nodes=[]
  }
@@ -65,7 +76,7 @@ function initLevels({lessons,makeClip,select}){
    <p>Five listening questions per skill. Your overall score averages the latest completed test for each skill. Untested skills and practice scores are excluded.</p></div>
    <div class="earActions"><button class="primary" id="earAll">${!unfinished.length?'Retest all skills':count||Object.keys(data.pending).length?'Continue level test':'Start level test'} ${icon('next',15)}</button>
    ${lowest!==undefined?'<button class="pill" id="earWeak">Practice '+skills[lowest][0].toLowerCase()+'</button>':''}</div>
-   <p>Choose one skill below or work through all twelve. You can pause after any answer. ${saved?'':'Storage is unavailable. Scores last for this tab only.'}</p>
+   <p>Choose one skill below or work through all ${skills.length}. You can pause after any answer. ${saved?'':'Storage is unavailable. Scores last for this tab only.'}</p>
    <div class="earGrid">${skills.map(([name],i)=>{
     const result=data.results[i],pending=data.pending[i],score=result?result.correct*20:0
     return `<button data-test="${i}"><b>${name}</b><span>${result?score+'%':'—'}</span>${bar(score,name)}<small>${pending?'Resume · '+pending.answers.length+' / 5':result?label(score)+' · Retest':'Take test'}</small>${icon('next',15)}</button>`
@@ -119,12 +130,11 @@ function initLevels({lessons,makeClip,select}){
   }
   const test=skills[skillIndex][2],amount=[4,3,2,1,1][step]
   const interval=[2,4,7][target]
-  const change=test===0?(1-target)*amount:test===1?interval:0
-  const db=test===2?(1-target)*[8,6,5,4,3][step]:0
-  return {title:skills[skillIndex][0],prompt:['How did the second note move?','How far apart are these notes?','How did the volume change?'][test],
-   events:[{pitches:[midi],offset:0,len:.86},{pitches:[midi+change],offset:1.08,len:.86,ratio:10**(db/20)}],
-   choices:[['Higher','Same','Lower'],['Major second','Major third','Perfect fifth'],['Louder','Same','Softer']][test],
-   answer:target,detail:test===2?(db?'The second note changed by '+(db>0?'+':'')+db+' dB.':'Both notes have the same level.'):change?'The second note is '+Math.abs(change)+' semitone'+(Math.abs(change)===1?'':'s')+(change>0?' higher.':' lower.'):'The pitches match.'}
+  const change=test===0?(1-target)*amount:interval
+  return {title:skills[skillIndex][0],prompt:['How did the second note move?','How far apart are these notes?'][test],
+   events:[{pitches:[midi],offset:0,len:.86},{pitches:[midi+change],offset:1.08,len:.86}],
+   choices:[['Higher','Same','Lower'],['Major second','Major third','Perfect fifth']][test],
+   answer:target,detail:change?'The second note is '+Math.abs(change)+' semitone'+(Math.abs(change)===1?'':'s')+(change>0?' higher.':' lower.'):'The pitches match.'}
  }
  function play(){return playQuestion(question)}
  async function playQuestion(clip){
@@ -134,10 +144,22 @@ function initLevels({lessons,makeClip,select}){
   if(id!==version||!dialog.open)return
   const at=ctx.currentTime+.055
   const {events,drone}=clip
+  const player=document.querySelector('#earTest .quizPlayer')
+  if(player){
+   const length=events.at(-1).offset+events.at(-1).len
+   const cursor=player.querySelector('.tape i')
+   player.querySelector('time').textContent=length.toFixed(1)+'s'
+   function follow(){
+    const fraction=Math.min(1,Math.max(0,(ctx.currentTime-at)/length))
+    cursor.style.transform='scaleX('+fraction+')'
+    if(fraction<1)transportFrame=requestAnimationFrame(follow)
+   }
+   follow()
+  }
   if(drone)pianoNote(drone,at,events.at(-1).offset+events.at(-1).len,.17,nodes)
-  events.forEach(({pitches,offset,len,ratio=1})=>{
+  events.forEach(({pitches,offset,len})=>{
    if(pitches.length>1)pianoNote(pitches[0]-12,at+offset,len*.98,.17,nodes)
-   pitches.forEach(p=>pianoNote(p,at+offset,len*.98,pitches.length===1?.24*ratio:.15,nodes))
+   pitches.forEach(p=>pianoNote(p,at+offset,len*.98,pitches.length===1?.24:.15,nodes))
   })
   document.querySelectorAll('[data-ear-choice]').forEach(b=>b.disabled=false)
  }
@@ -146,10 +168,10 @@ function initLevels({lessons,makeClip,select}){
   idx=current.answers.length
   question=makeQuestion(current.items[idx])
   panel(skills[skill][0],`<div class="earCount">Question ${idx+1} / 5 ${bar(idx*20,'Questions completed')}</div>
-   <p>${question.title}</p>
-   <h3>${question.prompt}</h3><div class="earActions"><button id="earPlay" class="pill">${icon('play',15)} Replay</button></div>
+   ${question.title===skills[skill][0]?'':'<p>'+question.title+'</p>'}
+   <h3>${question.prompt}</h3>${quizPlayer('earPlay')}
    <div class="earChoices">${question.choices.map((c,k)=>`<button class="pill" data-ear-choice="${k}" disabled>${c}</button>`).join('')}</div>
-   <p id="earFeedback" role="status">Choose what you heard. Only your first answer counts.</p>
+   <p id="earFeedback" role="status"></p>
    <div class="earActions"><button class="pill" id="earBack">All levels</button><button class="primary" id="earNext" hidden>Next question</button></div>`)
   $('earPlay').onclick=play
   $('earBack').onclick=overview

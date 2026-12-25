@@ -648,13 +648,16 @@ function ask(retryTarget){
  $('againSound').click()
  $('checkpoint').scrollIntoView({block:'nearest'})
 }
+const theory=initTheory({lessons,makeClip,leaveCourse:()=>{disconnectMidi?.();pause()}})
 $('learn').onclick=()=>{
+ theory.leave()
  try{localStorage.pitchlabView='learn'}catch{}
  stop();$('game').hidden=true;page.hidden=false
  $('practice').classList.remove('active');$('learn').classList.add('active')
  render()
 }
 $('practice').onclick=()=>{
+ theory.leave()
  try{localStorage.pitchlabView='practice'}catch{}
  disconnectMidi?.()
  pause();page.hidden=true;$('game').hidden=false
@@ -682,6 +685,7 @@ $('progress').onclick=()=>{
  }
 }
 function linkedLesson(){
+ if(theory.followLink())return true
  const match=location.hash.match(/^#lesson-(\d+)$/)
  if(!match||!lessons[+match[1]-1])return false
  $('learn').click();select(+match[1]-1)

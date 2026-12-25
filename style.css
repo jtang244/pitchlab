@@ -891,3 +891,109 @@ dialog:has(.quizPlayer,.testIntro){width:min(590px,96%)}
  .liner .kicker{width:62%;display:block;font-size:11px;line-height:1.35}
  #allPaths{display:flex;font-size:13px}
 }
+
+/* Music theory textbook */
+@media(min-width:931px){nav{gap:clamp(15px,2vw,32px)}}
+@media(min-width:721px) and (max-width:930px){
+ .bar{height:55px;margin-bottom:46px}
+ nav{top:55px;height:46px;gap:0;width:100%;justify-content:space-around}
+ nav button{font-size:15px}
+}
+@media(max-width:480px){
+ nav button{font-size:clamp(12px,3.55vw,15px)}
+ #library,#progress{font-size:0;gap:0;width:34px}
+ #library svg,#progress svg{display:block}
+}
+body:has(#theoryPage:not([hidden])) .assessments{display:none}
+#theoryPage{width:min(92%,1170px);margin:0 auto;padding-bottom:0}
+.theoryLayout{display:grid;grid-template-columns:clamp(232px,24vw,286px) minmax(0,1fr);gap:clamp(30px,6vw,90px)}
+.theoryIndex{padding:38px 22px 48px 0;border-right:1px solid var(--ink)}
+.theoryIndex h2{font-size:27px;font-weight:850}
+.theoryIndex p,.theoryTest p{color:var(--muted);line-height:1.6;margin:6px 0 18px}
+.theoryIndex p{font-size:14px}
+.theoryIndex button,.theoryIndex summary{font-size:15px;text-align:left;min-height:42px;width:100%;justify-content:flex-start;line-height:1.4}
+.theoryIndex summary{padding:13px 0;cursor:pointer;font-weight:690;letter-spacing:-.025em}
+.theoryIndex details{border-top:1px solid var(--line)}
+.theoryIndex details[open]{padding-bottom:12px}
+.theoryIndex button span,.folio,#theoryStatus{font:700 13px var(--mono);letter-spacing:.02em}
+.theoryIndex button span{color:var(--muted)}
+.theoryIndex button[aria-current],.theoryIndex button[aria-current] span{color:var(--blue);font-weight:760}
+#openExam,#examBody>button:first-of-type{background:var(--ink);color:var(--paper);padding:12px 16px;font-weight:650;justify-content:space-between;margin-bottom:22px}
+#theoryMenu{display:none}
+.theoryLayout article,.theoryTest{width:min(100%,735px);padding:44px 0 70px;margin:0 auto}
+.folio{color:#b22a12;text-transform:uppercase;letter-spacing:.08em}
+#theoryPage h1{font-size:clamp(36px,4.3vw,60px);letter-spacing:-.06em;font-weight:855;line-height:1.05;margin:12px 0 18px;text-wrap:balance}
+.theoryLead{font-size:clamp(17px,1.47vw,20px);line-height:1.56;margin:0 0 28px;max-width:63ch}
+#theoryFigure{margin:0;border-block:1.5px solid var(--ink);padding:0 0 24px}
+.theoryCompare,.theoryControls,.theoryOptions,.theoryLayout footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.theoryCompare{gap:0;border-bottom:1px solid var(--line)}
+.theoryCompare button{min-height:49px;padding:6px 16px;font-weight:680;font-size:16px;flex:1}
+.theoryCompare [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#theoryDiagram{padding:12px 0}
+#theoryDiagram svg{width:100%;max-height:175px;display:block;margin:0 auto 12px}
+#theoryDiagram svg .playing{color:var(--accent)}
+.theoryKeys{position:relative;display:flex;border:1px solid var(--ink);background:var(--ink);gap:1px;height:clamp(98px,10vw,140px)}
+.theoryKeys button{align-items:flex-end;padding:0 0 9px;font-size:14px;font-weight:640;transition:none;touch-action:manipulation}
+.theoryKeys .white{flex:1;background:#fffdf7}
+.theoryKeys .black{position:absolute;z-index:1;top:0;height:58%;width:calc(65% / var(--whites));left:calc((var(--position) - .325)*100% / var(--whites));background:var(--ink)}
+.theoryKeys .marked{color:var(--blue);background:#dae4ff;box-shadow:inset 0 -5px var(--blue)}
+.theoryKeys .black.marked{background:var(--blue);outline:1px solid var(--ink)}
+.theoryKeys button.playing,.theoryKeys button:active{background:var(--accent);color:white;box-shadow:none}
+.theoryKeys button:focus-visible{z-index:2}
+.theoryControls{margin:4px 0 15px}
+.theoryControls button,.theoryOptions button,.theoryTest button,.theoryLayout footer button{min-height:44px;font-size:16px;font-weight:640}
+#theoryPlay,#theorySlow,.theoryOptions button{border:1px solid var(--ink);padding:10px 18px;border-radius:4px}
+#theoryPlay{min-width:113px}
+#theoryPlay,#theorySlow[aria-pressed=true],.theoryOptions button.right{background:var(--blue);color:white;border-color:var(--blue)}
+#theoryStatus{margin-left:auto;color:var(--muted)}
+#theoryGuide,#checkResult{font-size:17px;line-height:1.58;margin:0;max-width:64ch}
+.beatGrid{padding:26px 0}
+.beatGrid>div{display:flex}
+.beatGrid b,.beatGrid span{flex:1;text-align:center;padding:12px 0;border-left:1px solid var(--ink)}
+.beatGrid span{height:48px;background:var(--blue);border:2px solid var(--paper)}
+.beatGrid .rest{background:transparent;border:2px dashed var(--muted)}
+.beatGrid .playing{background:var(--accent);color:white}
+.theoryCheck{padding:28px 0}
+.theoryCheck h2,.theoryTest h2{font-size:clamp(21px,2vw,26px);line-height:1.3;letter-spacing:-.035em;text-wrap:balance}
+.theoryOptions{margin-top:18px}
+.theoryOptions button.wrong{border-color:#b22a12;color:#b22a12}
+#checkResult:not(:empty){margin-top:18px}
+.theoryEar,.examScores button{display:inline-flex;align-items:center;gap:8px;color:var(--blue);min-height:44px;text-underline-offset:4px;font-weight:640}
+.theoryLayout footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:nowrap}
+.theoryLayout footer button:last-child{margin-left:auto;text-align:right}
+.theoryTest progress{width:100%;height:10px;accent-color:var(--blue);margin:8px 0 36px}
+.theoryTest h2{margin-top:15px;outline:0}
+.theoryTest .theoryOptions{display:grid;margin:25px 0;gap:12px}
+.theoryTest .theoryOptions button{justify-content:flex-start;min-height:54px;text-align:left}
+.theoryTest .theoryOptions button:last-child{border-color:var(--line);color:var(--muted)}
+.examScores>div{padding:10px 0 18px;border-top:1px solid var(--line)}
+.examScores h2{display:flex;justify-content:space-between;gap:12px;font-size:20px}
+.examScores h2 span{white-space:nowrap}
+.examScores button{margin-right:20px;text-align:left}
+@media(max-width:820px){
+ .theoryLayout{display:block}
+ .theoryIndex{display:grid;grid-template-columns:1fr auto;align-items:center;border:none;padding:16px 0 0;gap:12px}
+ .theoryContents,.theoryIndex p{display:none}
+ .theoryIndex h2{font-size:21px}
+ #openExam{width:auto;font-size:14px;background:none;color:var(--blue);margin:0;padding:0;min-height:38px}
+ #theoryMenu{display:block;grid-column:1/-1;background:transparent;border:1px solid var(--ink);border-radius:3px;color:var(--ink);font:600 16px Space,Arial,sans-serif;width:100%;min-width:0;height:46px}
+ .theoryLayout article,.theoryTest{padding:26px 0 46px}
+ .theoryLead{margin-bottom:22px}
+ .theoryCompare button{font-size:14px;padding:7px 4px}
+ .theoryKeys button{font-size:12px}
+ .theoryControls,.theoryOptions{gap:9px}
+ .theoryOptions button{padding:10px 14px}
+ .theoryLayout footer button{font-size:14px}
+}
+@media(max-width:390px){
+ .theoryIndex h2{font-size:18px}
+ #openExam{font-size:13px;gap:4px}
+ .theoryControls button{font-size:14px}
+ #theoryStatus{font-size:12px}
+}
+.theoryWorkshop{margin-top:24px;padding:24px clamp(16px,3vw,32px);background:#eae7dc;line-height:1.6}
+.theoryWorkshop h2{margin:12px 0 0;line-height:1.2}
+.theoryWorkshop summary{font-weight:680;cursor:pointer;color:var(--blue);padding:7px 0}
+.examGap{margin-top:12px}
+.examGap summary{font-size:15px;color:var(--muted);cursor:pointer;padding:6px 0}
+.examGap p{max-width:55ch}

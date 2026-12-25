@@ -997,3 +997,136 @@ body:has(#theoryPage:not([hidden])) .assessments{display:none}
 .examGap{margin-top:12px}
 .examGap summary{font-size:15px;color:var(--muted);cursor:pointer;padding:6px 0}
 .examGap p{max-width:55ch}
+
+/* Phone navigation and touch controls */
+.primaryTabs,.keyRow{display:contents}
+#keyLayout{display:none}
+@media(max-width:720px){
+ :root{--tab-space:calc(62px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:calc(var(--tab-space) + 12px);-webkit-text-size-adjust:100%}
+ body{padding-bottom:var(--tab-space)}
+ .bar{margin:0 auto;height:54px}
+ .brand{font-size:23px}
+ .brand svg{width:29px}
+ .tools{gap:0}
+ nav{position:static;transform:none;width:auto;height:100%;margin-left:auto}
+ #topVolume,#settings,#progress,#library,#close,#mute,#repeat{width:44px;height:44px;flex:none}
+ #progress,#library{font-size:0;gap:0}
+ #progress svg,#library svg,.primaryTabs svg{display:block}
+ #streak{padding:0 5px;gap:2px;border:0;font-size:14px}
+ .primaryTabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset:auto 0 0;height:var(--tab-space);z-index:9;
+  background:var(--paper);border-top:1px solid var(--ink);padding-bottom:env(safe-area-inset-bottom,0px)}
+ .primaryTabs button{height:100%;font-size:13px;gap:4px;flex-direction:column;color:var(--muted);touch-action:manipulation}
+ .primaryTabs .active{color:var(--blue)}
+ .primaryTabs .active:after{inset:0 18% auto;height:3px;background:currentColor}
+ .assessments{position:static;min-height:44px}
+ button,summary{touch-action:manipulation}
+ #course #lessonMenu,.keyMenu select,#tempo,#theoryMenu,#content select,#content input[type=search],#query{
+  min-height:44px;font-size:16px;max-width:100%}
+ #course #lessonMenu{width:calc(100% - 102px);font-family:Space,Arial,sans-serif;letter-spacing:-.03em;text-overflow:ellipsis}
+ .stepNav{gap:6px}
+ .stepNav button{width:44px;height:44px;border-radius:4px}
+ #course article{padding-top:12px}
+ .jacket{padding:12px 0 18px}
+ .intro{font-size:16px;line-height:1.52}
+ .liner h1{letter-spacing:-.055em;line-height:1.04;min-height:0;margin:7px 0 16px;overflow-wrap:anywhere}
+ .liner .kicker{font-size:12px}
+ #allPaths{min-height:44px;font:650 14px Space,Arial,sans-serif}
+ .lessonLaunch,.figLinks{gap:6px;justify-content:space-between}
+ #course .lessonLaunch .primary{padding:10px 13px}
+ #course :is(.primary,.pill,#openSongs,#inversionQuiz,#notationGuide,#melodyToggle,.bassToggle),#openExam{min-height:44px}
+ #course #notationGuide,#course #openSongs{font-size:14px}
+ .panelTop{height:auto;min-height:46px;padding:0 3px;flex-wrap:wrap}
+ .panelRight{gap:14px}
+ .panelTop .bassToggle,.tempo{gap:5px}
+ #melodyToggle,.panelTop .bassToggle{font:600 13px Space,Arial,sans-serif;text-transform:none}
+ #bassDemo{width:19px;height:19px}
+ #piano{height:108px}
+ .key span{font-size:12px}
+ .demoLabel{margin-top:22px}
+ .example{min-height:58px;justify-content:flex-start}
+ .example i{flex:1}
+ .example strong{min-width:0;overflow-wrap:anywhere}
+ .example strong,.example i{font-size:14px}
+ .example b{width:32px;height:32px}
+ .example i small{font-size:12px}
+ .example span{flex-shrink:0}
+ .example:has(i:nth-child(4)){flex-wrap:wrap;gap:8px}
+ .example:has(i:nth-child(4)) span{width:100%}
+ .example:has(i:nth-child(4)) strong{max-width:none}
+ #game{margin-top:10px}
+ #mode{min-height:44px}
+ #steps{margin:5px 0 10px}
+ .deck{padding:13px}
+ #mixer,#change{min-height:44px;font-size:14px}
+ .visual{height:clamp(50px,9dvh,85px)}
+ #a,#b{width:calc(50% + 19px);min-height:46px;height:auto;padding:6px}
+ #focusParts{margin:4px auto}
+ #focusParts summary{line-height:44px;min-height:44px}
+ #focusParts:not([hidden])+.quiz{margin-top:4px}
+ #hint{margin-bottom:14px}
+ #parts .pill{min-height:44px}
+ #game #bottom:has(kbd){display:none}
+ .harmony .answer,.answer{min-height:54px;height:auto;padding:10px 5px;font-size:14px}
+ .theoryIndex{padding-top:10px;gap:7px}
+ .theoryLayout article,.theoryTest{padding:22px 0 36px}
+ .theoryLead{font-size:17px;line-height:1.5}
+ #theoryPage h1{letter-spacing:-.05em}
+ #theoryFigure{display:grid;grid-template-areas:"compare" "controls" "diagram" "guide"}
+ .theoryCompare{grid-area:compare}
+ .theoryControls{grid-area:controls;gap:10px;margin:15px 0 0}
+ #theoryDiagram{grid-area:diagram;min-width:0}
+ #theoryGuide{grid-area:guide}
+ .theoryKeys{height:115px}
+ .theoryKeys .black{width:calc(71% / var(--whites));left:calc((var(--position) - .355)*100% / var(--whites))}
+ .theoryOptions button{flex:1 1 auto}
+ .theoryCheck .theoryOptions{display:grid}
+ #theoryFigure svg{max-height:145px}
+ .theoryCheck .theoryOptions button{justify-content:flex-start;text-align:left;min-height:48px}
+ .theoryWorkshop summary,.examGap summary{min-height:44px}
+ html:has(dialog[open]){overflow:hidden}
+ body dialog[open]{width:min(100%,600px);max-width:100%;max-height:100dvh;overscroll-behavior:contain;
+  padding:0;border:0;scroll-padding-top:62px}
+ dialog[open] .modal{padding:0 5% max(24px,env(safe-area-inset-bottom))}
+ dialog[open] .modal>.row{position:sticky;top:0;z-index:4;background:var(--paper);padding:5px 0;margin:0 0 15px}
+ #content :is(.pill,.primary,.option),#songQuiz .sqPlays button,#sqListen{min-height:44px}
+ #songQuiz .sqBar{gap:6px 12px}
+ .sqBar .keyMenu{margin-left:auto}
+}
+@media(max-width:540px){
+ .pianoLabel{display:none}
+ #keyLayout{display:flex;min-height:44px;color:var(--paper);font:600 13px Space,Arial,sans-serif;text-decoration:underline;text-underline-offset:4px}
+ #piano.split{height:auto;display:grid;gap:6px}
+ .split .keyRow{display:block;position:relative;height:86px;--start:0;--count:var(--lower)}
+ .split .keyRow+.keyRow{--start:var(--lower);--count:calc(var(--whites) - var(--lower))}
+ .split .key{left:calc(100% * (var(--pos) - var(--start)) / var(--count))}
+ .split .ivory{width:calc(100% / var(--count) - 1px)}
+ .split .ebony{width:calc(69% / var(--count));margin-left:calc(-34.5% / var(--count));height:59%}
+ #piano:not(.split) span{font-size:10px}
+ #piano:not(.split) sub{display:none}
+ #theoryPage .theoryTest h1{font-size:32px}
+}
+@media(max-width:389px){
+ #streak{display:none}
+ #course .lessonLaunch .primary{padding-inline:9px}
+ .example span{width:54%}
+ .tempo{font-size:0;gap:0}
+ .panelRight{gap:8px}
+ #openSongs svg:first-child{display:none}
+ .sqBar .keyMenu{margin-left:0}
+ .example:has(i:nth-child(3)){flex-wrap:wrap}
+ .example:has(i:nth-child(3)) span{width:100%}
+ .example:has(i:nth-child(3)) strong{max-width:none}
+}
+@media(max-width:349px){
+ .brand{font-size:22px}
+ .brand svg{width:25px}
+ .liner h1{font-size:28px}
+ #course #openSongs,#course #notationGuide,#course #inversionQuiz{font-size:13px}
+ .harmony #answers{grid-template-columns:1fr}
+}
+@media(max-width:720px) and (max-height:499px){
+ :root{--tab-space:0px}
+ .bar{margin-bottom:46px}
+ .primaryTabs{position:absolute;inset:54px 0 auto;height:46px;padding:0}
+ .primaryTabs button{flex-direction:row;font-size:14px}
+}

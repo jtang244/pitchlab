@@ -88,19 +88,30 @@ const due=()=>courseOrder.filter(k=>state.due[k]&&state.due[k]<=Date.now())
 let nodes=[],timers=[],challenge=null,tempo=1,expanded=new Set(),bass=false
 const groups=learningPaths.map(path=>path.name)
 const noteNames=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B']
+let splitKeys=true
 function keyboard(i){
  const events=lessons[i].slice(4).flatMap(c=>c[1].split(' ')).flatMap(v=>chord(v)?[triads[v][0]-12,...triads[v]]:[-12,degrees[v]])
  let first=Math.min(...events)+60,last=Math.max(...events)+60
  const natural=n=>!([1,3,6,8,10].includes(n%12))
  while(!natural(first))first--
  while(!natural(last)||last-first<24)last++
+ // Break at a C or F near the middle so a black key never straddles rows.
+ const middle=(first+last)/2
+ let split=first,lowerCount=0
+ for(let n=first+1;n<last;n++){
+  if([0,5].includes(n%12)&&Math.abs(n-middle)<Math.abs(split-middle))split=n
+ }
  let whites=0,html=''
  for(let n=first;n<=last;n++){
+  if(n===split){
+   lowerCount=whites
+   html+='</div><div class="keyRow">'
+  }
   const black=!natural(n),name=noteNames[n%12],octave=Math.floor(n/12)-1
   html+='<button class="key '+(black?'ebony':'ivory')+'" style="--pos:'+whites+'" data-midi="'+n+'" aria-label="Play '+name+octave+'"><span>'+name+(name==='C'?'<sub>'+octave+'</sub>':'')+'</span></button>'
   if(!black)whites++
  }
- return '<div id="piano" style="--whites:'+whites+'">'+html+'</div>'
+ return '<div id="piano" style="--whites:'+whites+';--lower:'+lowerCount+'"><div class="keyRow">'+html+'</div></div>'
 }
 let disconnectMidi
 function setupMidi(box){
@@ -358,7 +369,8 @@ function render(){
  <small id="midiStatus" role="status"></small></div>
  <p role="status" id="melodyStatus"></p></section>`:''}
  <div class="instrument">
- <div class="panelTop"><div><span class="led"></span>Piano</div>
+ <div class="panelTop"><div class="pianoLabel"><span class="led"></span>Piano</div>
+ <button id="keyLayout" aria-controls="piano"></button>
  <div class="panelRight">${echo?'<button id="melodyToggle" aria-controls="melodyPractice" aria-expanded="false"><u>Play by ear</u></button>':''}${triad&&i!==1?'<label class="bassToggle"><input type="checkbox" id="bassDemo" '+(bass?'checked':'')+'>Bass only</label>':''}
  <label class="tempo">Speed<select aria-label="Example speed" id="tempo">${[.5,.75,1,1.25].map(t=>'<option value="'+t+'" '+(t===tempo?'selected':'')+'>'+t+'×</option>').join('')}</select></label></div></div>
  ${keyboard(i)}
@@ -380,6 +392,12 @@ function render(){
  $('lessonMenu').onchange=()=>select(+$('lessonMenu').value)
  $('prevLesson').onclick=()=>select(courseOrder[pos-1])
  $('nextLesson').onclick=()=>select(courseOrder[pos+1])
+ function sizeKeyboard(){
+  $('piano').classList.toggle('split',splitKeys)
+  $('keyLayout').textContent=splitKeys?'One row':'Split keys'
+ }
+ $('keyLayout').onclick=()=>{splitKeys=!splitKeys;sizeKeyboard()}
+ sizeKeyboard()
  $('tempo').onchange=()=>{pause();tempo=+$('tempo').value}
  if($('bassDemo'))$('bassDemo').onchange=()=>{pause();bass=$('bassDemo').checked}
  if($('due'))$('due').onclick=()=>{select(dueList[0]);ask()}
@@ -651,6 +669,7 @@ function ask(retryTarget){
 const theory=initTheory({lessons,makeClip,leaveCourse:()=>{disconnectMidi?.();pause()}})
 $('learn').onclick=()=>{
  theory.leave()
+ window.scrollTo(0,0)
  try{localStorage.pitchlabView='learn'}catch{}
  stop();$('game').hidden=true;page.hidden=false
  $('practice').classList.remove('active');$('learn').classList.add('active')
@@ -658,6 +677,7 @@ $('learn').onclick=()=>{
 }
 $('practice').onclick=()=>{
  theory.leave()
+ window.scrollTo(0,0)
  try{localStorage.pitchlabView='practice'}catch{}
  disconnectMidi?.()
  pause();page.hidden=true;$('game').hidden=false

@@ -143,15 +143,18 @@ function initTheory({lessons,makeClip,leaveCourse}){
    })
   }
   drawExample(0)
+  function playExample(){
+   $('theoryStatus').textContent=''
+   if(matchMedia('(max-width:720px)').matches)$('theoryDiagram').scrollIntoView({block:'nearest'})
+   sound(topic.examples[choice].events)
+  }
   page.querySelectorAll('[data-compare]').forEach(b=>b.onclick=()=>{
    drawExample(+b.dataset.compare)
-   $('theoryStatus').textContent=''
-   sound(topic.examples[choice].events)
+   playExample()
   })
   $('theoryPlay').onclick=()=>{
    if($('theoryPlay').textContent==='Stop')return silence()
-   $('theoryStatus').textContent=''
-   sound(topic.examples[choice].events)
+   playExample()
   }
   $('theorySlow').onclick=()=>{
    slow=!slow

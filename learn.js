@@ -209,25 +209,39 @@ function melodyPractice(i){
   i===62?triples.flatMap(a=>triples.map(b=>a+b)):
   i===56||i===60?triples.flatMap(a=>triples.map(b=>a+b.slice(1))):triples
  const length=phrases[0].length
- $('echoHelp').textContent='Listen for home, then hum '+(length===1?'the next note':'the next '+length+' notes')+'. Play back only what follows home, in any octave.'
+ $('echoHelp').textContent=length===6?'After home, hum both groups. Play all six notes in any octave.':
+  'Listen for home, then hum '+(length===1?'the next note':'the next '+length+' notes')+'. Play back only what follows home, in any octave.'
  const keys=[]
  let root,phrase,answer=[],target=[]
- function replay(){
+ const undo=$('melodyUndo')
+ function replay(notes=target){
   pause();ctx.resume()
   const start=ctx.currentTime+.06,beat=.56/tempo
   demoNote(root,start,.68,.23)
-  target.forEach((note,i)=>demoNote(note,start+.95+i*beat,beat*.86,.23))
+  notes.forEach((note,i)=>demoNote(note,start+.95+i*beat,beat*.86,.23))
  }
  function update(){
   const status=$('melodyStatus')
   const entries=answer.map(n=>noteNames[n])
   while(entries.length<length)entries.push('＿')
-  status.textContent=entries.join(' · ')
+  if(length===6){
+   const groups=document.createElement('span')
+   groups.className='phraseGroups'
+   for(const start of [0,3]){
+    const group=document.createElement('span')
+    group.textContent=entries.slice(start,start+3).join(' · ')
+    groups.append(group)
+   }
+   status.replaceChildren(groups)
+  }else status.textContent=entries.join(' · ')
   $('melodyRetry').disabled=!answer.length
-  if(answer.length<length)return
-  const miss=target.findIndex((n,i)=>n%12!==answer[i])
-  status.textContent+=miss<0?' — Matched! Degrees '+[...phrase].join(' → '):
-   ' — Check note '+(miss+1)+'. '+(miss?'Replay and listen for the move from note '+miss+'.':'Compare it with home.')
+  const complete=answer.length===length
+  const miss=complete?target.findIndex((n,i)=>n%12!==answer[i]):null
+  if(undo)undo.disabled=!answer.length||miss===-1
+  if(!complete)return
+  const feedback=miss<0?'Matched! Degrees '+[...phrase].join(' → '):
+   'Check note '+(miss+1)+'. '+(miss?'Replay and listen for the move from note '+miss+'.':'Compare it with home.')
+  status.append((length===6?'':' — ')+feedback)
  }
  function next(){
   const mode=$('melodyKey').value
@@ -252,7 +266,12 @@ function melodyPractice(i){
   $('piano').scrollIntoView({block:'nearest'})
  }
  $('melodyKey').onchange=$('melodyNext').onclick=next
- $('melodyReplay').onclick=replay
+ $('melodyReplay').onclick=()=>replay()
+ if(length===6){
+  $('melodyFirst').onclick=()=>replay(target.slice(0,3))
+  $('melodySecond').onclick=()=>replay(target.slice(3))
+ }
+ if(undo)undo.onclick=()=>{pause();answer.pop();update()}
  $('melodyRetry').onclick=()=>{answer=[];update();replay()}
  return midi=>{
   if(box.hidden||answer.length===length)return
@@ -362,7 +381,11 @@ function render(){
  ${echo?`<section id="melodyPractice" hidden>
  <div class="courseActions"><strong id="melodyHome"></strong>${quizKeyMenu('melodyKey',state.keyMode)}</div>
  <p id="echoHelp"></p>
- <div class="courseActions"><button class="pill" id="melodyReplay">${icon('play',14)} Replay</button>
+ <div class="courseActions melodyControls">
+ <button class="pill" id="melodyReplay">${icon('play',14)} ${i===62?'Replay all':'Replay'}</button>
+ ${i===62?`<button class="pill" id="melodyFirst" aria-label="Replay notes 1 to 3">${icon('play',13)} 1–3</button>
+ <button class="pill" id="melodySecond" aria-label="Replay notes 4 to 6">${icon('play',13)} 4–6</button>`:''}
+ ${i===54?'':'<button class="pill" id="melodyUndo" aria-label="Undo last note" disabled>Undo</button>'}
  <button class="pill" id="melodyRetry">Retry</button><button class="pill" id="melodyNext">New tune</button></div>
  <div class="courseActions"><button class="pill" id="connectMidi">Connect MIDI keyboard</button>
  <select hidden aria-label="MIDI input" id="midiInput" style="max-width:100%"></select>

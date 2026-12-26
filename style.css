@@ -591,8 +591,12 @@ dialog:has(#songQuiz){width:min(680px,95%)}
 #sqWave{width:100%;height:38px;display:block}
 #sqHead{width:3px;position:absolute;top:0;bottom:0;background:#ff5936;left:0}
 .sqControls span{font:600 12px var(--mono)}
-#sqListen{border:1px solid #ebe6d7;color:var(--paper);min-width:120px}
-#sqListen.now,#sqListen:hover{color:var(--ink);background:var(--paper)}
+#sqListen,#sqBass{border:1px solid #ebe6d7;color:var(--paper);min-width:120px;transition:none}
+#sqBass{min-width:168px}
+#sqListen.now,#sqListen:hover,#sqBass.now,#sqBass:hover{color:var(--ink);background:var(--paper)}
+.sqControls:has(#sqBass){justify-content:flex-start}
+.sqControls:has(#sqBass) span{margin-left:auto}
+#sqBassHint{color:var(--paper);flex-basis:100%}
 #songQuiz h3{font-size:23px;letter-spacing:-.04em;margin:0;line-height:1.18}
 #songQuiz p{font-size:15px;color:var(--ink);margin:8px 0 14px;line-height:1.45}
 #songQuiz small{font-size:13px;line-height:1.4;margin:0}
@@ -636,7 +640,9 @@ dialog:has(#songQuiz){width:min(680px,95%)}
  .sqDeck span{font-size:12px}
  .sqControls span{font-size:11px}
  #sqWave{height:27px}
- #sqListen{padding:8px 9px;font-size:12px;min-width:96px}
+ #sqListen,#sqBass{padding:8px 7px;font-size:12px;min-width:96px;gap:5px}
+ .sqControls:has(#sqBass){display:grid;grid-template-columns:2fr 3fr}
+ .sqControls:has(#sqBass) span,#sqBassHint{grid-column:1/-1;margin-left:0}
  #songQuiz h3{font-size:20px}
  #songQuiz .sqPlays button{font-size:12px;padding:8px;flex:auto}
  #songQuiz .sqJoins b{width:100%}

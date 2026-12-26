@@ -155,10 +155,13 @@ const songQuestions=[
    src.start(start,offset,end-offset);voices.push(src)
   }
   if(layer!=='song'){
+   const guide=steps(q,notes,pc)
    for(let i=first;i<last;i++){
     const at=start+(times[i]-offset)/rate
     const length=(times[i+1]-times[i])/rate
-    steps(q,notes,pc)[i].notes.forEach((midi,n)=>{
+    const voicing=guide[i].notes
+    const pitches=layer==='bass'?[Math.min(...voicing)]:voicing
+    pitches.forEach((midi,n)=>{
      pianoNote(midi,at,length-.015,n===0?.16:.21,voices,pianoBus)
     })
    }
@@ -167,7 +170,7 @@ const songQuestions=[
   button.classList.add('now');button.setAttribute('aria-pressed','true')
   if(button.dataset.layer){
    button.dataset.idle=button.innerHTML
-   button.innerHTML=icon('stop',14)+({song:'Stop song',mix:'Stop mix',piano:'Stop piano',guess:'Stop choice'})[layer]
+   button.innerHTML=icon('stop',14)+({song:'Stop song',mix:'Stop mix',piano:'Stop piano',bass:'Stop guide',guess:'Stop choice'})[layer]
   }
   const cells=[...document.querySelectorAll('#sqChords button')]
   const tick=()=>{
@@ -216,6 +219,10 @@ const songQuestions=[
   const correction=ok?'':`At ${((q.times[diff]-q.times[0])/rate).toFixed(1)}s, you chose ${steps(q,options[index],pc)[diff].name}. Listen for ${diff?cells[diff-1].name+' → ':''}${cells[diff].name}. `
   $('sqScore').textContent=history.filter(x=>x.ok).length+' correct'
   $('sqKey').parentElement.textContent=names[pc]+' reference'
+  if(!focus){
+   $('sqListen').insertAdjacentHTML('afterend',`<button class="pill" id="sqBass" data-layer="bass" aria-describedby="sqBassHint">${icon('play',14)} Piano bass guide</button>`)
+   $('sqListen').parentElement.insertAdjacentHTML('beforeend','<small id="sqBassHint">Hum the lowest note of each piano chord, then compare with Song only.</small>')
+  }
   $('sqPanel').innerHTML=`
    <h3 role="status" class="${ok?'sqRight':'sqMiss'}">${ok?'Correct':'Listen again'} · ${q.melody?q.answerLabel:chordLine(cells)}</h3>
    <div id="sqChords" class="chordStrip">${cells.map((c,i)=>`<button title="Replay this chord" data-step="${i}"><strong>${c.name}</strong><small>${c.symbol}</small><time>${((q.times[i]-q.times[0])/rate).toFixed(1)}s</time></button>`).join('')}</div>

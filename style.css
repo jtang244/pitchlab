@@ -1172,3 +1172,132 @@ body:has(#theoryPage:not([hidden])) .assessments{display:none}
 @media(max-width:480px){
  #transfer .transferActions{display:grid;grid-template-columns:1fr}
 }
+
+/* Give the lesson one entry point and keep related practice tools together. */
+body:has(#course:not([hidden])) .assessments{position:static;background:transparent;border-bottom:1px solid var(--line)}
+body:has(#course:not([hidden])) :is(#levelStrip,#placement){background:none;color:var(--ink)}
+body:has(#course:not([hidden])) #placement{border-left:1px solid var(--line);color:var(--blue)}
+body:has(#course:not([hidden])) .earRow :is(small,strong){color:var(--muted)}
+body:has(#course:not([hidden])) .earRow .earMeter{background:var(--line)}
+body:has(#course:not([hidden])) #levelStrip:hover em{color:var(--blue)}
+#course aside{top:0;height:100dvh;border-color:var(--line)}
+#course .unit summary{min-height:56px}
+#course .unit button{min-height:44px}
+#course .chapter{gap:18px;text-transform:none;letter-spacing:0;font:630 15px Space,Arial,sans-serif}
+#course #allPaths{min-height:44px;text-decoration:none}
+.lessonSelect{position:relative;display:flex;align-items:center;gap:6px;min-width:0;min-height:44px;color:var(--muted)}
+.lessonSelect span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lessonSelect>svg,.compactLesson{display:none}
+#course .stepNav{margin-left:auto}
+#course .stepNav button{border:1px solid var(--line);border-radius:4px;width:44px;height:44px}
+#course .jacket{padding:clamp(28px,3.8vw,54px) 0}
+#course .liner h1{font-size:clamp(37px,3.8vw,58px);letter-spacing:-.055em;line-height:1.07;margin:0 0 20px}
+#course .intro{font-size:18px;line-height:1.55;max-width:43ch}
+#course .lessonLaunch{margin-top:26px;gap:24px;justify-content:flex-start}
+#course #startGuide{min-height:48px;padding:12px 21px;color:white;font-size:16px;border-radius:5px}
+#course #openSongs{border:none;min-height:44px;padding:0;font-size:15px;gap:6px}
+#course .demoLabel{margin:38px 0 17px}
+#course .example{min-height:70px}
+#course .figLinks{justify-content:flex-start;gap:24px;margin-top:12px}
+#course .figLinks button{border:none;background:none;color:var(--blue);min-height:44px;font:630 14px Space,Arial,sans-serif;padding:0}
+#course .lessonSongBar{margin-top:36px;padding:26px 0}
+@media(max-width:900px){
+ #course .lessonLaunch{gap:16px}
+ #course #startGuide{padding:10px 14px}
+ #course #openSongs{font-size:14px}
+}
+@media(max-width:720px){
+ #course .chapter{gap:12px;font-size:14px}
+ .lessonSelect>svg{display:block;flex:none}
+ .lessonSelect:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+ #course .lessonSelect #lessonMenu{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;margin:0}
+ #course .jacket{padding:26px 0 34px}
+ #course .album{top:25px;width:min(31%,116px)}
+ #course .liner h1{width:66%;font-size:clamp(30px,7.8vw,40px);min-height:min(24vw,94px);margin:0 0 18px}
+ #course .intro{font-size:17px}
+ #course .lessonLaunch{margin-top:20px;gap:clamp(12px,5vw,26px)}
+ #course .figLinks{gap:16px}
+}
+@media(max-width:490px){
+ .compactLesson{display:inline}
+ .wideLesson{display:none}
+}
+@media(max-width:365px){
+ #course .chapter{gap:8px;font-size:13px}
+ #course #startGuide{font-size:15px;padding:10px 12px}
+ #course #openSongs{font-size:13px}
+ #course .lessonLaunch{gap:14px}
+}
+
+/* Listening slides */
+html:has(dialog[open] #lessonGuide){overflow:hidden}
+dialog:has(#lessonGuide){width:min(690px,94vw);max-height:94dvh;overscroll-behavior:contain}
+dialog .modal:has(#lessonGuide){padding:0 clamp(24px,4vw,46px)}
+dialog .modal:has(#lessonGuide)>.row{position:sticky;top:0;background:var(--paper);z-index:4;padding:14px 0;margin:0;border:none;gap:12px}
+.modal:has(#lessonGuide) #heading{font-size:18px;letter-spacing:-.03em;line-height:1.3}
+.modal:has(#lessonGuide) #close{width:44px;height:44px;flex:none}
+.slideSteps{display:flex;gap:6px}
+.slideSteps span{height:4px;flex:1;background:#dedbd1}
+.slideSteps .filled{background:var(--accent)}
+.slideBody{padding:32px 0;min-height:420px}
+#guideTitle{font-size:clamp(27px,4vw,38px);line-height:1.12;margin:0;font-weight:820;letter-spacing:-.05em;outline:none}
+#guideTitle small{margin:0 0 14px;color:var(--blue);font:700 13px var(--mono);letter-spacing:.04em;text-transform:uppercase}
+#lessonGuide p{font-size:17px;line-height:1.55;color:var(--ink);margin:14px 0 24px;max-width:58ch}
+.slidePlayer,.soundChoices,.slideActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.slidePlayer,.slideActions{justify-content:space-between}
+.slidePlayer{margin-bottom:18px}
+#lessonGuide button{min-height:46px;font-size:16px;font-weight:660;border-radius:5px;overflow-wrap:anywhere}
+#guidePlay{padding:12px 18px;background:var(--ink);color:white;max-width:100%}
+#guidePlay:is(:hover,.sounding){background:var(--blue)}
+#guidePlay:not(.sounding)>:nth-child(even),#guidePlay.sounding>:nth-child(odd){display:none}
+.slidePlayer label{display:flex;align-items:center;gap:7px;font-size:15px;min-height:44px;cursor:pointer}
+#guideBass{display:block;margin:0;width:19px;height:19px;accent-color:var(--blue)}
+.soundChoices{margin:0 0 20px}
+.soundChoices button{flex:1 1 122px;border:1px solid #88877f;padding:11px 13px;line-height:1.35}
+.soundChoices [aria-pressed=true],.soundChoices button:enabled:hover{color:var(--blue);background:#164ab00d;border-color:var(--blue)}
+.soundChoices svg{flex:none}
+.pitchRoll{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
+#lessonGuide .pitchRoll button{display:block;border-radius:3px;min-width:0;height:100%;padding-bottom:8px}
+.pitchRoll span{height:106px;display:block;position:relative;background:repeating-linear-gradient(0deg,#19191908 0 1px,transparent 1px 12px),#ebe8df;border-radius:3px;margin-bottom:9px}
+.pitchRoll i{position:absolute;height:5px;width:min(76%,86px);left:50%;transform:translate(-50%,50%);border-radius:2px;background:var(--blue)}
+.pitchRoll small{font:600 14px var(--mono);color:var(--muted);margin-top:3px}
+.pitchRoll b{font-size:16px}
+.pitchRoll button:is(:hover,.sounding) span{background:#d7dfed}
+.pitchRoll .sounding i{background:var(--accent)}
+.pitchRoll .sounding b{color:var(--blue)}
+.justBass .pitchRoll i.upper{opacity:.1}
+#lessonGuide .rollHint{font-size:14px;margin:7px 0 0}
+#lessonGuide .guideNote{border-left:3px solid var(--blue);padding-left:15px;margin:22px 0 0;font-size:16px}
+.guideNote b{display:block;margin-bottom:4px}
+#guideUnmute{margin-bottom:14px;color:var(--blue)}
+#guideApply{margin-right:20px}
+#guideApply,#guideAnother,#guideGuess{color:var(--blue);margin-top:12px}
+.slideActions{padding:18px 0;border-top:1px solid var(--line)}
+#guideBack{min-width:60px}
+#guideNext{color:white}
+#guideNext:disabled{background:#dcd9d0;color:#666;opacity:1;cursor:default}
+@media(max-width:720px){
+ body dialog[open]:has(#lessonGuide){width:100%;height:100dvh;max-height:100dvh;border-radius:0}
+ dialog[open] .modal:has(#lessonGuide){min-height:100%;padding:0 5%;display:flex;flex-direction:column}
+ dialog[open] .modal:has(#lessonGuide)>.row{padding:6px 0}
+ .modal:has(#lessonGuide) #heading{font-size:16px}
+ .modal:has(#lessonGuide) #content,#lessonGuide{display:flex;flex:1;flex-direction:column}
+ .slideBody{min-height:0;flex:1;padding:24px 0}
+ #lessonGuide p{font-size:16px;margin:12px 0 20px}
+ .slideActions{padding:12px 0 max(14px,env(safe-area-inset-bottom))}
+ .pitchRoll span{height:90px}
+ #lessonGuide .pitchRoll b,.pitchRoll small{font-size:14px}
+ .slidePlayer{gap:6px}
+ #guidePlay,#guideNext{padding:11px 14px}
+ #lessonGuide .soundChoices button{font-size:15px;flex-basis:108px}
+}
+@media(max-width:490px){
+ .pitchRoll.longRoll{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .longRoll span{height:72px}
+}
+
+
+@media(min-height:560px){
+ dialog:has(#lessonGuide){scroll-padding-bottom:88px}
+ #lessonGuide .slideActions{position:sticky;bottom:0;background:var(--paper);z-index:2}
+}

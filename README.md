@@ -2,7 +2,14 @@
 
 [Open Pitchlab in your browser](https://jtang244.github.io/pitchlab/)
 
-Practice modes and chord progressions by ear. Start in **Learn** and choose **All paths** to browse 64 lessons. Compare the piano examples, take a quiz in all 12 keys or one selected key, then replay the answer with piano. Tap a chord change to hear just that transition.
+Practice modes and chord progressions by ear. Start in **Learn** and choose **All paths** to browse 64 lessons. Select **Start lesson** for a four-slide listening guide. Try [Higher or lower?](https://jtang244.github.io/pitchlab/#lesson-53) or [Two-chord changes](https://jtang244.github.io/pitchlab/#lesson-58).
+
+1. Play the example and follow the pitch bars. Tap any note or chord to hear it alone.
+2. Switch between examples. On progressions with moving bass, try **Bass only** and sing the line before adding the chords back.
+3. Identify a clip by ear with the diagram hidden. If you miss, compare your choice with the clip at the first difference.
+4. Try again in another key or your selected quiz key. Follow the listening task with a recording or the **Play by ear** drill where available.
+
+The slides are ungraded. **Finish guide** takes you to the lesson quiz, which tracks mastery separately. The piano, comparisons and quizzes also work without starting the guide.
 
 Follow **Foundations → Melody by ear → Chords → Chord progressions → Modes and scales → Applied ear training**, or select a path independently. Each path opens at its first unfinished lesson. Step numbers such as 2.1 show the path and position. Existing lesson links retain their original IDs. Placement gives a separate starting point per path from the listening questions sampled there. Older attempts keep their answers and may show an unsampled path.
 

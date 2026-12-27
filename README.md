@@ -34,6 +34,16 @@ Open **Ear level** to test one skill or all 11. Each skill has five questions in
 
 **Practice** includes a stem mixer for prepared passages in the built-in catalog. Imported audio stays in the browser tab. Progress is saved in this browser for this site, separately from other devices and local copies.
 
+## Move progress between devices
+
+1. Open **Progress → Back up or restore → Download backup**. On a phone, tap the chart icon at the top to open Progress.
+2. Copy the JSON file to the other device. Close any other Pitchlab tabs there, then choose **Progress → Back up or restore → Open backup file**.
+3. Compare **Here** with **File**. Cancel to leave everything as it is, or choose **Replace progress** to reload with the file's progress. This replaces all saved progress in this browser, clearing categories missing from the file. It does not combine the two histories.
+
+Before replacing progress, Pitchlab saves one recovery copy in the receiving browser. Use **Download previous progress** on the same screen to save that copy, then open it like any other backup. Keep a separate copy somewhere safe. Clearing site data also clears the recovery copy.
+
+Pitchlab reads and writes version 1 backups locally (up to 128 KiB). It never uploads the file or syncs devices. The backup includes lesson progress and key selection, scheduled reviews, missed patterns, studied examples, practice scores and streaks, song quiz results, Ear level tests, ear placement, theory lessons and theory placement. Saved answers to unfinished assessments travel with you. Favorites and the last open view stay on each device. Live practice sessions, MIDI connections and audio are excluded.
+
 ## Run locally
 
 The website runs directly from the repository root. With Python installed, run `python -m http.server 8000 --bind 127.0.0.1` and open [localhost](http://127.0.0.1:8000/). For a standalone copy, run `node build.cjs` and open the generated `Pitchlab.html`.

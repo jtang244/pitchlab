@@ -707,18 +707,20 @@ $('practice').onclick=()=>{
  $('learn').classList.remove('active');$('practice').classList.add('active')
  waveform()
 }
-initLevels({lessons,makeClip,select})
+const assessments=initLevels({lessons,makeClip,select})
+const openBackup=progressBackup({lessons,total,...assessments})
 const progress=$('progress').onclick
 $('progress').onclick=()=>{
  progress()
  let songs
  try{songs=JSON.parse(localStorage.pitchlabSongs||'null')}catch{}
  if(songs?.played)$('content').insertAdjacentHTML('beforeend','<h3>Song quiz</h3><p>'+Number(songs.right)+' of '+Number(songs.played)+' progressions correct</p>')
- $('content').insertAdjacentHTML('afterbegin','<h3>Learning path</h3><p>'+state.marks.filter(v=>v>=total).length+' of '+lessons.length+' lessons complete · '+due().length+' due for review</p><button class="pill" id="resumeLearn">Continue learning</button><h3>Free practice</h3>')
+ $('content').insertAdjacentHTML('afterbegin','<h3>Learning path</h3><p>'+state.marks.filter(v=>v>=total).length+' of '+lessons.length+' lessons complete · '+due().length+' due for review</p><div class="courseActions"><button class="pill" id="resumeLearn">Continue learning</button><button class="pill" id="openBackup">Back up or restore</button></div><h3>Free practice</h3>')
+ $('openBackup').onclick=openBackup
  $('resumeLearn').onclick=()=>{dialog.close();$('learn').click()}
  const misses=Object.entries(state.mistakes).filter(([i,k])=>Number.isInteger(k)&&lessons[i]?.[4+k])
  if(misses.length){
-  $('resumeLearn').insertAdjacentHTML('afterend',`<section id="missedLessons"><h3>Review missed patterns</h3>
+  $('resumeLearn').parentElement.insertAdjacentHTML('afterend',`<section id="missedLessons"><h3>Review missed patterns</h3>
    <p>Try the last pattern you missed in each lesson. A correct answer clears it from this list.</p>
    ${misses.map(([i])=>`<button class="option" data-retry="${i}"><span>${number(+i)} · ${lessons[i][1]}</span>${icon('play',15)}</button>`).join('')}</section>`)
   $('missedLessons').querySelectorAll('button').forEach(b=>b.onclick=()=>{

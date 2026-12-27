@@ -1154,3 +1154,21 @@ body:has(#theoryPage:not([hidden])) .assessments{display:none}
  #echoHelp,#melodyStatus{font-size:15px;line-height:1.4;margin:10px 0}
  #midiInput{min-height:44px;font-size:16px}
 }
+
+/* Local progress transfer */
+#transfer .transferActions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+#transfer button,#openBackup{min-height:44px;padding:10px 14px;font-size:15px}
+#transfer .primary{color:white}
+#transfer [hidden]{display:none}
+#transferStatus:empty{display:none}
+#transfer small{font-size:14px;line-height:1.5}
+#previousProgress{margin-top:14px}
+#restorePreview h3{outline:none;scroll-margin-top:64px}
+#restorePreview table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+#restorePreview th,#restorePreview td{padding:7px 3px;border-bottom:1px solid var(--line)}
+#restorePreview th:first-child{text-align:left}
+#restorePreview tbody th{font-weight:500}
+#restorePreview td:last-child{font-weight:700;color:var(--blue)}
+@media(max-width:480px){
+ #transfer .transferActions{display:grid;grid-template-columns:1fr}
+}

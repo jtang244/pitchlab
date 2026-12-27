@@ -211,7 +211,8 @@ function initLevels({lessons,makeClip,select}){
   if(run.length)$('earContinue').onclick=nextSkill
  }
  dialog.addEventListener('close',stopTest)
- initPlacement({skills,lessons,select,shuffled,makeQuestion,playQuestion,panel,bar,practice})
+ const placementSkills=initPlacement({skills,lessons,select,shuffled,makeQuestion,playQuestion,panel,bar,practice})
  $('levelStrip').onclick=overview
  status()
+ return {skills,placementSkills}
 }

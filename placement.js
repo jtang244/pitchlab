@@ -214,4 +214,5 @@ function initPlacement({skills,lessons,select,shuffled,makeQuestion,playQuestion
  trigger.onclick=()=>test?.answers.length===total?report():intro()
  if(legacy&&test)save()
  else status()
+ return skills
 }

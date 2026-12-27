@@ -23,11 +23,29 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
     return stop.apply(this,args)
    }
   })
+  // Derive the phrase from the sampled notes, without reading the answer.
+  await p.evaluate(()=>{
+   window.phrase=()=>{
+    const count=$('guideEntry').textContent.split('  ').length
+    return notes.slice(-count).map(n=>{
+     const sample=Object.keys(pianoBank).find(k=>pianoBank[k].audio===n.node.buffer)
+     return Math.round(+sample+12*Math.log2(n.rate))
+    })
+   }
+   window.enterPhrase=()=>phrase().forEach(n=>document.querySelector('[data-guide-key="'+n+'"]').click())
+  })
   const tap=s=>p.tap(s)
+  const key=n=>tap('[data-guide-key="'+n+'"]')
   const read=()=>p.evaluate(()=>notes.map(({when,rate,node})=>[when,rate,!!node.canceled]))
   const clear=()=>p.evaluate(()=>notes.length=0)
   const choose=i=>p.selectOption('#lessonMenu',String(i))
   const state=()=>p.evaluate(()=>({...localStorage}))
+  assert(await p.evaluate(()=>{
+   const bottom=$('startGuide').getBoundingClientRect().bottom
+   return bottom<$('placement').getBoundingClientRect().top&&bottom<$('piano').getBoundingClientRect().top
+  }))
+  await tap('#jumpPractice')
+  assert(await p.evaluate(()=>document.activeElement===$('tempo')))
   const before=await state()
   await tap('#topVolume')
   await tap('#startGuide')
@@ -38,14 +56,15 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
   assert.equal(pair.length,3) // low reference plus two melody notes
   assert(Math.abs(pair[2][0]-pair[1][0]-.46)<.001)
   await p.waitForSelector('[data-beat="1"].sounding')
-  await tap('#guidePlay')
+  // Avoid starting a new clip if the previous one ended during input dispatch.
+  await p.evaluate(()=>{if($('guidePlay').classList.contains('sounding'))$('guidePlay').click()})
   assert((await read()).every(note=>note[2]))
   await clear()
   await tap('[data-beat="0"]')
   assert.equal((await read()).length,1)
   await tap('#guideNext')
   await tap('[data-compare="2"]')
-  assert.equal(await p.innerText('.guideNote b'),'Lower')
+  assert.equal(await p.innerText('.guideNote b'),'Descending')
   await tap('#guideNext')
   assert.equal(await p.locator('[data-beat]').count(),0)
   assert(await p.isDisabled('[data-pick="0"]'))
@@ -62,6 +81,53 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
   await p.waitForFunction(()=>notes.every(n=>n.node.canceled))
   assert.deepEqual(await state(),before)
 
+  await choose(55)
+  await p.selectOption('#lessonKey','2')
+  const melodyState=await state()
+  await tap('#startGuide')
+  assert.match(await p.innerText('#lessonGuide'),/major third/)
+  assert.doesNotMatch(await p.innerText('body'),/Up then down|Keep climbing|Down to home/)
+  await tap('[data-beat="1"]')
+  await p.waitForSelector('[data-guide-key="64"].sounding')
+  await key(61)
+  assert(await p.isVisible('#guidePiano .ebony.sounding'))
+  await tap('#guideNext')
+  await tap('[data-compare="1"]')
+  assert.deepEqual(await p.locator('[data-beat] b').allTextContents(),['C','D','E'])
+  await tap('#guideNext')
+  assert(await p.isDisabled('[data-guide-key="60"]'))
+  await tap('#guidePlay')
+  assert.equal(await p.locator('#guidePiano .sounding').count(),0)
+  const answer=await p.evaluate(()=>phrase())
+  assert.equal(answer.length,3)
+  await key(answer[0])
+  await tap('#guideUndo')
+  assert.match(await p.innerText('#guideEntry'),/^—/)
+  await key(answer[0])
+  const partial=await p.innerText('#guideEntry')
+  await tap('#guidePlay')
+  assert.equal(await p.innerText('#guideEntry'),partial)
+  await key(answer[1]+1)
+  assert.equal(await p.innerText('#guideHint'),'')
+  await key(answer[2])
+  assert.match(await p.innerText('#guideHint'),/Note 2 is a semitone too high/)
+  assert(await p.isDisabled('#guideNext'))
+  await tap('#guideRepair')
+  assert.equal(await p.innerText('#guideEntry'),partial)
+  await key(answer[1])
+  await key(answer[2])
+  assert.match(await p.innerText('.guideNote'),/Correct/)
+  await tap('#guideNext')
+  assert.match(await p.innerText('#guideTitle'),/in D/)
+  await tap('#guidePlay')
+  const transposed=await p.evaluate(()=>phrase())
+  assert(transposed.includes(66))
+  await key(66)
+  await tap('#guideReset')
+  for(const midi of transposed)await key(midi)
+  assert.match(await p.innerText('.guideNote'),/Correct/)
+  await tap('#guideNext')
+  assert.deepEqual(await state(),melodyState)
   await choose(57)
   await p.selectOption('#lessonKey','2')
   const prior=await state()
@@ -70,9 +136,13 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
   await clear()
   await tap('#guideBass')
   assert.equal((await read()).length,2)
+  await p.waitForSelector('[data-guide-key="48"].sounding')
+  assert.equal(await p.locator('#guidePiano .sounding').count(),1)
   await clear()
   await tap('#guideBass')
   assert.equal((await read()).length,8)
+  await p.waitForSelector('[data-guide-key="60"].sounding')
+  assert.deepEqual(await p.locator('#guidePiano .sounding').evaluateAll(keys=>keys.map(k=>+k.dataset.guideKey)),[48,60,64,67])
   await tap('#guideNext')
   await tap('#guideNext')
   await tap('#guidePlay')
@@ -108,11 +178,7 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
    for(let i=0;i<4;i++){
     if(i>=2){
      $('guidePlay').click()
-     while(document.querySelector('[data-pick]')){
-      const b=Array.from(document.querySelectorAll('[data-pick]')).find(b=>!b.dataset.tried)
-      b.dataset.tried=1
-      b.click()
-     }
+     enterPhrase()
     }
     if(i<3)$('guideNext').click()
    }
@@ -132,6 +198,11 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
      if(document.documentElement.scrollWidth>320||dialog.scrollWidth>dialog.clientWidth+1||
        /undefined|NaN/.test($('lessonGuide').innerText)||!document.querySelector('.intro').innerText)throw Error(option.text)
      for(const el of $('lessonGuide').querySelectorAll('button')){
+      if(el.matches('[data-guide-key]')){
+       const r=el.getBoundingClientRect(),frame=$('guidePiano').getBoundingClientRect()
+       if(r.width<15||r.height<44||r.left<frame.left||r.right>frame.right)throw Error('Piano key clipped in '+option.text)
+       continue
+      }
       if(el.clientWidth<44||el.clientHeight<44||el.scrollWidth>el.clientWidth+2)throw Error(option.text+' crowded '+el.outerHTML.slice(0,160))
      }
     }
@@ -146,11 +217,13 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
      check()
      if(document.querySelector('[data-beat]'))throw Error('Answer visible too soon')
      $('guidePlay').click()
+     if($('guideEntry'))enterPhrase()
      for(let k=0;k<count&&document.querySelector('[data-pick]');k++){
       document.querySelector('[data-pick="'+k+'"]').click()
       check()
      }
-     if($('guideNext').disabled)throw Error(option.text)
+     if($('guideNext').disabled||!$('guidePiano'))throw Error(option.text)
+     check()
      $('guideNext').click()
     }
     notes.length=0

@@ -64,6 +64,7 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
   assert.equal((await read()).length,1)
   await tap('#guideNext')
   await tap('[data-compare="2"]')
+  await tap('.listenTip summary')
   assert.equal(await p.innerText('.guideNote b'),'Descending')
   await tap('#guideNext')
   assert.equal(await p.locator('[data-beat]').count(),0)

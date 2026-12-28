@@ -74,14 +74,15 @@ function initLevels({lessons,makeClip,select}){
   const unfinished=pendingSkills.concat(untouched)
   const lowest=Object.keys(data.results).sort((a,b)=>data.results[a].correct-data.results[b].correct)[0]
   panel('Ear training level',`<div class="earSummary"><div><strong>${title}</strong><span>${count} of ${skills.length} skills tested</span></div>${bar(pct,'Overall ear level')}
-   <p>Five listening questions per skill. Your overall score averages the latest completed test for each skill. Untested skills and practice scores are excluded.</p></div>
+   <p>Five questions per skill. Your level averages your latest completed tests.</p></div>
    <div class="earActions"><button class="primary" id="earAll">${!unfinished.length?'Retest all skills':count||Object.keys(data.pending).length?'Continue level test':'Start level test'} ${icon('next',15)}</button>
    ${lowest!==undefined?'<button class="pill" id="earWeak">Practice '+skills[lowest][0].toLowerCase()+'</button>':''}</div>
-   <p>Choose one skill below or work through all ${skills.length}. You can pause after any answer. ${saved?'':'Storage is unavailable. Scores last for this tab only.'}</p>
+   <p>Pick a skill or take the full test. Pause after any answer. ${saved?'':'Storage is unavailable. Scores last for this tab only.'}</p>
    <div class="earGrid">${order.map(i=>{
     const [name]=skills[i]
     const result=data.results[i],pending=data.pending[i],score=result?result.correct*20:0
-    return `<button data-test="${i}"><b>${name}</b><span>${result?score+'%':'—'}</span>${bar(score,name)}<small>${pending?'Resume · '+pending.answers.length+' / 5':result?label(score)+' · Retest':'Take test'}</small>${icon('next',15)}</button>`
+    if(!result)return `<button class="unscored" data-test="${i}"><b>${name}</b>${pending?'<span>Resume · '+pending.answers.length+' / 5</span>':''}${icon('next',15)}</button>`
+    return `<button data-test="${i}"><b>${name}</b><span>${score}%</span>${bar(score,name)}<small>${pending?'Resume · '+pending.answers.length+' / 5':label(score)+' · Retest'}</small>${icon('next',15)}</button>`
    }).join('')}</div>
    <small>These are short practice estimates. A five-question score can change by 20 points with one answer.</small>`)
   $('earAll').onclick=()=>start(unfinished.length?unfinished:order)

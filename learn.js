@@ -362,11 +362,11 @@ function listen(seq,root,button,bassOnly=false,guideCells){
 }
 const number=lessonCode
 function showPaths(){
- show('Learning paths',learningPaths.map(({name,ids,goal},index)=>{
+ show('Learning paths',learningPaths.map(({name,ids},index)=>{
   const complete=ids.filter(id=>state.marks[id]>=total).length
   const next=ids.find(id=>!(state.marks[id]>=total))??ids[0]
   return `<button class="option" data-path="${next}"><span>${index+1}. ${name} · ${complete}/${ids.length}
-   <small>${goal}</small><small>${complete===ids.length?'Review':'Start at'} · ${lessons[next][1]}</small></span>${icon('next',16)}</button>`
+   <small>${complete===ids.length?'Review':'Start at'} · ${lessons[next][1]}</small></span>${icon('next',16)}</button>`
  }).join(''))
  document.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{dialog.close();select(+b.dataset.path)})
 }
@@ -729,7 +729,7 @@ $('learn').onclick=()=>{
 }
 $('practice').onclick=()=>{
  theory.leave()
- $('game').before(assessmentsBar)
+ $('game').after(assessmentsBar)
  window.scrollTo(0,0)
  try{localStorage.pitchlabView='practice'}catch{}
  disconnectMidi?.()

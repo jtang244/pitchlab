@@ -114,8 +114,8 @@ function initPlacement({skills,lessons,select,shuffled,makeQuestion,playQuestion
   const n=test?.answers.length||0,retake=n===total
   panel('Placement test',`<div class="testIntro"><div class="earCount">${test&&!retake&&!test.grouped?'4 sections':'6 paths'} · ${total} questions</div>
    <h3>Where should you start?</h3>
-   <p>Listen for pitch, melody and chord changes. We’ll use your answers to pick lessons for you.</p>
-   <p>Replay any clip. Choose “Not sure” to mark a miss. You can review every miss at the end.</p>
+   <p>Your answers determine which lessons we recommend.</p>
+   <p>Replay as needed. “Not sure” counts as a miss for review.</p>
    <small>Separate from your course and Ear level scores.</small></div>
    ${n&&!retake?bar(100*n/total,'Placement progress')+'<p>'+n+' of '+total+' complete</p>':''}
    ${retake?'<p>Starting over replaces your current placement report.</p>':''}

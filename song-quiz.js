@@ -231,10 +231,9 @@ const songQuestions=[
    <button class="pill" data-layer="piano">Piano only</button>
    ${ok?'':'<button class="pill" data-layer="guess">Your choice</button>'}
    </div>
-   <label class="sqVolume">Piano volume <input type="range" id="sqVolume" min="0" max="140" value="${Math.round(volume*100)}"></label>
-   <p>${correction}${q.tip}</p>
-   <div class="sqPlays sqJoins"><b>Replay a change</b>${cells.slice(1).map((v,i)=>`<button class="pill ${i+1===diff?'sqFix':''}" data-transition="${i}">${q.melody?cells[i].name:chordPair(cells[i])} → ${q.melody?v.name:chordPair(v)}</button>`).join('')}</div>
-   <div class="sqFoot"><small>Tap a chord to replay it with the song.</small><button class="primary" id="sqNext">${queue.length?'Next song':'See results'} ${icon('next',16)}</button></div>`
+   <details class="sqReview"><summary>Review each change</summary><label class="sqVolume">Piano volume <input type="range" id="sqVolume" min="0" max="140" value="${Math.round(volume*100)}"></label>
+   <div class="sqPlays sqJoins">${cells.slice(1).map((v,i)=>`<button class="pill ${i+1===diff?'sqFix':''}" data-transition="${i}">${q.melody?cells[i].name:chordPair(cells[i])} → ${q.melody?v.name:chordPair(v)}</button>`).join('')}</div>
+   </details><p>${correction}${q.tip}</p><div class="sqFoot"><button class="primary" id="sqNext">${queue.length?'Next song':'See results'} ${icon('next',16)}</button></div>`
   $('sqVolume').oninput=e=>{
    volume=Number(e.target.value)/100
    pianoBus.gain.setTargetAtTime(volume,ctx.currentTime,.015)
@@ -272,9 +271,8 @@ const songQuestions=[
    </div>
    <div id="sqPanel">
     <h3>${q.focus||"Which progression did you hear?"}</h3>
-    <p>${q.mix?'Which example did you hear? This mix uses the song’s drums with a new '+(q.melody?'melody.':'chord part.'):q.variants?'Which lesson example matches the original recording?':'Choose the closest match.'}</p>
+    <p>${q.mix?'Which example did you hear? This mix uses the song’s drums with a new '+(q.melody?'melody.':'chord part.'):q.variants?'Which lesson example matches the original recording?':''}</p>
     <div class="sqChoices">${options.map((seq,i)=>`<button data-seq="${i}">${option(seq)}</button>`).join('')}</div>
-    <small>Listen again with piano after you answer.</small>
    </div>`
   art($('sqCover'),q.track);wave()
   $('sqKey').onchange=e=>{keyMode=e.target.value;setKey();question()}

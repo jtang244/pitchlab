@@ -1,0 +1,162 @@
+/* Shared screen surfaces */
+:root{--paper:#f7f9fc;--ink:#172139;--line:#dfe5ed;--muted:#57647a;--blue:#334eca;--accent:var(--blue);--mono:Space,Arial,sans-serif}
+body:after,.brand span,#streak,nav .active:after{display:none}
+body header{background:transparent;border:0}
+.bar{width:min(92%,1180px)}
+.brand{font-style:normal;font-weight:780;letter-spacing:-.055em}
+.brand svg{width:25px}
+nav .active{color:var(--blue)}
+#more,#progress,#topVolume,#close{width:44px;height:44px}
+#progress{font-size:0;gap:0}
+#progress svg{display:block}
+#moreMenu{inset:58px max(4%,(100% - 1180px)/2) auto auto;margin:0;padding:6px;background:white;color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 42px #10203d20}
+#moreMenu button{display:flex;justify-content:flex-start;width:160px;min-height:48px;padding:0 12px;gap:14px;font-size:16px}
+#moreMenu button:hover{background:var(--paper);border-radius:12px}
+#course #startGuide,#checkpoint .primary,#play,button.primary,#content button.primary{background:var(--blue);color:white;border-radius:30px;font-weight:650}
+body select,body button.pill,#content button.pill,#game :is(#a,#b,#change,#mixer),#guidePlay,#theorySlow{border-radius:13px;border-color:#cdd5e2}
+body dialog{border:0;border-radius:24px;box-shadow:0 24px 80px #11193235}
+dialog::backdrop{background:#101b3266;backdrop-filter:blur(9px)}
+dialog .modal>.row{border-bottom:1px solid var(--line)}
+#heading{font-weight:680;letter-spacing:-.035em}
+#close{background:#eaf0f7;border-radius:50%}
+#close svg{width:18px}
+.listenTip summary,.sqReview summary,#playOptions summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--muted);line-height:48px}
+@media(max-width:720px){
+ body dialog[open]{height:100dvh;border-radius:0}
+ dialog[open] .modal>.row{padding:10px 0}
+ .primaryTabs{background:white;border-color:var(--line)}
+ .primaryTabs button{font-weight:570;font-size:12px}
+ .primaryTabs .active{font-weight:720}
+ .primaryTabs .active svg{stroke-width:2.4}
+}
+@media(min-width:721px){
+ nav{position:static;transform:none;flex:1;justify-content:flex-end;gap:0}
+ .primaryTabs{display:flex;align-items:center;height:100%;margin:auto;gap:clamp(14px,3vw,42px)}
+ .tools{gap:0}
+ .primaryTabs button{min-height:44px}
+}
+
+/* The first screen contains only the current lesson. */
+#course .lessonHome{display:flex;flex-direction:column;min-height:calc(100svh - 73px);padding:12px 3% 0}
+#course .lessonHome .jacket{flex:1}
+#course .lessonHome .intro,.theoryLead,#lessonGuide .slideBody>p{color:var(--muted)}
+#course .lessonHome h1,#theoryPage h1,#lessonGuide #guideTitle{font-weight:710;letter-spacing:-.045em}
+#course .stepNav button{border:none;border-radius:50%;background:#eaf0f7}
+#course .lessonHome .sleeve{border-radius:7%;box-shadow:0 12px 28px #15233925}
+#course .lessonHome #startGuide{border-radius:32px;font-size:16px}
+#course .courseLayout{gap:5%}
+#course .courseLayout aside{border-color:var(--line)}
+#course .instrument{border-radius:16px;box-shadow:none}
+#course .example{border-radius:14px;border-color:var(--line);background:white}
+#course #checkpoint,#course .lessonSongBar{margin-block:36px;border-color:var(--line)}
+body .assessments{position:static;width:min(92%,920px);margin:auto;background:none;border-block:1px solid var(--line);padding:12px 0}
+body .assessments :is(#levelStrip,#placement){color:var(--ink);background:none;border-color:var(--line)}
+body .assessments #placement{color:var(--blue)}
+body .earRow :is(small,strong){color:var(--muted)}
+body .earRow .earMeter{background:var(--line)}
+@media(max-width:720px){
+ #course .lessonHome{min-height:calc(100svh - 54px - var(--tab-space));padding:8px 2% 0}
+ #course .lessonHome .jacket{display:flex;flex-direction:column-reverse;justify-content:center;gap:clamp(22px,5svh,54px);padding:24px 0 40px;text-align:center}
+ #course .lessonHome .album{position:relative;inset:auto;width:min(65%,36svh,286px);margin:0;transform:rotate(-3deg)}
+ #course .lessonHome .liner h1{width:100%;display:block;font-size:clamp(32px,8.7vw,44px);margin:0 0 14px;min-height:0}
+ #course .lessonHome .intro{margin:auto;font-size:16px;max-width:33ch;text-wrap:pretty}
+ #course .lessonHome .lessonLaunch{display:flex;flex-direction:column;gap:8px;margin:26px 0 0}
+ #course .lessonHome #startGuide{width:min(100%,290px)}
+ #jumpPractice{font-size:15px;color:var(--muted)}
+ #course .chapter{gap:12px}
+ #course .stepNav{gap:4px}
+}
+
+/* Reading and listening */
+.theoryIndex h2{display:none}
+.contentsMenu{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:620}
+.contentsMenu:focus-within{outline:2px solid var(--blue)}
+#theoryMenu{position:absolute;inset:0;opacity:0;height:100%}
+.theoryLayout .folio,#lessonGuide #guideTitle small{color:var(--blue);letter-spacing:.055em;font-size:12px}
+.theoryLead{line-height:1.6}
+.theoryCompare{background:#e8edf5;border:none;border-radius:15px;padding:4px}
+.theoryCompare button{border-radius:12px;min-height:44px}
+.theoryCompare [aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 2px 5px #1d315717}
+.theoryLayout .theoryIndex{border-color:var(--line)}
+@media(max-width:820px){
+ .theoryIndex{display:flex;justify-content:space-between;padding:0}
+ .contentsMenu{order:-1}
+ #openExam{min-height:44px}
+ .theoryLayout article{padding-top:25px}
+}
+@media(min-width:821px){.contentsMenu{display:none}}
+#lessonGuide .slideSteps span,#steps i{background:#e0e6f0;border-radius:8px}
+#lessonGuide .slideSteps .filled{background:var(--blue)}
+#lessonGuide .guideSequence>*{border:none;background:#eaf0f7;border-radius:12px}
+#lessonGuide .listenTip{margin-top:16px;border-top:1px solid var(--line)}
+#lessonGuide .guideNote{border-color:var(--blue)}
+#lessonGuide .soundChoices button{border-radius:14px}
+#lessonGuide #guideNext:disabled{color:#63708a;background:#e5eaf3}
+#lessonGuide #guidePiano{border-radius:9px}
+
+/* Practice player */
+#game{max-width:760px}
+#game .deck{background:white;border:none;box-shadow:0 6px 30px #13234208;border-radius:22px;padding:20px 5% 4px}
+#game .track{display:flex;gap:14px}
+#game #cover,#sqCover{border-radius:10px;box-shadow:none}
+#game .visual{margin:12px 0}
+#game .controls{display:block;height:auto}
+#game .transport{position:static;transform:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#game .transport #play{grid-column:1/-1;grid-row:1;min-height:50px;width:100%;height:auto}
+#game .transport :is(#a,#b){grid-column:auto;grid-row:2;width:100%;min-height:46px;height:auto;padding:8px;white-space:normal}
+#playOptions{text-align:center;margin-top:4px}
+#playOptions>div{display:flex;align-items:center;justify-content:space-evenly;gap:8px;flex-wrap:wrap;padding-bottom:14px}
+#playOptions :is(#mixer,#change){flex:auto;min-height:44px}
+#playOptions .volume{display:flex}
+#playOptions #repeat{width:auto;font-size:14px;gap:6px}
+#game .quiz{margin:24px auto}
+#game #question{font-weight:680;text-wrap:balance}
+#game #hint{max-width:42ch;margin:12px auto 24px;line-height:1.55}
+#game .answer{border-color:var(--line);border-radius:14px}
+#game .answer:not(.correct,.wrong){background:white}
+#game .answer.wrong{border-color:#ba3049;color:#a62940}
+#game #answers{gap:10px}
+#game #focusParts{margin:12px auto}
+#game #focusParts summary{font-size:14px}
+
+/* Quiz and answer review */
+#songQuiz .sqDeck{border-radius:18px;padding:16px;margin:16px 0 26px}
+#songQuiz .sqChoices,#earTest .earChoices,#checkpoint .courseActions:has([data-choice]){gap:10px;border:none}
+#songQuiz .sqChoices button,#earTest .earChoices .pill,#checkpoint .courseActions [data-choice]{border-radius:14px;border:1px solid var(--line);min-height:60px}
+#songQuiz .sqChoices button,#earTest .earChoices .pill[aria-pressed=false],#checkpoint .courseActions [data-choice]:not(.rightChoice,.missedChoice){background:white}
+#songQuiz .sqChoices button:before,#earTest .earChoices button:before,#checkpoint [data-choice]:before{border:none;border-radius:50%;background:#eef2fa;color:var(--muted)}
+#songQuiz #sqPanel h3{font-weight:670;letter-spacing:-.035em;line-height:1.3}
+#songQuiz .sqFoot{justify-content:flex-end}
+#songQuiz .sqReview{margin-top:14px}
+#songQuiz .sqReview .sqVolume{margin:0 0 14px}
+#songQuiz .sqReview .sqJoins{margin:0}
+#songQuiz .sqChoices button:hover{border-color:var(--blue)}
+#game #hint summary{cursor:pointer;line-height:44px;font-size:14px;font-weight:570}
+#game #hint{margin:6px auto 12px}
+#game #hint span{display:block;padding-bottom:12px}
+#game #playOptions:has(#repeat[aria-pressed=true])>summary,
+#game #playOptions:has(#parts button:not(:first-child)[aria-pressed=true])>summary{color:var(--blue)}
+#content [data-path]{padding-block:18px;line-height:1.5}
+#content [data-path] small{font-weight:450;color:var(--muted)}
+#theoryPage #openExam,#theoryPage #theoryPlay,#lessonGuide #guidePlay{border-radius:14px}
+#theoryPage #theoryFigure{border-color:var(--line)}
+#songQuiz #sqChords button{border-color:var(--line);border-radius:10px}
+#songQuiz .sqControls button{border-radius:12px}
+#content .earGrid button,#content .earActions button,#content #resumeLearn,#content #openBackup{min-height:48px}
+#content .earGrid button{border-color:var(--line);border-radius:14px}
+#content:has(#resumeLearn)>h3{margin-top:30px}
+#content:has(#resumeLearn)>h3:first-child{margin-top:0}
+#playOptions #level{display:block;width:clamp(72px,22vw,110px);height:44px}
+#playOptions .volume{justify-content:center}
+#earTest .earGrid{border:none;gap:8px}
+#earTest .earGrid button{background:white;border:1px solid var(--line);padding:16px;font-size:15px}
+#earTest .earGrid button:hover{border-color:var(--blue)}
+#earTest .earGrid .unscored{display:flex;justify-content:space-between;align-items:center}
+#earTest .earGrid .unscored span{margin-left:auto}
+#earTest .earMeter{border-radius:8px;background:var(--line)}
+#content [data-path]{justify-content:space-between}
+@media(max-width:720px){
+ #playOptions>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #playOptions #change,#playOptions #mixer{grid-area:auto}
+ #playOptions #repeat{justify-self:center}
+}

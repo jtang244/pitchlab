@@ -2,6 +2,8 @@
 
 [Open Pitchlab in your browser](https://jtang244.github.io/pitchlab/)
 
+The **•••** menu opens Library and Settings. In Practice, expand **Playback options** to change songs, mix parts, adjust volume or loop a clip. In Song quiz, **Review each change** opens the piano level and chord transitions after you answer.
+
 Practice modes and chord progressions by ear. Start in **Learn** and choose **All paths** to browse 64 lessons. Select **Start lesson** for a four-slide listening guide. Try [Three-note transcription](https://jtang244.github.io/pitchlab/#lesson-56) or [Two-chord changes](https://jtang244.github.io/pitchlab/#lesson-58).
 
 1. Follow the highlighted piano keys as the example plays. Try the keys yourself or tap a note or chord below the keyboard to isolate it.
@@ -35,7 +37,7 @@ Chord labels pair the Roman numeral with the chord in the current key. In D majo
 
 In **Learn**, choose **Play 5 clips** under **Song quiz** for five clips focused on the lesson. **Recording** uses the original passage. **Lesson mix** pairs isolated drums from a recording with newly arranged parts that demonstrate the lesson pattern. Listen for the piano on the answer replay. Each lesson tracks your last ten answers.
 
-Choose **Placement test** to find a starting point. Six paths group 88 listening questions across 11 skills in eight keys per skill. Replay as needed and choose **Not sure** when you cannot identify a sound. Advancing saves each answer in this browser. After the final section, **My lesson plan** opens your skill breakdown, missed-question replays and recommended lessons. Retaking replaces this report and leaves course marks and Ear level scores alone.
+Scroll below the lesson in Learn and choose **Placement test** to find a starting point. Six paths group 88 listening questions across 11 skills in eight keys per skill. Replay as needed and choose **Not sure** when you cannot identify a sound. Advancing saves each answer in this browser. After the final section, **My lesson plan** opens your skill breakdown, missed-question replays and recommended lessons. Retaking replaces this report and leaves course marks and Ear level scores alone.
 
 Placement estimates listening recognition, not performance on an instrument. The test subtracts the expected number of correct random guesses (the sum of one divided by the number of musical choices per question), then divides by the remaining possible points. The bands start at 25% for Developing, 55% for Intermediate and 80% for Advanced, which also requires at least four correct in each skill. These thresholds are practice guidelines and have not been calibrated against learner outcomes.
 
@@ -61,7 +63,7 @@ Separating new passages requires the optional local Studio server. Install NumPy
 
 ## Credits
 
-Open **Library → Music & model credits** for each source recording. The excerpts and prepared stems are made from [CC0](https://creativecommons.org/publicdomain/zero/1.0/) releases in the [FreePD archive](https://github.com/0lhi/FreePD) and HoliznaCC0’s [Rock Montage](https://freemusicarchive.org/music/holiznacc0/rock-montage/), [Power Pop!](https://freemusicarchive.org/music/holiznacc0/power-pop/), [Interstellar Pop Songs](https://freemusicarchive.org/music/holiznacc0/interstellar-pop-songs/) and [House of the Rising Sun](https://freemusicarchive.org/music/holiznacc0/house-of-the-rising-sun/). Solo uses a soft spectral mask to reduce bleed. Full mix plays the original recording. Part separation is approximate. The loop player hides parts with very little signal.
+Open **••• → Library → Music & model credits** for each source recording. The excerpts and prepared stems are made from [CC0](https://creativecommons.org/publicdomain/zero/1.0/) releases in the [FreePD archive](https://github.com/0lhi/FreePD) and HoliznaCC0’s [Rock Montage](https://freemusicarchive.org/music/holiznacc0/rock-montage/), [Power Pop!](https://freemusicarchive.org/music/holiznacc0/power-pop/), [Interstellar Pop Songs](https://freemusicarchive.org/music/holiznacc0/interstellar-pop-songs/) and [House of the Rising Sun](https://freemusicarchive.org/music/holiznacc0/house-of-the-rising-sun/). Solo uses a soft spectral mask to reduce bleed. Full mix plays the original recording. Part separation is approximate. The loop player hides parts with very little signal.
 
 The site loads audio from this repository on demand. The standalone build embeds all 52 recordings for offline practice. No streaming account is needed. The CC0 dedication applies to the song recordings. The sampled piano and font have their own licenses.
 

@@ -9,11 +9,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   await p.addInitScript(()=>Math.random=()=>.05)
   const url=process.argv[2]||require('url').pathToFileURL(process.cwd()+'/Pitchlab.html').href
   await p.goto(url+'#lesson-44',{timeout:60000})
+  await p.click('#activities')
+  await p.click('#jumpPractice')
   await p.waitForSelector('.jpNote')
-  assert.match(await p.innerText('article h1'),/Komuro/)
+  assert.match(await p.innerText('#pianoRoom h2'),/Komuro/)
   const notes=['Am F G C','F C G Am','Am Em F G','C G Am Em','C G Am Em F C F G','F G Em Am','Fmaj7 E7 Am7 C7','F G♯dim Am7 C7','Am F G C']
   for(const [i,expected] of notes.entries()){
+   await p.click('#learn')
    await p.selectOption('#lessonMenu',String(i+43))
+   await p.click('#activities')
+   await p.click('#openQuiz')
    await p.selectOption('#lessonKey','0')
    await p.click('#begin')
    await p.click('[data-choice="1"]')
@@ -32,12 +37,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
     assert.equal(await chord.getAttribute('aria-label'),label)
    }
    if(i===7){
+    await p.click('#quizRoom .activityBack')
+    await p.click('#jumpPractice')
     await p.locator('.examples').scrollIntoViewIfNeeded()
     await p.screenshot({path:'jpopmobile.png'})
    }
    assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
   }
   await p.goto(url+'#lesson-51')
+  await p.click('#activities')
+  await p.click('#jumpPractice')
   await p.waitForSelector('.jpNote:text("ZUTOMAYO")')
   assert.deepEqual(errors,[])
   console.log('J-pop lessons 44–52, C major chord spelling, references, links and mobile layout passed')

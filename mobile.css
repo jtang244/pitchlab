@@ -62,7 +62,7 @@ body .earRow .earMeter{background:var(--line)}
  #course .lessonHome .intro{margin:auto;font-size:16px;max-width:33ch;text-wrap:pretty}
  #course .lessonHome .lessonLaunch{display:flex;flex-direction:column;gap:8px;margin:26px 0 0}
  #course .lessonHome #startGuide{width:min(100%,290px)}
- #jumpPractice{font-size:15px;color:var(--muted)}
+ #activities{font-size:15px;color:var(--muted)}
  #course .chapter{gap:12px}
  #course .stepNav{gap:4px}
 }
@@ -160,3 +160,29 @@ body .earRow .earMeter{background:var(--line)}
  #playOptions #change,#playOptions #mixer{grid-area:auto}
  #playOptions #repeat{justify-self:center}
 }
+
+/* Learn shows a single activity at a time. */
+#course [data-screen][hidden]{display:none}
+#course [data-screen]:focus{outline:none}
+#course .lessonHome.compact{display:none}
+#course #activities,#course .activityBack{color:var(--blue);font-size:15px;min-height:48px;font-weight:600}
+#course .activityScreen,#course #activityList{width:min(96%,760px);margin:12px auto 0;padding:0 0 56px}
+#course #activityList{max-width:540px}
+#course [data-screen]>h2{font-size:clamp(26px,6vw,36px);letter-spacing:-.045em;margin:20px 0 32px}
+.activityLinks{display:grid;gap:12px}
+#course .activityLinks button{display:flex;justify-content:space-between;padding:18px 20px;border-radius:18px;background:white;min-height:66px;color:var(--ink);font-size:17px;font-weight:600;text-align:left}
+#course .activityLinks button:hover{color:var(--blue)}
+.activityLinks svg{color:var(--blue)}
+.activityLinks small{display:block;margin-top:5px;font-size:14px;color:var(--muted);font-weight:450}
+#activityList .assessments{margin:36px auto 0;width:100%}
+#course #activityList .courseLayout{display:block;margin:12px 0}
+#activityList summary{padding:16px 4px;cursor:pointer;color:var(--muted)}
+#course #activityList aside{display:block;position:static;height:auto;padding:12px 0;border:none}
+#course #activityList .courseTitle{display:none}
+#course .activityScreen #songExamples{margin-top:20px}
+#course .activityScreen #checkpoint{margin:0}
+#course .recordHeading{border:none;padding:0 0 24px}
+#course .recordHeading h2{font-size:26px}
+#course #checkpoint .stages span:nth-child(n){font-size:0;padding:0;border-radius:3px;flex:1}
+#course .stages span:first-letter{font-size:0}
+#course .stages .passed{border-color:#96a9ec}

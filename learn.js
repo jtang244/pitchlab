@@ -371,7 +371,17 @@ function showPaths(){
  document.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{dialog.close();select(+b.dataset.path)})
 }
 const assessmentsBar=document.querySelector('.assessments')
-function render(){
+function showActivity(id,focus=true){
+ pause()
+ if($('melodyPractice')&&!$('melodyPractice').hidden)$('melodyToggle').click()
+ page.querySelectorAll('[data-screen]').forEach(panel=>panel.hidden=panel.id!==id)
+ page.querySelector('.lessonHome').classList.toggle('compact',id!=='lessonCover')
+ if(focus){
+  window.scrollTo(0,0)
+  $(id).focus({preventScroll:true})
+ }
+}
+function render(screen='lessonCover'){
  disconnectMidi?.()
  disconnectMidi=null
  pause()
@@ -379,27 +389,38 @@ function render(){
  const path=pathFor(i),group=path.name,pos=courseOrder.indexOf(i)
  const echo=[0,54,55,56,60,62].includes(i)
  const triad=chord(choices[0][1].split(' ')[0])
- const sidebarScroll=page.querySelector('aside')?.scrollTop||0
+
  const dueList=due()
  page.innerHTML=`<article class="lessonHome">
  <div class="chapter"><button id="allPaths">All paths ${icon('down',14)}</button>
  <div class="lessonSelect"><span><span class="compactLesson">Lesson </span>${number(i)}<span class="wideLesson"> · ${group}</span></span>${icon('down',14)}
  <select aria-label="Choose lesson" id="lessonMenu">${learningPaths.map(p=>`<optgroup label="${p.name}">${p.ids.map(k=>`<option value="${k}" ${k===i?'selected':''}>${number(k)} · ${lessons[k][1]}</option>`).join('')}</optgroup>`).join('')}</select></div>
  <div class="stepNav"><button id="prevLesson" aria-label="Previous lesson" ${pos===0?'disabled':''}>${icon('prev',18)}</button><button id="nextLesson" aria-label="Next lesson" ${pos===courseOrder.length-1?'disabled':''}>${icon('next',18)}</button></div></div>
- <div class="jacket"><div class="liner">
+ <div class="jacket" id="lessonCover" data-screen tabindex="-1" role="group" aria-label="Lesson overview"><div class="liner">
  <h1>${title}</h1><p class="intro">${listeningTopics[i][1]}</p>
  <div class="lessonLaunch"><button id="startGuide" class="primary">${icon('play',16)} Start lesson</button>
- <button id="jumpPractice">Piano ${icon('down',15)}</button></div></div>
+ <button id="activities">Activities ${icon('next',15)}</button></div></div>
  <div class="album" aria-hidden="true"><div class="vinyl"></div><div class="sleeve pic${[0,2,1,3,0,1][groups.indexOf(group)]}"></div></div></div>
  </article>
- <div class="courseLayout">
+ <div id="activityList" data-screen role="group" tabindex="-1" aria-label="Lesson activities">
+ <button class="activityBack" id="backToLesson">${icon('prev',16)} Lesson</button>
+ <h2>${title}</h2>
+ <div class="activityLinks">
+ <button id="jumpPractice">Piano ${icon('next',16)}</button>
+ <button id="openQuiz">Lesson quiz ${icon('next',16)}</button>
+ <button id="browseSongs">Song examples ${icon('next',16)}</button>
+ <button id="lessonQuiz"><span>Song quiz <small id="lessonScore"></small></span>${icon('next',16)}</button>
+ </div>
+ <details class="courseLayout"><summary>All lessons · ${done} / ${lessons.length}</summary>
  <aside aria-label="Lessons">
  <div class="courseTitle">Learning paths <span>${done} / ${lessons.length}</span></div>
  <div class="meter"><div style="width:${done/lessons.length*100}%"></div></div>
  ${dueList.length?'<button class="due" id="due">Review due ('+dueList.length+')</button>':''}
  ${sectionList(i)}
- </aside>
- <article>
+ </aside></details></div>
+ <article class="activityScreen" id="pianoRoom" data-screen tabindex="-1" aria-label="Piano">
+ <button class="activityBack">${icon('prev',16)} Activities</button>
+ <h2>${title}</h2>
  ${echo?`<section id="melodyPractice" hidden>
  <div class="courseActions"><strong id="melodyHome"></strong>${quizKeyMenu('melodyKey',state.keyMode)}</div>
  <p id="echoHelp"></p>
@@ -426,15 +447,22 @@ function render(){
  </div>
  ${jpopNote(i)}
  <div class="figLinks"><button id="inversionQuiz">Inversion quiz</button><button id="notationGuide">${icon("book",15)} Chord notation</button></div>
+ </article>
+ <article class="activityScreen" id="quizRoom" data-screen tabindex="-1" aria-label="Lesson quiz">
+ <button class="activityBack">${icon('prev',16)} Activities</button>
+ <h2>${title}</h2>
  <section id="checkpoint"></section>
- <section class="lessonSongBar"><div><b>Song quiz · ${title}</b><small id="lessonScore"></small></div><button id="openSongs">Song examples ${icon('down',15)}</button><button id="lessonQuiz" class="pill">Play 5 clips ${icon('next',15)}</button></section>
- <section id="songExamples"></section>
- ${saved?'':'<small>Progress is available for this tab only.</small>'}</article></div>`
- page.querySelector('.lessonHome').after(assessmentsBar)
- $('jumpPractice').onclick=()=>{
-  $('piano').scrollIntoView({block:'center'})
-  $('tempo').focus({preventScroll:true})
- }
+ ${saved?'':'<small>Progress is available for this tab only.</small>'}</article>
+ <article class="activityScreen" id="songsRoom" data-screen tabindex="-1" aria-label="Song examples">
+ <button class="activityBack">${icon('prev',16)} Activities</button>
+ <section id="songExamples"></section></article>`
+ page.querySelector('.courseLayout').before(assessmentsBar)
+ $('activities').onclick=()=>showActivity('activityList')
+ $('backToLesson').onclick=()=>showActivity('lessonCover')
+ page.querySelectorAll('.activityScreen .activityBack').forEach(b=>b.onclick=$('activities').onclick)
+ $('jumpPractice').onclick=()=>showActivity('pianoRoom')
+ $('openQuiz').onclick=()=>showActivity('quizRoom')
+ $('browseSongs').onclick=()=>showActivity('songsRoom')
  $('allPaths').onclick=showPaths
  $('startGuide').onclick=()=>{
   if(echo&&!$('melodyPractice').hidden)$('melodyToggle').click()
@@ -460,11 +488,6 @@ function render(){
   if(!el.isConnected)return
   if(el.open)expanded.add(groups[j]);else expanded.delete(groups[j])
  })
- const aside=page.querySelector('aside')
- aside.scrollTop=sidebarScroll
- const current=aside.querySelector('[aria-current="step"]')
- if(current&&current.offsetTop+current.offsetHeight>aside.scrollTop+aside.clientHeight)aside.scrollTop=current.offsetTop-aside.clientHeight*.5
- if(current&&current.offsetTop<aside.scrollTop)aside.scrollTop=Math.max(0,current.offsetTop-120)
  const enterNote=echo?melodyPractice(i):null
  page.querySelectorAll('[data-midi]').forEach(key=>{
   key.onclick=()=>{
@@ -476,6 +499,7 @@ function render(){
  page.querySelectorAll('[data-example]').forEach(el=>el.onclick=()=>listen(choices[+el.dataset.example][1],60,el,$('bassDemo')?.checked))
  lessonRecords(i,title,tasks[i],choices,(sequence,root,button)=>listen(sequence,root,button),pause,{index:i,lesson:lessons[i],makeClip})
  checkpoint()
+ showActivity(screen,false)
 }
 function select(i){
  if(!lessons[i])return
@@ -588,7 +612,7 @@ function checkpoint(){
  const finished=n>=total&&!challenge
  box.className=finished?'complete':challenge?'testing':'ready'
  const steps=stages.map(([label],j)=>'<span class="'+(j<level||finished?'passed':j===level?'current':'')+'">'+(j+1)+' '+label+'</span>').join('')
- box.innerHTML='<div class="stages">'+steps+'</div>'
+ box.innerHTML='<div class="stages" aria-label="Quiz progress">'+steps+'</div>'
  if(finished){
   box.innerHTML+='<h3>Lesson mastered</h3><p>Review on '+new Date(state.due[i]||Date.now()).toLocaleDateString(undefined,{month:'short',day:'numeric'})+'</p><div class="courseActions"><button class="primary" id="advance">'+(pending<0?'Free practice':pathFor(pending)===pathFor(i)?'Next lesson':'Next · '+pathFor(pending).name)+icon('next',16)+'</button><button class="pill" id="review">Review</button></div>'
   $('advance').onclick=()=>pending<0?$('practice').click():select(pending)
@@ -645,7 +669,7 @@ function checkpoint(){
    state.mistakes[i]=target
    if(review)schedule(i,false)
   }
-  save();render()
+  save();render('quizRoom')
   $('withPiano').click()
   $('checkpoint').scrollIntoView({block:'nearest'})
  })
@@ -704,6 +728,7 @@ function checkpoint(){
  $('continueCheck').onclick=()=>{pause();challenge=null;if(n>=total)checkpoint();else ask()}
 }
 function ask(retryTarget){
+ if($('quizRoom').hidden)showActivity('quizRoom')
  const i=state.current,n=state.marks[i]||0,stage=levelAt(n)
  const count=lessons[i].length-4
  const all=Array.from({length:count},(_,k)=>k)

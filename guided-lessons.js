@@ -192,7 +192,7 @@ function startListeningLesson({id,lesson,task,listen,makeClip,pause,pianoKeys,pl
     ${canBass&&!round?`<label><input type="checkbox" id="guideBass" ${bass?'checked':''}>Bass only</label>`:''}
    </div>
    ${revealed?`${keyboard(root)}${sequence(events)}
-    <p class="guideNote" role="status"><b>${round?'Correct · '+name:name}</b> ${round&&step===2?'Replay the example and follow the highlighted keys.':explanation}</p>`:
+    ${round?'':'<details class="listenTip"><summary>Listening tip</summary>'}<p class="guideNote" role="status"><b>${round?'Correct · '+name:name}</b> ${round&&step===2?'Replay the example and follow the highlighted keys.':explanation}</p>${round?'':'</details>'}`:
     recall?`${keyboard(root)}
      <div class="recallAnswer"><output id="guideEntry"></output><button id="guideUndo">Undo</button><button id="guideReset">Clear</button></div>
      <div id="guideHint" role="status"></div>`:

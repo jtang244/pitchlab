@@ -115,7 +115,7 @@ function draw(progress=-1){
  const c=$('wave'),g=c.getContext('2d'),w=c.width/2,h=c.height/2
  g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,w,h)
  const grad=g.createLinearGradient(0,0,w,0)
- ;['#e95a24','#ff793d','#ff9965','#ff934e','#fb6334'].forEach((s,i)=>grad.addColorStop(i/4,s))
+ ;['#3959ce','#496adb','#829cf3','#627de4','#3d56bf'].forEach((s,i)=>grad.addColorStop(i/4,s))
  g.strokeStyle=grad;g.lineCap='round'
  function bars(){
  g.beginPath()
@@ -194,7 +194,9 @@ function round(){
  $('b').innerHTML=icon('play',14)+['Pitch test','Interval test','Mystery melody','Mystery chords','Mystery triad','Mystery inversion'][mode]
  $('focusParts').hidden=!harmony()
  $('focusParts').open=false
- $('hint').textContent=['Listen for a higher or lower version of the original.','How far did the recording move from its original pitch?','Hum the home note, then listen for the notes that give the melody its color.','Follow the lowest note of each chord. Listen for where the minor chords land.','Listen to the chord, then hear its three notes separately.','Which chord tone is lowest? Listen for the root, third or fifth.'][mode]
+ $('playOptions').open=false
+ $('hint').innerHTML='<details><summary>Listening tip</summary><span></span></details>'
+ $('hint').querySelector('span').textContent=['Listen for a higher or lower version of the original.','How far did the recording move from its original pitch?','Hum the home note, then listen for the notes that give the melody its color.','Follow the lowest note of each chord. Listen for where the minor chords land.','Listen to the chord, then hear its three notes separately.','Which chord tone is lowest? Listen for the root, third or fifth.'][mode]
  $('answers').innerHTML=modes[mode][2].map((name,i)=>`<button class="answer">${mode===1||harmony()?'':icon(['up','same','lower'][i],32)}${mode===3?progressionText(i):mode===5?name+' · '+inversionText(i):name}<kbd>${i+1}</kbd></button>`).join('')
  Array.from($('answers').children).forEach((el,i)=>el.onclick=()=>guess(i))
  $('bottom').innerHTML='<kbd>Space</kbd> Play both clips'
@@ -223,6 +225,7 @@ function guess(i){
  $('next').onclick=()=>results.length===10?summary():round()
 }
 function show(title,body){
+ $('moreMenu').hidePopover?.()
  document.dispatchEvent(new Event('pauseLesson'))
  stop();$('heading').textContent=title;$('content').innerHTML=body;dialog.showModal()
 }
@@ -239,7 +242,7 @@ function options(title,items,current,select,note){
  document.querySelectorAll('.option').forEach((el,i)=>el.onclick=()=>{dialog.close();if(current!==i)select(i)})
 }
 $('mode').onclick=()=>options('Exercise',[2,3,4,5,0,1].map(i=>[modes[i][0],modes[i][3]]),[2,3,4,5,0,1].indexOf(mode),i=>{mode=[2,3,4,5,0,1][i];results=[];if(harmony()&&tracks[track][2]){round();chooseKey(track)}else round()},'Changing exercises starts a new session. Change songs to switch between major and minor references.')
-$('settings').onclick=()=>harmony()?show('Practice guide','<p>Choose Modes, Progressions, Triads or Inversions from the exercise menu. Open Isolate a part to hear a single voice in the exercise. Stem mixer opens the recorded song. Try Advertime for major or Motions for minor.</p><p>The song excerpt and home chord establish the key. The mystery exercise is generated in that key. Sing the home note, then follow the melody or bass.</p><p>After answering, tap each choice to hear the difference. Select Play both to hear the pair.</p>'):options('Pitch Shift difficulty',[['Easy','5 semitones'],['Medium','3 semitones'],['Hard','1 semitone']],difficulty,i=>{difficulty=i;if(mode===0&&!graded)round()},'Applies to Pitch Shift only. Use Space to play, the named playback buttons to replay one clip, 1–3 to answer and Enter to advance.')
+$('settings').onclick=()=>harmony()?show('Practice guide','<p>Choose Modes, Progressions, Triads or Inversions from the exercise menu. Open Playback options, then Isolate a part to hear a single voice in the exercise. Stem mixer opens the recorded song. Try Advertime for major or Motions for minor.</p><p>The song excerpt and home chord establish the key. The mystery exercise is generated in that key. Sing the home note, then follow the melody or bass.</p><p>After answering, tap each choice to hear the difference. Select Play both to hear the pair.</p>'):options('Pitch Shift difficulty',[['Easy','5 semitones'],['Medium','3 semitones'],['Hard','1 semitone']],difficulty,i=>{difficulty=i;if(mode===0&&!graded)round()},'Applies to Pitch Shift only. Use Space to play, the named playback buttons to replay one clip, 1–3 to answer and Enter to advance.')
 $('library').onclick=$('change').onclick=browse
 $('mixer').onclick=mixer
 $('file').onchange=e=>{
@@ -271,7 +274,7 @@ async function loadTrack(i){
  }
 }
 document.addEventListener('keydown',e=>{
- if($('game').hidden||dialog.open||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target.matches?.('select,input'))return
+ if($('game').hidden||dialog.open||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target.matches?.('select,input,summary,#more,#moreMenu button,#playOptions button'))return
  let key=e.key.toLowerCase()
  if(key===' '&&!e.target.matches('summary,input,select')){e.preventDefault();$('play').click()}
  if(key==='a'||key==='b')$(key).click()

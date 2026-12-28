@@ -164,8 +164,8 @@ function initTheory({lessons,makeClip,leaveCourse}){
  }
  function sidebar(){
   return `<aside class="theoryIndex"><h2>Music theory</h2><p>${book.length} lessons · ${done.size} complete</p>
-    <button id="openExam">${answers.length===book.length?'Placement results':answers.length?'Resume placement':'Theory placement exam'} ${icon('next',16)}</button>
-    <select id="theoryMenu" aria-label="Choose a theory lesson">${chapters.map(c=>`<optgroup label="${c.name}">${c.ids.map(i=>`<option value="${i}" ${current===i?'selected':''}>${number(i)} · ${book[i].title}${done.has(i)?' ✓':''}</option>`).join('')}</optgroup>`).join('')}</select>
+    <button id="openExam">${answers.length===book.length?'Placement results':answers.length?'Resume placement':'Placement exam'} ${icon('next',16)}</button>
+    <label class="contentsMenu">Contents ${icon("down",14)}<select id="theoryMenu" aria-label="Choose a theory lesson">${chapters.map(c=>`<optgroup label="${c.name}">${c.ids.map(i=>`<option value="${i}" ${current===i?'selected':''}>${number(i)} · ${book[i].title}${done.has(i)?' ✓':''}</option>`).join('')}</optgroup>`).join('')}</select></label>
     <div class="theoryContents">${chapters.map(c=>`<details ${c.ids.includes(current)?'open':''}><summary>${c.name}</summary>
     ${c.ids.map(i=>`<button data-topic="${i}" ${current===i?'aria-current="page"':''}><span>${number(i)}</span>${book[i].title}${done.has(i)?' ✓':''}</button>`).join('')}</details>`).join('')}</div>
    </aside>`

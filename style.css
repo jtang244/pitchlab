@@ -1101,7 +1101,7 @@ body:has(#theoryPage:not([hidden])) .assessments{display:none}
 @media(max-width:540px){
  .pianoLabel{display:none}
  #keyLayout{display:flex;min-height:44px;color:var(--paper);font:600 13px Space,Arial,sans-serif;text-decoration:underline;text-underline-offset:4px}
- #piano.split{height:auto;display:grid;gap:6px}
+ #piano.split,#guidePiano.split{height:auto;display:grid;gap:6px}
  .split .keyRow{display:block;position:relative;height:86px;--start:0;--count:var(--lower)}
  .split .keyRow+.keyRow{--start:var(--lower);--count:calc(var(--whites) - var(--lower))}
  .split .key{left:calc(100% * (var(--pos) - var(--start)) / var(--count))}
@@ -1256,17 +1256,18 @@ dialog .modal:has(#lessonGuide)>.row{position:sticky;top:0;background:var(--pape
 .soundChoices button{flex:1 1 122px;border:1px solid #88877f;padding:11px 13px;line-height:1.35}
 .soundChoices [aria-pressed=true],.soundChoices button:enabled:hover{color:var(--blue);background:#164ab00d;border-color:var(--blue)}
 .soundChoices svg{flex:none}
-.pitchRoll{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
-#lessonGuide .pitchRoll button{display:block;border-radius:3px;min-width:0;height:100%;padding-bottom:8px}
-.pitchRoll span{height:106px;display:block;position:relative;background:repeating-linear-gradient(0deg,#19191908 0 1px,transparent 1px 12px),#ebe8df;border-radius:3px;margin-bottom:9px}
-.pitchRoll i{position:absolute;height:5px;width:min(76%,86px);left:50%;transform:translate(-50%,50%);border-radius:2px;background:var(--blue)}
-.pitchRoll small{font:600 14px var(--mono);color:var(--muted);margin-top:3px}
-.pitchRoll b{font-size:16px}
-.pitchRoll button:is(:hover,.sounding) span{background:#d7dfed}
-.pitchRoll .sounding i{background:var(--accent)}
-.pitchRoll .sounding b{color:var(--blue)}
-.justBass .pitchRoll i.upper{opacity:.1}
-#lessonGuide .rollHint{font-size:14px;margin:7px 0 0}
+#guidePiano{position:relative;height:118px;background:var(--ink);border:5px solid var(--ink);border-top:3px solid var(--accent);border-radius:4px}
+#lessonGuide #guidePiano .key{min-height:0;border-radius:0 0 3px 3px;font-weight:500;overflow-wrap:normal}
+#guidePiano .key:disabled{opacity:1;cursor:default}
+#guidePiano .key:focus-visible{outline-offset:-3px}
+#guidePiano .key.sounding{background:#ff7954}
+.guideSequence{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin-top:12px}
+#lessonGuide .guideSequence button{display:block;border:1px solid var(--line);padding:5px 0;min-width:0;line-height:1.1}
+.guideSequence small{font:600 14px var(--mono);color:var(--muted);margin-top:3px}
+.guideSequence button:is(:hover,.sounding){background:#164ab00d;color:var(--blue);border-color:var(--blue)}
+.recallAnswer{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:12px}
+#guideEntry{font:600 16px var(--mono);white-space:pre-wrap;flex:1;min-width:120px}
+.recallAnswer button,#guideRepair{min-width:44px;color:var(--blue)}
 #lessonGuide .guideNote{border-left:3px solid var(--blue);padding-left:15px;margin:22px 0 0;font-size:16px}
 .guideNote b{display:block;margin-bottom:4px}
 #guideUnmute{margin-bottom:14px;color:var(--blue)}
@@ -1285,19 +1286,57 @@ dialog .modal:has(#lessonGuide)>.row{position:sticky;top:0;background:var(--pape
  .slideBody{min-height:0;flex:1;padding:24px 0}
  #lessonGuide p{font-size:16px;margin:12px 0 20px}
  .slideActions{padding:12px 0 max(14px,env(safe-area-inset-bottom))}
- .pitchRoll span{height:90px}
- #lessonGuide .pitchRoll b,.pitchRoll small{font-size:14px}
+ #guidePiano{height:108px}
+ #lessonGuide .guideSequence b,.guideSequence small{font-size:14px}
  .slidePlayer{gap:6px}
  #guidePlay,#guideNext{padding:11px 14px}
  #lessonGuide .soundChoices button{font-size:15px;flex-basis:108px}
 }
 @media(max-width:490px){
- .pitchRoll.longRoll{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
- .longRoll span{height:72px}
+ .guideSequence:has(>:nth-child(6):last-child){grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .guideSequence.longSequence{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
+
 }
 
 
 @media(min-height:560px){
  dialog:has(#lessonGuide){scroll-padding-bottom:88px}
  #lessonGuide .slideActions{position:sticky;bottom:0;background:var(--paper);z-index:2}
+}
+
+/* The lesson opens on one listening goal. Keep the directory and tools below it. */
+#course .lessonHome{width:min(100%,1090px);margin:auto;padding:clamp(18px,3.6vh,40px) 4% 0}
+#course .lessonHome .jacket{padding:clamp(48px,8vh,100px) 0 clamp(60px,10vh,120px);gap:7%}
+#course .lessonHome .liner{width:57%}
+#course .lessonHome h1{font-size:clamp(42px,5vw,72px);text-wrap:balance;letter-spacing:-.055em;font-weight:820;line-height:1.05;margin-bottom:24px}
+#course .lessonHome .intro{font-size:clamp(18px,1.55vw,21px);line-height:1.55;max-width:39ch}
+#course .lessonHome .lessonLaunch{margin-top:32px;gap:26px}
+#course .lessonHome .album{width:37%}
+#course .lessonHome #startGuide{min-height:52px;padding-inline:25px}
+#jumpPractice{min-height:44px;font-size:16px;font-weight:640;color:var(--blue)}
+#course .lessonSelect>svg{display:block;flex:none}
+#course .lessonSelect #lessonMenu{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;margin:0}
+#course .lessonSelect:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+#course .assessments{border-top:1px solid var(--line);padding:12px 0}
+#course .courseLayout{margin:18px auto 0;width:min(100%,1190px)}
+#course .courseLayout article{padding-top:36px;padding-right:0}
+#course .lessonSongBar #openSongs{margin:0}
+@media(max-width:720px){
+ #course .lessonHome{padding:14px 1% 0}
+ #course .lessonHome .jacket{padding:40px 0 46px}
+ #course .lessonHome .album{width:min(31%,138px);top:42px}
+ #course .lessonHome .liner{width:100%}
+ #course .lessonHome h1{font-size:clamp(32px,8.3vw,46px);line-height:1.08;min-height:min(25vw,115px);margin-bottom:24px}
+ #course .lessonHome .intro{font-size:18px;max-width:36ch}
+ #course .lessonHome .lessonLaunch{margin-top:26px}
+ #course .lessonHome #startGuide{padding-inline:20px}
+ #course .assessments{padding:6px 0}
+ #course .courseLayout{margin:0 auto}
+ #course .courseLayout article{padding-top:32px}
+}
+@media(max-width:360px){
+ #course .lessonHome .jacket{padding:30px 0 38px}
+ #course .lessonHome .album{top:30px}
+ #course .lessonHome .intro{font-size:17px}
+ #course .lessonHome .lessonLaunch{gap:18px}
 }

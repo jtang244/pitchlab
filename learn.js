@@ -91,10 +91,12 @@ const noteNames=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B']
 let splitKeys=true
 function keyboard(i){
  const events=lessons[i].slice(4).flatMap(c=>c[1].split(' ')).flatMap(v=>chord(v)?[triads[v][0]-12,...triads[v]]:[-12,degrees[v]])
- let first=Math.min(...events)+60,last=Math.max(...events)+60
+ return pianoKeys(Math.min(...events)+60,Math.max(...events)+60)
+}
+function pianoKeys(first,last,guide=false){
  const natural=n=>!([1,3,6,8,10].includes(n%12))
  while(!natural(first))first--
- while(!natural(last)||last-first<24)last++
+ while(!natural(last)||last-first<(guide?12:24))last++
  // Break at a C or F near the middle so a black key never straddles rows.
  const middle=(first+last)/2
  let split=first,lowerCount=0
@@ -108,10 +110,11 @@ function keyboard(i){
    html+='</div><div class="keyRow">'
   }
   const black=!natural(n),name=noteNames[n%12],octave=Math.floor(n/12)-1
-  html+='<button class="key '+(black?'ebony':'ivory')+'" style="--pos:'+whites+'" data-midi="'+n+'" aria-label="Play '+name+octave+'"><span>'+name+(name==='C'?'<sub>'+octave+'</sub>':'')+'</span></button>'
+  html+='<button class="key '+(black?'ebony':'ivory')+'" style="--pos:'+whites+'" '+(guide?'data-guide-key':'data-midi')+'="'+n+'" aria-label="Play '+name+octave+'"><span>'+name+(name==='C'?'<sub>'+octave+'</sub>':'')+'</span></button>'
   if(!black)whites++
  }
- return '<div id="piano" style="--whites:'+whites+';--lower:'+lowerCount+'"><div class="keyRow">'+html+'</div></div>'
+ const attrs=guide?'id="guidePiano" role="group" aria-label="Piano" class="'+(whites>11?'split':'')+'"':'id="piano"'
+ return '<div '+attrs+' style="--whites:'+whites+';--lower:'+lowerCount+'"><div class="keyRow">'+html+'</div></div>'
 }
 let disconnectMidi
 function setupMidi(box){
@@ -322,6 +325,13 @@ const chord=x=>Object.hasOwn(triads,x)
 function demoNote(...args){
  if(!pianoNote(...args,nodes))tone(...args)
 }
+function playKey(key,midi){
+ pause()
+ ctx.resume()
+ demoNote(midi,ctx.currentTime+.015,.85,.22)
+ key.classList.add('sounding')
+ timers.push(setTimeout(pause,830))
+}
 function listen(seq,root,button,bassOnly=false,guideCells){
  const active=button.classList.contains('sounding');pause();if(active)return;ctx.resume()
  const items=seq.split(' '),beat=(chord(items[0]) ? .94 : .46)/tempo,start=ctx.currentTime+.06
@@ -336,7 +346,13 @@ function listen(seq,root,button,bassOnly=false,guideCells){
    if(!bassOnly)notes.forEach((k,j)=>demoNote(root+k,at+j*.02,beat-.06,.115))
   }else demoNote(root+degrees[item],at,beat-.02,.21)
   timers.push(setTimeout(()=>{
-   if(!guideCells&&cells.length){
+   if(guideCells&&cells.length){
+    const notes=triads[item]
+    const pitches=notes?[root+notes[0]-12,...(bassOnly?[]:notes.map(n=>root+n))]:[root+degrees[item]]
+    $('guidePiano').querySelectorAll('[data-guide-key]').forEach(key=>{
+     key.classList.toggle('sounding',pitches.includes(+key.dataset.guideKey))
+    })
+   }else if(cells.length){
     const notes=triads[item]
     illuminate(notes?[root+notes[0]-12,...(bassOnly?[]:notes.map(v=>root+v))]:[root-12,root+degrees[item]])
    }
@@ -354,6 +370,7 @@ function showPaths(){
  }).join(''))
  document.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{dialog.close();select(+b.dataset.path)})
 }
+const assessmentsBar=document.querySelector('.assessments')
 function render(){
  disconnectMidi?.()
  disconnectMidi=null
@@ -364,7 +381,18 @@ function render(){
  const triad=chord(choices[0][1].split(' ')[0])
  const sidebarScroll=page.querySelector('aside')?.scrollTop||0
  const dueList=due()
- page.innerHTML=`<div class="courseLayout">
+ page.innerHTML=`<article class="lessonHome">
+ <div class="chapter"><button id="allPaths">All paths ${icon('down',14)}</button>
+ <div class="lessonSelect"><span><span class="compactLesson">Lesson </span>${number(i)}<span class="wideLesson"> · ${group}</span></span>${icon('down',14)}
+ <select aria-label="Choose lesson" id="lessonMenu">${learningPaths.map(p=>`<optgroup label="${p.name}">${p.ids.map(k=>`<option value="${k}" ${k===i?'selected':''}>${number(k)} · ${lessons[k][1]}</option>`).join('')}</optgroup>`).join('')}</select></div>
+ <div class="stepNav"><button id="prevLesson" aria-label="Previous lesson" ${pos===0?'disabled':''}>${icon('prev',18)}</button><button id="nextLesson" aria-label="Next lesson" ${pos===courseOrder.length-1?'disabled':''}>${icon('next',18)}</button></div></div>
+ <div class="jacket"><div class="liner">
+ <h1>${title}</h1><p class="intro">${listeningTopics[i][1]}</p>
+ <div class="lessonLaunch"><button id="startGuide" class="primary">${icon('play',16)} Start lesson</button>
+ <button id="jumpPractice">Piano ${icon('down',15)}</button></div></div>
+ <div class="album" aria-hidden="true"><div class="vinyl"></div><div class="sleeve pic${[0,2,1,3,0,1][groups.indexOf(group)]}"></div></div></div>
+ </article>
+ <div class="courseLayout">
  <aside aria-label="Lessons">
  <div class="courseTitle">Learning paths <span>${done} / ${lessons.length}</span></div>
  <div class="meter"><div style="width:${done/lessons.length*100}%"></div></div>
@@ -372,15 +400,6 @@ function render(){
  ${sectionList(i)}
  </aside>
  <article>
- <div class="chapter"><button id="allPaths">All paths ${icon('down',14)}</button>
- <div class="lessonSelect"><span><span class="compactLesson">Lesson </span>${number(i)}<span class="wideLesson"> · ${group}</span></span>${icon('down',14)}
- <select aria-label="Choose lesson" id="lessonMenu">${learningPaths.map(p=>`<optgroup label="${p.name}">${p.ids.map(k=>`<option value="${k}" ${k===i?'selected':''}>${number(k)} · ${lessons[k][1]}</option>`).join('')}</optgroup>`).join('')}</select></div>
- <div class="stepNav"><button id="prevLesson" aria-label="Previous lesson" ${pos===0?'disabled':''}>${icon('prev',18)}</button><button id="nextLesson" aria-label="Next lesson" ${pos===courseOrder.length-1?'disabled':''}>${icon('next',18)}</button></div></div>
- <div class="jacket"><div class="liner">
- <h1>${title}</h1><p class="intro">${listeningCues[i]}</p>
- <div class="lessonLaunch"><button id="startGuide" class="primary">${icon('play',16)} Start lesson</button>
- <button id="openSongs">Song examples ${icon('down',15)}</button></div></div>
- <div class="album" aria-hidden="true"><div class="vinyl"></div><div class="sleeve pic${[0,2,1,3,0,1][groups.indexOf(group)]}"></div></div></div>
  ${echo?`<section id="melodyPractice" hidden>
  <div class="courseActions"><strong id="melodyHome"></strong>${quizKeyMenu('melodyKey',state.keyMode)}</div>
  <p id="echoHelp"></p>
@@ -408,13 +427,18 @@ function render(){
  ${jpopNote(i)}
  <div class="figLinks"><button id="inversionQuiz">Inversion quiz</button><button id="notationGuide">${icon("book",15)} Chord notation</button></div>
  <section id="checkpoint"></section>
- <section class="lessonSongBar"><div><b>Song quiz · ${title}</b><small id="lessonScore"></small></div><button id="lessonQuiz" class="pill">Play 5 clips ${icon('next',15)}</button></section>
+ <section class="lessonSongBar"><div><b>Song quiz · ${title}</b><small id="lessonScore"></small></div><button id="openSongs">Song examples ${icon('down',15)}</button><button id="lessonQuiz" class="pill">Play 5 clips ${icon('next',15)}</button></section>
  <section id="songExamples"></section>
  ${saved?'':'<small>Progress is available for this tab only.</small>'}</article></div>`
+ page.querySelector('.lessonHome').after(assessmentsBar)
+ $('jumpPractice').onclick=()=>{
+  $('piano').scrollIntoView({block:'center'})
+  $('tempo').focus({preventScroll:true})
+ }
  $('allPaths').onclick=showPaths
  $('startGuide').onclick=()=>{
   if(echo&&!$('melodyPractice').hidden)$('melodyToggle').click()
-  startListeningLesson({id:i,lesson:lessons[i],task:tasks[i],listen,makeClip,pause,keyMode:state.keyMode})
+  startListeningLesson({id:i,lesson:lessons[i],task:tasks[i],listen,makeClip,pause,pianoKeys,playKey,keyMode:state.keyMode})
  }
  $('notationGuide').onclick=openNotation
  $('inversionQuiz').onclick=()=>openInversionQuiz()
@@ -444,11 +468,8 @@ function render(){
  const enterNote=echo?melodyPractice(i):null
  page.querySelectorAll('[data-midi]').forEach(key=>{
   key.onclick=()=>{
-   pause();ctx.resume()
-   demoNote(+key.dataset.midi,ctx.currentTime+.015,.85,.22)
+   playKey(key,+key.dataset.midi)
    enterNote?.(+key.dataset.midi)
-   key.classList.add('sounding')
-   timers.push(setTimeout(pause,830))
   }
  })
  page.querySelectorAll('[data-lesson]').forEach(el=>el.onclick=()=>select(+el.dataset.lesson))
@@ -708,6 +729,7 @@ $('learn').onclick=()=>{
 }
 $('practice').onclick=()=>{
  theory.leave()
+ $('game').before(assessmentsBar)
  window.scrollTo(0,0)
  try{localStorage.pitchlabView='practice'}catch{}
  disconnectMidi?.()

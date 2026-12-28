@@ -19,21 +19,26 @@ function addPathDrills(lessons,tasks){
   lessons.push([pathFor(id).name,title,intro,lessons[source][3],...choices])
   tasks.push(task)
  }
- drill(0,'Higher or lower?','Hum the first pitch. Keep humming as the second note sounds. Did it move up, down or stay put?',
+ drill(0,'Pitch direction','Sustain the first pitch with your voice. Compare the second pitch with your reference before naming the interval.',
   'Pause after two sung notes and copy their direction.',
-  ['Higher','3 5','The second pitch rises.'],['Same','3 3','Both notes match.'],['Lower','3 1','The second pitch falls.'])
+  ['Ascending','3 5','Degree 3 to 5 spans an ascending minor third, or three semitones.'],
+  ['Unison','3 3','The same pitch sounds twice. The interval is a perfect unison.'],
+  ['Descending','3 1','Degree 3 to 1 spans a descending major third, or four semitones.'])
  drill(1,'Steps and leaps','Start on home. A major second moves one whole step. A major third skips a scale note. A perfect fifth reaches the fifth note of the scale.',
   'Find two pitches on the piano and count the semitones between them.',
   ['Major second','1 2','Two semitones.'],['Major third','1 3','Four semitones.'],['Perfect fifth','1 5','Seven semitones.'])
  drill(0,'Sing the scale degrees','Call home 1. Sing 1, 2, 3, 4, 5 slowly. Hum the last note of each example and find it on the piano before checking.',
   'Sing the home note, then try to find 2, 3 and 5 over the recording.',
   ['Second','1 2','One step above home.'],['Third','1 3','Skip the second to reach 3.'],['Fifth','1 5','The fifth is seven semitones above home.'])
- drill(0,'Copy three notes','Choose Play by ear. Let the home note pass, sing the next three notes, then enter them from memory. Start with the direction of each move.',
-  'Copy the first three notes you can sing clearly. Check one note at a time.',
-  ['Up then down','1 3 2','The third note steps back.'],['Keep climbing','1 2 3','Both moves are steps up.'],['Down to home','3 2 1','Two steps lead home.'])
- drill(4,'Hear the ending','Hold the first three pitches in memory. Listen for where the last two land. Use Play by ear to copy the whole phrase.',
-  'Sing a short phrase without its final note. Predict the ending and check it.',
-  ...lessons[0].slice(4))
+ drill(0,'Three-note transcription','In C major, C, D and E are scale degrees 1, 2 and 3. Play C–E–D. The first interval is a major third (four semitones). E to D is a descending major second (two semitones).',
+  'Choose a short phrase on your instrument. Find the tonic, sing the first three notes as scale degrees, then play them in a second key.',
+  ['1–3–2','1 3 2','The opening major third skips degree 2. The final whole step fills in that missing note.'],
+  ['1–2–3','1 2 3','Two ascending whole steps span a major third. Degree 2 connects the tonic to the third.'],
+  ['3–2–1','3 2 1','The phrase starts on the major third. Two descending whole steps resolve to the tonic.'])
+ drill(4,'Transcribe the ending','Both phrases start with the tonic triad, C–E–G, followed by D. Listen for whether D repeats or resolves to C.',
+  'Pause a recording just before a phrase ends. Sing the resolution you expect, then compare it with the recording.',
+  ['Tonic resolution','1 3 5 2 1','Degree 2 resolves to the tonic by a descending whole step.'],
+  ['Repeated second','1 3 5 2 2','The final two notes repeat degree 2. The tonic remains in the bass.'])
  drill(7,'Two-chord changes','Start with I, the home chord. Sing its root. IV rises five semitones from home and V rises seven. Compare just these two destinations.',
   'Find home and hum the next bass note. Test IV and V on the piano.',
   ['To IV','I IV','The bass moves up a fourth.'],['To V','I V','The bass moves up a fifth.'])
@@ -50,10 +55,10 @@ function addPathDrills(lessons,tasks){
  drill(9,'Add accompaniment','Hum the tune over a loop. Play the bass with your left hand, then add the melody with your right. Replace each bass note with a chord when both lines feel steady.',
   'Alternate the bass stem and full mix. Try one chord per change, then sing or play the tune above it.',
   ...lessons[9].slice(4))
- drill(0,'Join two phrases','Use Play by ear. Copy the first three notes, then the last three. Replay once and enter all six without stopping.',
+ drill(0,'Join two phrases','Divide the phrase into two groups of three. Compare the opening interval of each group before playing all six notes from memory.',
   'Learn two short phrases separately. Play them back to back without the recording, then listen again.',
-  ['Repeat','1 3 2 1 3 2','The second group repeats the first.'],
-  ['Return home','1 3 2 3 2 1','The last three notes descend to home.'])
+  ['Exact repetition','1 3 2 1 3 2','The second group repeats the first.'],
+  ['Tonic resolution','1 3 2 3 2 1','The last three notes descend to home.'])
  drill(1,'Major or minor?','Sing the first and last pitches. They stay put. Compare the middle pitch to hear how a single semitone changes major to minor.',
   'Find home with your voice. Try both thirds above it and listen for which one fits.',
   ['Major','1 3 5','The middle pitch is four semitones above home.'],

@@ -2,12 +2,14 @@
 
 [Open Pitchlab in your browser](https://jtang244.github.io/pitchlab/)
 
-Practice modes and chord progressions by ear. Start in **Learn** and choose **All paths** to browse 64 lessons. Select **Start lesson** for a four-slide listening guide. Try [Higher or lower?](https://jtang244.github.io/pitchlab/#lesson-53) or [Two-chord changes](https://jtang244.github.io/pitchlab/#lesson-58).
+Practice modes and chord progressions by ear. Start in **Learn** and choose **All paths** to browse 64 lessons. Select **Start lesson** for a four-slide listening guide. Try [Three-note transcription](https://jtang244.github.io/pitchlab/#lesson-56) or [Two-chord changes](https://jtang244.github.io/pitchlab/#lesson-58).
 
-1. Play the example and follow the pitch bars. Tap any note or chord to hear it alone.
+1. Follow the highlighted piano keys as the example plays. Try the keys yourself or tap a note or chord below the keyboard to isolate it.
 2. Switch between examples. On progressions with moving bass, try **Bass only** and sing the line before adding the chords back.
-3. Identify a clip by ear with the diagram hidden. If you miss, compare your choice with the clip at the first difference.
+3. Identify the clip by ear without visual cues. In **Melody by ear**, play the phrase back on the unmarked keyboard.
 4. Try again in another key or your selected quiz key. Follow the listening task with a recording or the **Play by ear** drill where available.
+
+In lessons 2.1 to 2.3, listen to the sustained tonic and enter just the melody in the octave you hear. The keyboard stays unmarked while the question plays. Replay keeps your entries. **Undo** removes one note. After a complete attempt, you can retry from the first mismatch. The separate **Play by ear** drill supports MIDI and accepts answers in any octave.
 
 The slides are ungraded. **Finish guide** takes you to the lesson quiz, which tracks mastery separately. The piano, comparisons and quizzes also work without starting the guide.
 
@@ -31,7 +33,7 @@ Chord labels pair the Roman numeral with the chord in the current key. In D majo
 
 **Song examples** offers ten listening exercises per lesson, drawn from 52 CC0 recordings. Open a song to loop 7.8 seconds, solo a part, or add timed piano notes. Choose **Longer clip** for context. The notes are listening suggestions. Choose **Quiz this song** on supported recordings to start a set with that song.
 
-In **Learn**, choose **Song quiz** for five clips focused on the lesson. **Recording** uses the original passage. **Lesson mix** pairs isolated drums from a recording with newly arranged parts that demonstrate the lesson pattern. Listen for the piano on the answer replay. Each lesson tracks your last ten answers.
+In **Learn**, choose **Play 5 clips** under **Song quiz** for five clips focused on the lesson. **Recording** uses the original passage. **Lesson mix** pairs isolated drums from a recording with newly arranged parts that demonstrate the lesson pattern. Listen for the piano on the answer replay. Each lesson tracks your last ten answers.
 
 Choose **Placement test** to find a starting point. Six paths group 88 listening questions across 11 skills in eight keys per skill. Replay as needed and choose **Not sure** when you cannot identify a sound. Advancing saves each answer in this browser. After the final section, **My lesson plan** opens your skill breakdown, missed-question replays and recommended lessons. Retaking replaces this report and leaves course marks and Ear level scores alone.
 

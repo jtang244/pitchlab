@@ -11,7 +11,7 @@ Practice modes and chord progressions by ear. Start in **Learn** and choose **Al
 3. Identify the clip by ear without visual cues. In **Melody by ear**, play the phrase back on the unmarked keyboard.
 4. Try again in another key or your selected quiz key. Follow the listening task with a recording or the **Play by ear** drill where available.
 
-In lessons 2.1 to 2.3, listen to the sustained tonic and enter just the melody in the octave you hear. The keyboard stays unmarked while the question plays. Replay keeps your entries. **Undo** removes one note. After a complete attempt, you can retry from the first mismatch. The separate **Play by ear** drill supports MIDI and accepts answers in any octave.
+In lessons 2.1 to 2.3, listen to the sustained tonic and enter just the melody in the octave you hear. The keyboard stays unmarked while the question plays. On supported browsers, **Connect MIDI** lets you play the guided piano from one selected keyboard. Use the octave shown. Out-of-range keys do not count. The connection lasts across slides and ends when you close the guide or hide the tab. Replay keeps your entries. **Undo** removes one note. After a complete attempt, you can retry from the first mismatch. The separate **Play by ear** drill supports MIDI and accepts answers in any octave.
 
 Open **Activities** for Piano, Lesson quiz, Song examples or Song quiz. Each opens separately. Use the back arrow to return to the list.
 

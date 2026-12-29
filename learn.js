@@ -117,12 +117,12 @@ function pianoKeys(first,last,guide=false){
  return '<div '+attrs+' style="--whites:'+whites+';--lower:'+lowerCount+'"><div class="keyRow">'+html+'</div></div>'
 }
 let disconnectMidi
-function setupMidi(box){
- const connect=$('connectMidi'),picker=$('midiInput'),status=$('midiStatus')
+function setupMidi({connect,picker,status,onNote}){
  if(typeof navigator.requestMIDIAccess!=='function'){
   connect.parentElement.remove()
   return
  }
+ const connectLabel=connect.textContent
  let access,input,pending=false,session=0
  function release(){
   if(!input)return
@@ -139,16 +139,13 @@ function setupMidi(box){
   picker.hidden=true
   picker.disabled=false
   picker.replaceChildren()
-  connect.textContent='Connect MIDI keyboard'
+  connect.textContent=connectLabel
   status.textContent=message
  }
- disconnectMidi=disconnect
  function receive({data}){
-  if(box.hidden||page.hidden||dialog.open||document.hidden||!box.isConnected)return
+  if(document.hidden||!connect.isConnected)return
   if(data.length!==3||(data[0]&0xf0)!==0x90||!data[2])return
-  // Fold notes outside the visible piano into the same pitch class.
-  const note=data[1],key=note>=48&&note<=72?note:60+note%12
-  page.querySelector('[data-midi="'+key+'"]').click()
+  onNote(data[1])
  }
  function refresh(){
   const ports=[...access.inputs.values()].filter(p=>p.state==='connected')
@@ -196,9 +193,10 @@ function setupMidi(box){
     picker.onchange()
    }
   }catch{
-   if(id===session)disconnect('MIDI access unavailable. Use the piano below.')
+   if(id===session)disconnect('MIDI access unavailable. Use the on-screen piano.')
   }
  }
+ return disconnect
 }
 window.addEventListener('pagehide',()=>disconnectMidi?.())
 document.addEventListener('visibilitychange',()=>{if(document.hidden)disconnectMidi?.()})
@@ -206,7 +204,15 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)disconnectM
 // Optional ear-to-instrument practice. Keep the quiz and its key queue untouched.
 function melodyPractice(i){
  const box=$('melodyPractice'),toggle=$('melodyToggle')
- setupMidi(box)
+ disconnectMidi=setupMidi({
+  connect:$('connectMidi'),picker:$('midiInput'),status:$('midiStatus'),
+  onNote(note){
+   if(box.hidden||page.hidden||dialog.open)return
+   // Free practice accepts the same pitch class in any octave.
+   const key=note>=48&&note<=72?note:60+note%12
+   page.querySelector('[data-midi="'+key+'"]').click()
+  }
+ })
  const triples=['132','321','123','352','531','235','513','342','432','121','545','253']
  const phrases=i===54?['1','2','3','4','5']:
   i===62?triples.flatMap(a=>triples.map(b=>a+b)):
@@ -466,7 +472,7 @@ function render(screen='lessonCover'){
  $('allPaths').onclick=showPaths
  $('startGuide').onclick=()=>{
   if(echo&&!$('melodyPractice').hidden)$('melodyToggle').click()
-  startListeningLesson({id:i,lesson:lessons[i],task:tasks[i],listen,makeClip,pause,pianoKeys,playKey,keyMode:state.keyMode})
+  startListeningLesson({id:i,lesson:lessons[i],task:tasks[i],listen,makeClip,pause,pianoKeys,playKey,setupMidi,keyMode:state.keyMode})
  }
  $('notationGuide').onclick=openNotation
  $('inversionQuiz').onclick=()=>openInversionQuiz()

@@ -59,11 +59,21 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
   await tap('#startGuide')
   await tap('#guideUnmute')
   assert(await p.isHidden('#guideUnmute'))
+  // Watch before playback so a slow browser round trip cannot miss the brief highlight.
+  await p.evaluate(()=>{
+   const beat=document.querySelector('[data-beat="1"]')
+   const observer=new MutationObserver(()=>{
+    if(!beat.classList.contains('sounding')||!beat.getClientRects().length)return
+    window.secondBeatVisible=true
+    observer.disconnect()
+   })
+   observer.observe(beat,{attributes:true,attributeFilter:['class']})
+  })
   await tap('#guidePlay')
   const pair=await read()
   assert.equal(pair.length,3) // low reference plus two melody notes
   assert(Math.abs(pair[2][0]-pair[1][0]-.46)<.001)
-  await p.waitForSelector('[data-beat="1"].sounding')
+  await p.waitForFunction(()=>window.secondBeatVisible)
   // Avoid starting a new clip if the previous one ended during input dispatch.
   await p.evaluate(()=>{if($('guidePlay').classList.contains('sounding'))$('guidePlay').click()})
   assert((await read()).every(note=>note[2]))

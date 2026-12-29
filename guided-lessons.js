@@ -86,10 +86,30 @@ const comparePrompts={
  62:'Compare notes 4 and 5. A major third signals a repeat of the first motif. A descending whole step begins the return to the tonic.'
 }
 
-function startListeningLesson({id,lesson,task,listen,makeClip,pause,pianoKeys,playKey,keyMode}){
+function startListeningLesson({id,lesson,task,listen,makeClip,pause,pianoKeys,playKey,setupMidi,keyMode}){
  const [,title,intro,,...examples]=lesson
  const [topic,cue]=listeningTopics[id]
  const recall=[55,56,62].includes(id)
+ // Keep one chosen keyboard across redraws, including retries and key changes.
+ const midi=recall&&typeof navigator.requestMIDIAccess==='function'?document.createElement('div'):null
+ let disconnectMidi
+ if(midi){
+  midi.className='guideMidi'
+  midi.innerHTML='<button id="guideConnect">Connect MIDI</button><select hidden aria-label="MIDI input"></select><small role="status"></small>'
+  const status=midi.querySelector('small')
+  disconnectMidi=setupMidi({
+   connect:midi.querySelector('button'),picker:midi.querySelector('select'),status,
+   onNote(note){
+    if(!dialog.open||!midi.isConnected)return
+    const piano=$('guidePiano')
+    if(!piano.querySelector('button:enabled'))return
+    // Transcription tests the exact octave. Never fold an off-screen note.
+    const key=piano.querySelector('[data-guide-key="'+note+'"]')
+    status.textContent=key?'':'Play within the octave range shown.'
+    key?.click()
+   }
+  })
+ }
  const applyOnKeys=$('melodyToggle')&&id!==60
  const pick=()=>Math.floor(Math.random()*examples.length)
  const secondRoot=keyMode==='all'?rootMidi([2,5,7,10][Math.floor(Math.random()*4)]):rootMidi(+keyMode)
@@ -210,6 +230,7 @@ function startListeningLesson({id,lesson,task,listen,makeClip,pause,pianoKeys,pl
    $('guideUnmute').remove()
    $('guidePlay').focus()
   }
+  if(midi)$('guidePiano').after(midi)
   const keys=$('lessonGuide').querySelectorAll('[data-guide-key]')
   if(!revealed&&recall)bindAnswer(round,target,keys)
   else keys.forEach(b=>b.onclick=()=>playKey(b,+b.dataset.guideKey))
@@ -276,13 +297,16 @@ function startListeningLesson({id,lesson,task,listen,makeClip,pause,pianoKeys,pl
   $('lessonGuide').querySelector(focus).focus({preventScroll:true})
   dialog.scrollTop=0
  }
- function onHidden(){if(document.hidden)pause()}
+ function suspend(){pause();disconnectMidi?.()}
+ function onHidden(){if(document.hidden)suspend()}
  function closeGuide(){
-  pause()
+  suspend()
+  window.removeEventListener('pagehide',suspend)
   document.removeEventListener('visibilitychange',onHidden)
   dialog.removeEventListener('close',closeGuide)
  }
  show(title,'<section id="lessonGuide"></section>')
+ window.addEventListener('pagehide',suspend)
  dialog.addEventListener('close',closeGuide)
  document.addEventListener('visibilitychange',onHidden)
  draw()

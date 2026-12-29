@@ -186,3 +186,9 @@ body .earRow .earMeter{background:var(--line)}
 #course #checkpoint .stages span:nth-child(n){font-size:0;padding:0;border-radius:3px;flex:1}
 #course .stages span:first-letter{font-size:0}
 #course .stages .passed{border-color:#96a9ec}
+
+.guideMidi{display:flex;align-items:center;gap:0 12px;flex-wrap:wrap}
+#lessonGuide .guideMidi button{color:var(--blue);font-size:14px}
+.guideMidi select{flex:1;min-width:100px;max-width:100%;min-height:44px;font-size:16px}
+.guideMidi small{width:100%;color:var(--muted)}
+.guideMidi small:empty,.guideMidi select[hidden]{display:none}

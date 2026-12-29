@@ -13,11 +13,13 @@ Practice modes and chord progressions by ear. Start in **Learn** and choose **Al
 
 In lessons 2.1 to 2.3, listen to the sustained tonic and enter just the melody in the octave you hear. The keyboard stays unmarked while the question plays. Replay keeps your entries. **Undo** removes one note. After a complete attempt, you can retry from the first mismatch. The separate **Play by ear** drill supports MIDI and accepts answers in any octave.
 
+Open **Activities** for Piano, Lesson quiz, Song examples or Song quiz. Each opens separately. Use the back arrow to return to the list.
+
 The slides are ungraded. **Finish guide** takes you to the lesson quiz, which tracks mastery separately. The piano, comparisons and quizzes also work without starting the guide.
 
 Follow **Foundations → Melody by ear → Chords → Chord progressions → Modes and scales → Applied ear training**, or select a path independently. Each path opens at its first unfinished lesson. Step numbers such as 2.1 show the path and position. Existing lesson links retain their original IDs. Placement gives a separate starting point per path from the listening questions sampled there. Older attempts keep their answers and may show an unsampled path.
 
-In [The tonic](https://jtang244.github.io/pitchlab/#lesson-1), choose **Play by ear** above the piano. Listen for home, then hum or play the three notes that follow. Enter those three notes in any octave on the on-screen piano. Replay keeps your entries. Retry clears them and repeats the same tune. This optional drill uses no microphone and leaves lesson scores unchanged.
+In [The tonic](https://jtang244.github.io/pitchlab/#lesson-1), open **Activities → Piano** and choose **Play by ear**. Listen for home, then hum or play the three notes that follow. Enter those three notes in any octave on the on-screen piano. Replay keeps your entries. Retry clears them and repeats the same tune. This optional drill uses no microphone and leaves lesson scores unchanged.
 
 In a browser with Web MIDI support, select **Connect MIDI keyboard** in that drill and allow access. If several inputs appear, choose the one that sends your keys. Pitchlab handles note presses locally without recording or sending them. Leaving the drill or hiding the tab disconnects the input. The on-screen piano always works without permission.
 
@@ -35,13 +37,13 @@ Chord labels pair the Roman numeral with the chord in the current key. In D majo
 
 **Song examples** offers ten listening exercises per lesson, drawn from 52 CC0 recordings. Open a song to loop 7.8 seconds, solo a part, or add timed piano notes. Choose **Longer clip** for context. The notes are listening suggestions. Choose **Quiz this song** on supported recordings to start a set with that song.
 
-In **Learn**, choose **Play 5 clips** under **Song quiz** for five clips focused on the lesson. **Recording** uses the original passage. **Lesson mix** pairs isolated drums from a recording with newly arranged parts that demonstrate the lesson pattern. Listen for the piano on the answer replay. Each lesson tracks your last ten answers.
+In **Learn**, choose **Activities → Song quiz** for five clips focused on the lesson. **Recording** uses the original passage. **Lesson mix** pairs isolated drums from a recording with newly arranged parts that demonstrate the lesson pattern. Listen for the piano on the answer replay. Each lesson tracks your last ten answers.
 
-Scroll below the lesson in Learn and choose **Placement test** to find a starting point. Six paths group 88 listening questions across 11 skills in eight keys per skill. Replay as needed and choose **Not sure** when you cannot identify a sound. Advancing saves each answer in this browser. After the final section, **My lesson plan** opens your skill breakdown, missed-question replays and recommended lessons. Retaking replaces this report and leaves course marks and Ear level scores alone.
+In Learn, open **Activities → Placement test** to find a starting point. Six paths group 88 listening questions across 11 skills in eight keys per skill. Replay as needed and choose **Not sure** when you cannot identify a sound. Advancing saves each answer in this browser. After the final section, **My lesson plan** opens your skill breakdown, missed-question replays and recommended lessons. Retaking replaces this report and leaves course marks and Ear level scores alone.
 
 Placement estimates listening recognition, not performance on an instrument. The test subtracts the expected number of correct random guesses (the sum of one divided by the number of musical choices per question), then divides by the remaining possible points. The bands start at 25% for Developing, 55% for Intermediate and 80% for Advanced, which also requires at least four correct in each skill. These thresholds are practice guidelines and have not been calibrated against learner outcomes.
 
-Open **Ear level** to test one skill or all 11. Each skill has five questions in different keys. You can resume unfinished tests in this browser. The overall estimate averages the latest completed score for each tested skill. Practice scores are separate.
+Open **Activities → Ear level** to test one skill or all 11. Each skill has five questions in different keys. You can resume unfinished tests in this browser. The overall estimate averages the latest completed score for each tested skill. Practice scores are separate.
 
 **Practice** includes a stem mixer for prepared passages in the built-in catalog. Imported audio stays in the browser tab. Progress is saved in this browser for this site, separately from other devices and local copies.
 

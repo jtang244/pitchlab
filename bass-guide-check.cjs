@@ -12,7 +12,7 @@ const {pathToFileURL}=require('node:url')
   const near=(a,b)=>assert(Math.abs(a-b)<.00001,a+' expected '+b)
   for(const middle of ['IV','V'])for(const key of [0,2]){
    await p.goto(url,{timeout:60000})
-   await p.waitForSelector('#begin')
+   await p.waitForSelector('#activities')
    const q=await p.evaluate(async middle=>{
     await pianoReady
     // Deal this catalog entry first without modifying any quiz data.
@@ -107,7 +107,9 @@ const {pathToFileURL}=require('node:url')
    console.log('Passed',middle,key?'transposed':'original')
   }
   for(const id of ['0','7']){
+   await p.tap('#learn')
    await p.selectOption('#lessonMenu',id)
+   await p.tap('#activities')
    await p.tap('#lessonQuiz')
    await p.locator('[data-seq]').first().tap()
    await p.waitForSelector('#sqChords')

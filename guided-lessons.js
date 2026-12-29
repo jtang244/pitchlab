@@ -249,8 +249,8 @@ function startListeningLesson({id,lesson,task,listen,makeClip,pause,pianoKeys,pl
   if($('guideApply'))$('guideApply').onclick=()=>{
    closeGuide()
    dialog.close()
-   if(applyOnKeys)$('melodyToggle').click()
-   else $('openSongs').click()
+   if(applyOnKeys){$('jumpPractice').click();$('melodyToggle').click()}
+   else $('browseSongs').click()
   }
   if($('guideAnother'))$('guideAnother').onclick=()=>{
    round.answer=[]
@@ -264,6 +264,7 @@ function startListeningLesson({id,lesson,task,listen,makeClip,pause,pianoKeys,pl
    if(step===3){
     closeGuide()
     dialog.close()
+    $('openQuiz').click()
     const next=$('begin')||$('review')||$('againSound')
     next.focus({preventScroll:true})
     next.scrollIntoView({block:'center'})

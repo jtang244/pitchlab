@@ -5,8 +5,8 @@ function readScores(key,fallback){
 function updateLessonScore(i){
  const last=lessonScores[i]||[]
  if($('lessonScore'))$('lessonScore').textContent=last.length
-  ?last.filter(Boolean).length+' / '+last.length+' correct recently · Recordings and lesson mixes'
-  :'Recorded passages and lesson mixes with piano answers'
+  ?last.filter(Boolean).length+' / '+last.length+' correct recently'
+  :'5 clips'
 }
 function saveLessonScore(i,ok){
  lessonScores[i]=[...(lessonScores[i]||[]),ok].slice(-10)

@@ -12,14 +12,15 @@ const {pathToFileURL}=require('node:url')
   if(url.startsWith('file:'))await p.context().setOffline(true)
   const res=await p.goto(url,{timeout:60000})
   if(res)assert.equal(res.status(),200)
-  await p.waitForSelector('#begin')
+  await p.waitForSelector('#activities')
   await p.evaluate(async()=>{
    await pianoReady
    window.hits=[]
    const start=AudioBufferSourceNode.prototype.start
    AudioBufferSourceNode.prototype.start=function(...a){hits.push([this.loop,...a]);return start.apply(this,a)}
   })
-  await p.click('#openSongs')
+  await p.click('#activities')
+  await p.click('#browseSongs')
   await p.click('[data-record="0"]')
   await p.waitForSelector('#playPassage:enabled')
   await p.click('#guide')

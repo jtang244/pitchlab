@@ -38,14 +38,22 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
   const key=n=>tap('[data-guide-key="'+n+'"]')
   const read=()=>p.evaluate(()=>notes.map(({when,rate,node})=>[when,rate,!!node.canceled]))
   const clear=()=>p.evaluate(()=>notes.length=0)
-  const choose=i=>p.selectOption('#lessonMenu',String(i))
+  const choose=async i=>{
+   if(await p.isHidden('#lessonMenu')){
+    assert(await p.isVisible('#quizRoom'))
+    await tap('#quizRoom .activityBack')
+    await tap('#backToLesson')
+   }
+   await p.selectOption('#lessonMenu',String(i))
+  }
   const state=()=>p.evaluate(()=>({...localStorage}))
-  assert(await p.evaluate(()=>{
-   const bottom=$('startGuide').getBoundingClientRect().bottom
-   return bottom<$('placement').getBoundingClientRect().top&&bottom<$('piano').getBoundingClientRect().top
-  }))
+  assert(await p.isHidden('#piano'))
+  assert(await p.isHidden('#checkpoint'))
+  await tap('#activities')
   await tap('#jumpPractice')
-  assert(await p.evaluate(()=>document.activeElement===$('tempo')))
+  assert(await p.isVisible('#piano'))
+  await tap('#pianoRoom .activityBack')
+  await tap('#backToLesson')
   const before=await state()
   await tap('#topVolume')
   await tap('#startGuide')
@@ -83,7 +91,11 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
   assert.deepEqual(await state(),before)
 
   await choose(55)
+  await tap('#activities')
+  await tap('#openQuiz')
   await p.selectOption('#lessonKey','2')
+  await tap('#quizRoom .activityBack')
+  await tap('#backToLesson')
   const melodyState=await state()
   await tap('#startGuide')
   assert.match(await p.innerText('#lessonGuide'),/major third/)
@@ -130,7 +142,11 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
   await tap('#guideNext')
   assert.deepEqual(await state(),melodyState)
   await choose(57)
+  await tap('#activities')
+  await tap('#openQuiz')
   await p.selectOption('#lessonKey','2')
+  await tap('#quizRoom .activityBack')
+  await tap('#backToLesson')
   const prior=await state()
   await tap('#startGuide')
   assert(await p.isVisible('#guideBass'))
@@ -188,6 +204,8 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
   assert(await p.isVisible('#melodyPractice'))
   await tap('#melodyToggle')
 
+  await tap('#pianoRoom .activityBack')
+  await tap('#backToLesson')
   // Check all layouts using the actual lesson menu and generated slides.
   await p.evaluate(async()=>{
    const menu=Array.from($('lessonMenu').options)
@@ -232,6 +250,8 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
    }
   })
   await p.setViewportSize({width:1280,height:800})
+  await tap('#quizRoom .activityBack')
+  await tap('#backToLesson')
   await p.focus('#startGuide')
   await p.keyboard.press('Enter')
   await p.focus('#guidePlay')

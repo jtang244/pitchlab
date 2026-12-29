@@ -10,7 +10,7 @@ const {pathToFileURL}=require('node:url')
   p.setDefaultTimeout(13000)
   if(url.startsWith('file:'))await p.context().setOffline(true)
   await p.goto(url,{timeout:60000})
-  await p.waitForSelector('#begin')
+  await p.waitForSelector('#activities')
   const instrument=()=>p.evaluate(async()=>{
    await pianoReady
    window.playedSources=[]
@@ -108,6 +108,8 @@ const {pathToFileURL}=require('node:url')
   await p.click('#progress')
   assert.match(await p.innerText('#content'),/5 of 6 progressions/)
   await p.click('#close')
+  await p.click('#activities')
+  await p.click('#browseSongs')
   await p.click('[data-record="0"]')
   await p.click('#quizRecording')
   await wait()
@@ -117,7 +119,7 @@ const {pathToFileURL}=require('node:url')
    await p.reload()
    await instrument()
    seen.clear()
-   await p.waitForSelector('#begin')
+   await p.waitForSelector('#activities')
    for(let s=0;s<Math.ceil(meta.length/5)+1;s++){
     const songs=new Set()
     for(let i=0;i<5;i++){

@@ -40,7 +40,7 @@ function lessonRecords(i,title,task,choices,listen,pause,course){
  }catch{}
  function renderList(){
   box.innerHTML=`<div class="recordHeading"><h2>Song examples</h2><span>${heard.length} / ${list.length} studied</span></div>
-  <p>Loop a CC0 recording, check the notes with piano, then compare the lesson patterns in the same key.</p>
+
   <div class="songRows">${list.map((k,j)=>{
    const c=catalog[k]
    return `<button data-record="${j}"><b>${icon('play',13)}</b><span>${c.title}<small>${c.artist}</small></span><em>${names[c.root%12]} ${c.minor?'minor':'major'} · 7.8s</em>${heard.includes(c.id)?icon('check',18):icon('chevron',16)}</button>`
@@ -255,8 +255,4 @@ function lessonRecords(i,title,task,choices,listen,pause,course){
   load()
  }
  renderList()
- $('openSongs').onclick=()=>{
-  box.scrollIntoView({block:'start'})
-  box.querySelector('button').focus({preventScroll:true})
- }
 }

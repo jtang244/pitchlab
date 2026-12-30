@@ -52,6 +52,35 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   await p.waitForSelector('.jpNote')
   assert.equal(await id(),'43')
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.pitchlabCourse).mistakes[7]),1)
+  // A completed guide offers a shortcut without grading or losing quiz progress.
+  await p.evaluate(()=>{
+   const marks=[]
+   marks[52]=2
+   marks[0]=24
+   localStorage.pitchlabCourse=JSON.stringify({current:52,version:2,marks})
+  })
+  await p.reload()
+  const before=await p.evaluate(()=>localStorage.pitchlabCourse)
+  await p.tap('#startGuide')
+  await p.evaluate(()=>{
+   for(let step=0;step<4;step++){
+    if(step>=2){
+     $('guidePlay').click()
+     for(const option of document.querySelectorAll('[data-pick]')){
+      option.click()
+      if(!option.isConnected)break
+     }
+    }
+    $('guideNext').click()
+   }
+  })
+  assert.equal(await p.evaluate(()=>localStorage.pitchlabCourse),before)
+  assert.match(await p.innerText('#begin'),/Continue quiz/)
+  assert.match(await p.innerText('#nextGuide'),/1\.3 /)
+  await p.tap('#nextGuide')
+  await p.reload()
+  assert.equal(await id(),'63')
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.pitchlabCourse).marks[52]),2)
   assert.deepEqual(errors,[])
   console.log('Path order, six-note recall, mastery, resume and legacy links passed')
  }finally{await b.close()}

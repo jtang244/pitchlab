@@ -15,7 +15,7 @@ In lessons 2.1 to 2.3, listen to the sustained tonic and enter just the melody i
 
 Open **Activities** for Piano, Lesson quiz, Song examples or Song quiz. Each opens separately. Use the back arrow to return to the list.
 
-The slides are ungraded. **Finish guide** takes you to the lesson quiz, which tracks mastery separately. The piano, comparisons and quizzes also work without starting the guide.
+The slides are ungraded. **Finish guide** opens the lesson quiz, which tracks mastery separately. From the quiz start screen you can also move to the next unmastered lesson in the same path. If none follows, choose a learning path. The piano, comparisons and quizzes also work without starting the guide.
 
 Follow **Foundations → Melody by ear → Chords → Chord progressions → Modes and scales → Applied ear training**, or select a path independently. Each path opens at its first unfinished lesson. Step numbers such as 2.1 show the path and position. Existing lesson links retain their original IDs. Placement gives a separate starting point per path from the listening questions sampled there. Older attempts keep their answers and may show an unsampled path.
 

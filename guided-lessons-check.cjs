@@ -151,6 +151,9 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
   assert.match(await p.innerText('.guideNote'),/Correct/)
   await tap('#guideNext')
   assert.deepEqual(await state(),melodyState)
+  await tap('#nextGuide')
+  assert.equal(await p.inputValue('#lessonMenu'),'56')
+  assert(await p.evaluate(()=>document.activeElement===$('startGuide')))
   await choose(57)
   await tap('#activities')
   await tap('#openQuiz')
@@ -255,13 +258,23 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
      check()
      $('guideNext').click()
     }
+    const i=+option.value
+    const next=pathFor(i).ids[pathStep(i)]
+    if(document.activeElement!==$('guideFinish')||!$('guideFinish').textContent.includes('Only the quiz'))throw Error('Missing completion '+option.text)
+    if(next===undefined?!$('nextGuide').textContent.includes('Choose a learning path'):!$('nextGuide').textContent.includes(lessonCode(next)+' '))throw Error('Wrong next lesson '+option.text)
+    if(document.documentElement.scrollWidth>320)throw Error('Finish overflow '+option.text)
     notes.length=0
     await new Promise(requestAnimationFrame)
    }
   })
+  await tap('#nextGuide')
+  assert.equal(await p.locator('[data-path]').count(),6)
+  await tap('#close')
+  await tap('#begin')
+  assert(await p.isHidden('#guideFinish'))
+  assert(await p.isHidden('#nextGuide'))
+  await tap('#learn')
   await p.setViewportSize({width:1280,height:800})
-  await tap('#quizRoom .activityBack')
-  await tap('#backToLesson')
   await p.focus('#startGuide')
   await p.keyboard.press('Enter')
   await p.focus('#guidePlay')

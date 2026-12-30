@@ -192,3 +192,6 @@ body .earRow .earMeter{background:var(--line)}
 .guideMidi select{flex:1;min-width:100px;max-width:100%;min-height:44px;font-size:16px}
 .guideMidi small{width:100%;color:var(--muted)}
 .guideMidi small:empty,.guideMidi select[hidden]{display:none}
+
+#guideFinish{margin:0 0 20px;color:var(--muted);line-height:1.5}
+#course #nextGuide{display:flex;margin:12px auto 0;padding:8px;line-height:1.45;text-wrap:balance}

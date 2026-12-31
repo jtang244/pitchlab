@@ -53,6 +53,7 @@ function progressBackup({lessons,total,skills,placementSkills}){
   pitchlab:s=>fields(s,['played','right','best','streak'])&&score(s)&&integer(s.best,s.right)&&integer(s.streak,s.best),
   pitchlabSongs:s=>fields(s,['played','right'])&&score(s),
   pitchlabLessonSongs:s=>lessonMap(s,x=>list(x,10,flag)),
+  pitchlabTutor1:s=>lessonMap(s,validTutorRecord),
   pitchlabCourse:course,pitchlabSkills1:ear,pitchlabPlacement1:placement,
   pitchlabTheory1:s=>fields(s,['current','done','answers'])&&index(s.current,theoryExam.length)&&
    unique(s.done,theoryExam.length,x=>index(x,theoryExam.length))&&list(s.answers,theoryExam.length,x=>integer(x,3))
@@ -136,6 +137,7 @@ function progressBackup({lessons,total,skills,placementSkills}){
   const recent=Object.values(records.pitchlabLessonSongs||{}).reduce((n,a)=>n+a.length,0)
   return [
    ['Current lesson',course?lessonCode(course.current):'—'],
+   ['Tutor lessons',count(records.pitchlabTutor1)],
    ['Lessons mastered',course?.marks.filter(n=>n===total).length||0],
    ['Lessons practiced',lessons.filter((_,i)=>course?.turns?.[i]||course?.marks[i]).length],
    ['Scheduled reviews',count(course?.due)],

@@ -30,7 +30,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   await p.tap('[data-key="61"]')
   assert.deepEqual((await hits()).map(n=>n.midi),[61])
   await p.tap('[data-check="0"]')
-  assert.match(await p.innerText('#checkResult'),/Try again/)
+  assert.match(await p.innerText('.theoryCheck h2'),/between the two black keys/)
+  assert(await p.isHidden('[data-check]'))
+  await p.tap('[data-probe="0"]')
+  assert.match(await p.innerText('#checkResult'),/original question/)
   await p.tap('[data-check="2"]')
   assert.match(await p.innerText('#checkResult'),/Correct/)
   const choose=i=>p.selectOption('#theoryMenu',String(i-1))
@@ -113,6 +116,24 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   await p.click('#practice')
   assert(await p.isVisible('#game'))
   assert(!await p.isVisible('#theoryPage'))
+  // Exercise wrong-answer branches only after verifying the learner's saved score.
+  await p.setViewportSize({width:320,height:700})
+  await p.tap('#theory')
+  await p.evaluate(()=>{
+   for(let i=0;i<52;i++){
+    $('theoryMenu').value=i
+    $('theoryMenu').dispatchEvent(new Event('change'))
+    const original=document.querySelector('.theoryCheck h2').textContent
+    for(const choice of document.querySelectorAll('[data-check]')){
+     choice.click()
+     if(document.querySelector('[data-probe]'))break
+    }
+    const probe=document.querySelector('[data-probe="1"]')
+    if(!probe||document.documentElement.scrollWidth>innerWidth)throw Error('Follow-up '+i)
+    probe.click()
+    if(document.querySelector('.theoryCheck h2').textContent!==original||!$('checkResult').textContent)throw Error('Retry '+i)
+   }
+  })
   assert.deepEqual(errors,[])
   console.log('Theory passed: 52 lessons, 106 examples, 13 workshops, touch, piano timing, jazz voicings, exam, resume, recommendations, retake and navigation')
  }finally{await b.close()}

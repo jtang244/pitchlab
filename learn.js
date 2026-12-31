@@ -313,7 +313,7 @@ function pause(){
  cancelAnimationFrame(animation)
  nodes.forEach(n=>n.stop());nodes=[]
  timers.forEach(clearTimeout);timers=[]
- document.querySelectorAll('#course .sounding, #stream .sounding, #lessonGuide .sounding').forEach(el=>el.classList.remove('sounding'))
+ document.querySelectorAll('#tutor .sounding, #course .sounding, #stream .sounding, #lessonGuide .sounding').forEach(el=>el.classList.remove('sounding'))
 }
 document.addEventListener('pauseLesson',pause)
 function tone(midi,at,duration,level){
@@ -405,7 +405,7 @@ function render(screen='lessonCover'){
  <div class="jacket" id="lessonCover" data-screen tabindex="-1" role="group" aria-label="Lesson overview"><div class="liner">
  <h1>${title}</h1><p class="intro">${listeningTopics[i][1]}</p>
  <div class="lessonLaunch"><button id="startGuide" class="primary">${icon('play',16)} Start lesson</button>
- <button id="activities">Activities ${icon('next',15)}</button></div></div>
+ <div class="lessonLinks"><button id="openTutor">Socratic tutor</button><button id="activities">Activities ${icon('next',15)}</button></div></div></div>
  <div class="album" aria-hidden="true"><div class="vinyl"></div><div class="sleeve pic${[0,2,1,3,0,1][groups.indexOf(group)]}"></div></div></div>
  </article>
  <div id="activityList" data-screen role="group" tabindex="-1" aria-label="Lesson activities">
@@ -470,6 +470,7 @@ function render(screen='lessonCover'){
  $('openQuiz').onclick=()=>showActivity('quizRoom')
  $('browseSongs').onclick=()=>showActivity('songsRoom')
  $('allPaths').onclick=showPaths
+ $('openTutor').onclick=()=>openTutor({i,lesson:lessons[i],makeClip,pianoKeys,playKey,listen,pause,noteNames})
  $('startGuide').onclick=()=>{
   if(echo&&!$('melodyPractice').hidden)$('melodyToggle').click()
   startListeningLesson({id:i,lesson:lessons[i],task:tasks[i],listen,makeClip,pause,pianoKeys,playKey,setupMidi,keyMode:state.keyMode})

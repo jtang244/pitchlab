@@ -47,6 +47,18 @@ Open **Activities → Ear level** to test one skill or all 11. Each skill has fi
 
 **Practice** includes a stem mixer for prepared passages in the built-in catalog. Imported audio stays in the browser tab. Progress is saved in this browser for this site, separately from other devices and local copies.
 
+## Socratic tutor
+
+In **Learn**, open **Socratic tutor** on any lesson. Try [Two-chord changes](https://jtang244.github.io/pitchlab/#lesson-58) to distinguish IV from V. First answer four questions without hints. The tutor checks pattern recognition, finding a pitch on the piano, measuring an interval and transposing a note. It recommends a skill and lets you choose another.
+
+In practice, a miss leads to a smaller task on the keyboard. Listen to the isolated pitch, find it, then reconsider the original question. After another miss, or if you select **Show me**, the tutor explains the answer and offers another example in a different key. A correct pattern or interval answer can lead to a second question asking you to play the evidence.
+
+The skill map uses two checks per skill. A miss earns 0, an assisted answer earns 1 and an independent answer earns 2. Level 4 requires two independent answers in different keys. Level 5 is reserved for a human assessment of your explanation. Reviews become due after one day with help or a miss and three days after independent success. At level 4 in each skill, take a mixed check with a final task combining recognition and transposition.
+
+The browser saves completed checks locally and includes them in progress backups. An interrupted starting check resumes at the next question. Tutor levels are separate from course mastery and placement. In **Theory**, a missed lesson question opens a shorter prerequisite question before you retry. Only the original question counts toward completion.
+
+This is a browser-based adaptation of [Jane Street’s Socratic Tutor](https://github.com/janestreet/agent_skills/blob/45a7e47ad18b692e0df94df5619bc38b482f3d51/socratic-tutor/SKILL.md) ([MIT license](https://github.com/janestreet/agent_skills/blob/45a7e47ad18b692e0df94df5619bc38b482f3d51/LICENSE.md)). It uses authored questions and checks piano keys and selections locally. No chatbot, microphone or remote grading service is required.
+
 ## Move progress between devices
 
 1. Open **Progress → Back up or restore → Download backup**. On a phone, tap the chart icon at the top to open Progress.
@@ -55,7 +67,7 @@ Open **Activities → Ear level** to test one skill or all 11. Each skill has fi
 
 Before replacing progress, Pitchlab saves one recovery copy in the receiving browser. Use **Download previous progress** on the same screen to save that copy, then open it like any other backup. Keep a separate copy somewhere safe. Clearing site data also clears the recovery copy.
 
-Pitchlab reads and writes version 1 backups locally (up to 128 KiB). It never uploads the file or syncs devices. The backup includes lesson progress and key selection, scheduled reviews, missed patterns, studied examples, practice scores and streaks, song quiz results, Ear level tests, ear placement, theory lessons and theory placement. Saved answers to unfinished assessments travel with you. Favorites and the last open view stay on each device. Live practice sessions, MIDI connections and audio are excluded.
+Pitchlab reads and writes version 1 backups locally (up to 128 KiB). It never uploads the file or syncs devices. The backup includes tutor history, lesson progress and key selection, scheduled reviews, missed patterns, studied examples, practice scores and streaks, song quiz results, Ear level tests, ear placement, theory lessons and theory placement. Saved answers to unfinished assessments travel with you. Favorites and the last open view stay on each device. Live practice sessions, MIDI connections and audio are excluded.
 
 ## Run locally
 

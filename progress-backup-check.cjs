@@ -26,6 +26,10 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
   }
   const fits=()=>phone.evaluate(()=>document.documentElement.scrollWidth<=320&&document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth)
   await laptop.goto(url+'#lesson-63',{timeout:60000})
+  await laptop.click('#openTutor')
+  await laptop.click('#tutorNext')
+  await laptop.click('#tutorPass')
+  await laptop.click('#close')
   await laptop.click('#activities')
   await laptop.click('#openQuiz')
   await laptop.click('#begin')
@@ -60,7 +64,8 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
   await open(laptop)
   const data=await download(laptop),r=data.records
   assert.equal(data.version,1)
-  assert.deepEqual(Object.keys(r).sort(),['pitchlab','pitchlabCC0-62','pitchlabCourse','pitchlabLessonSongs','pitchlabPlacement1','pitchlabSkills1','pitchlabSongs','pitchlabTheory1'])
+  assert.deepEqual(Object.keys(r).sort(),['pitchlab','pitchlabCC0-62','pitchlabCourse','pitchlabLessonSongs','pitchlabPlacement1','pitchlabSkills1','pitchlabSongs','pitchlabTheory1','pitchlabTutor1'])
+  assert.equal(r.pitchlabTutor1[62].placed,1)
   assert.equal(r.pitchlabCourse.current,62)
   assert.equal(r.pitchlabSkills1.pending[6].answers.length,1)
   assert.deepEqual(r.pitchlabPlacement1.answers,[-1])
@@ -81,6 +86,8 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
   await phone.screenshot({path:'backup.png'})
   for(const bad of ['{',' '.repeat(131073),null,{...data,version:2},{...data,records:{}},
     {...data,token:'oops'},
+    {...data,records:{...r,pitchlabTutor1:{62:{...r.pitchlabTutor1[62],placed:7}}}},
+    {...data,records:{...r,pitchlabTutor1:{62:{...r.pitchlabTutor1[62],text:'hidden'}}}},
     {...data,records:{...r,pitchlabCourse:{...r.pitchlabCourse,marks:[25]}}},
     {...data,records:{...r,pitchlabView:'practice'}},
     {...data,records:{...r,pitchlabCourse:{...r.pitchlabCourse,turns:{'00':1}}}},
@@ -132,6 +139,10 @@ const url=process.argv[2]||require('node:url').pathToFileURL(process.cwd()+'/Pit
   await Promise.all([phone.waitForEvent('load',{timeout:60000}),phone.tap('#replaceProgress')])
   await phone.waitForSelector('#allPaths')
   assert.equal(await phone.inputValue('#lessonMenu'),'62')
+  await phone.tap('#openTutor')
+  await phone.tap('#tutorNext')
+  assert.match(await phone.innerText('.tutorLabel'),/2 \/ 4/)
+  await phone.tap('#close')
   const after=await state(phone)
   assert.equal(after.pitchlabStars,'[2]')
   assert.equal(after.unrelated,'keep')

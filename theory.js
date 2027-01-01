@@ -204,19 +204,39 @@ function initTheory({lessons,makeClip,leaveCourse}){
   $('openExam').onclick=exam
   $('theoryMenu').onchange=e=>read(+e.target.value)
   figure(t)
-  page.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>{
-   const right=+b.dataset.check===t.correct
-   page.querySelectorAll('[data-check]').forEach(el=>el.className='')
-   b.className=right?'right':'wrong'
-   $('checkResult').textContent=right?'Correct. '+t.why:'Try again. '+(t.hint||t.why)
-   if(right&&!done.has(i)){
-    done.add(i)
-    save()
-    page.querySelector('.theoryIndex p').textContent=book.length+' lessons · '+done.size+' complete'
-    page.querySelector('[aria-current="page"]').append(' ✓')
-    $('theoryMenu').selectedOptions[0].append(' ✓')
-   }
-  })
+  const check=page.querySelector('.theoryCheck')
+  const original=check.innerHTML
+  let misses=0
+  function bindCheck(){
+   check.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>{
+    const right=+b.dataset.check===t.correct
+    check.querySelectorAll('[data-check]').forEach(el=>el.className='')
+    b.className=right?'right':'wrong'
+    if(!right&&++misses===1){
+     const [question,...choices]=theoryProbes[i]
+     check.innerHTML=`<h2 tabindex="-1">${question}</h2>
+      <div class="theoryOptions">${optionOrder(choices).map(k=>`<button data-probe="${k}">${choices[k]}</button>`).join('')}</div>`
+     check.querySelector('h2').focus({preventScroll:true})
+     check.querySelectorAll('[data-probe]').forEach(probe=>probe.onclick=()=>{
+      check.innerHTML=original
+      bindCheck()
+      $('checkResult').textContent=+probe.dataset.probe===0?'Use that idea to try the original question.':t.hint||t.why
+      check.querySelector('h2').tabIndex=-1
+      check.querySelector('h2').focus({preventScroll:true})
+     })
+     return
+    }
+    $('checkResult').textContent=right?'Correct. '+t.why:t.why
+    if(right&&!done.has(i)){
+     done.add(i)
+     save()
+     page.querySelector('.theoryIndex p').textContent=book.length+' lessons · '+done.size+' complete'
+     page.querySelector('[aria-current="page"]').append(' ✓')
+     $('theoryMenu').selectedOptions[0].append(' ✓')
+    }
+   })
+  }
+  bindCheck()
   connectLinks()
  }
 

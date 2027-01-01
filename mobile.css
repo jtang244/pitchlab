@@ -195,3 +195,28 @@ body .earRow .earMeter{background:var(--line)}
 
 #guideFinish{margin:0 0 20px;color:var(--muted);line-height:1.5}
 #course #nextGuide{display:flex;margin:12px auto 0;padding:8px;line-height:1.45;text-wrap:balance}
+/* A second way into the lesson, with one prompt per screen. */
+.lessonLinks{display:flex;align-items:center;gap:20px}
+#course #openTutor{min-height:48px;font-size:15px;font-weight:600;color:var(--blue)}
+#course .lessonLaunch{flex-wrap:wrap}
+#tutor{width:min(100%,540px);margin:24px auto;line-height:1.5}
+#tutor .tutorLabel{font-size:14px;color:var(--blue);font-weight:650}
+#tutor h3{font-size:clamp(23px,5vw,30px);line-height:1.2;margin:12px 0 24px;letter-spacing:-.035em;outline:none;text-wrap:balance}
+#tutor button,#tutor summary{min-height:46px;cursor:pointer;font-size:15px;font-weight:600}
+.tutorTools,.tutorAudio{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:20px 0}
+.tutorAudio span{font-size:14px}
+#tutorPlay{padding:10px 20px;border-radius:25px;background:var(--ink);color:white}
+#tutorPlay.sounding{background:var(--blue)}
+.tutorChoices,.tutorMap{display:grid;gap:9px;margin-bottom:20px}
+.tutorChoices:has([data-distance]){grid-template-columns:repeat(4,minmax(0,1fr))}
+#tutor .tutorChoices button,#tutor .tutorMap button{border:1px solid var(--line);border-radius:14px;padding:12px;background:white;line-height:1.4}
+#tutor .tutorMap button{text-align:left;justify-content:space-between}
+#tutor .tutorMap small{display:block;color:var(--blue);font-size:13px}
+#tutor .tutorMap b{white-space:nowrap;font-size:14px}
+#tutor .tutorChoices button:disabled{color:var(--muted);opacity:.7}
+#tutor #guidePiano{margin:14px 0}
+#tutor #guidePiano .key{min-height:0;border-radius:0 0 4px 4px}
+#tutor .key.tutorTarget:not(.sounding){background:#a9c5ff;color:var(--ink)}
+#tutorZoom,#tutorMap{color:var(--blue)}
+#tutor details{margin-top:20px}
+#tutor summary{line-height:46px}

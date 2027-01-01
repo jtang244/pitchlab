@@ -193,6 +193,8 @@ body .earRow .earMeter{background:var(--line)}
 .guideMidi small{width:100%;color:var(--muted)}
 .guideMidi small:empty,.guideMidi select[hidden]{display:none}
 
+#guideFinish{margin:0 0 20px;color:var(--muted);line-height:1.5}
+#course #nextGuide{display:flex;margin:12px auto 0;padding:8px;line-height:1.45;text-wrap:balance}
 /* A second way into the lesson, with one prompt per screen. */
 .lessonLinks{display:flex;align-items:center;gap:20px}
 #course #openTutor{min-height:48px;font-size:15px;font-weight:600;color:var(--blue)}

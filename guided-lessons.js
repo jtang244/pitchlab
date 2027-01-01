@@ -86,7 +86,7 @@ const comparePrompts={
  62:'Compare notes 4 and 5. A major third signals a repeat of the first motif. A descending whole step begins the return to the tonic.'
 }
 
-function startListeningLesson({id,lesson,task,listen,makeClip,pause,pianoKeys,playKey,setupMidi,keyMode}){
+function startListeningLesson({id,lesson,task,listen,makeClip,pause,pianoKeys,playKey,setupMidi,keyMode,finishGuide}){
  const [,title,intro,,...examples]=lesson
  const [topic,cue]=listeningTopics[id]
  const recall=[55,56,62].includes(id)
@@ -285,10 +285,7 @@ function startListeningLesson({id,lesson,task,listen,makeClip,pause,pianoKeys,pl
    if(step===3){
     closeGuide()
     dialog.close()
-    $('openQuiz').click()
-    const next=$('begin')||$('review')||$('againSound')
-    next.focus({preventScroll:true})
-    next.scrollIntoView({block:'center'})
+    finishGuide()
     return
    }
    step++

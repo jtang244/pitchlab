@@ -377,7 +377,37 @@ function showPaths(){
  document.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{dialog.close();select(+b.dataset.path)})
 }
 const assessmentsBar=document.querySelector('.assessments')
+function clearGuideFinish(){
+ $('guideFinish')?.remove()
+ $('nextGuide')?.remove()
+}
+function finishGuide(){
+ showActivity('quizRoom')
+ const box=$('checkpoint')
+ const note=document.createElement('p')
+ note.id='guideFinish'
+ note.tabIndex=-1
+ note.textContent='Guide complete. Only the quiz counts toward lesson mastery.'
+ box.before(note)
+ // Keep a running question or the existing mastery controls intact.
+ if($('begin')){
+  const i=state.current
+  const next=pathFor(i).ids.slice(pathStep(i)).find(k=>!(state.marks[k]>=total))
+  const link=document.createElement('button')
+  link.id='nextGuide'
+  link.className='activityBack'
+  link.textContent=next===undefined?'Choose a learning path':'Next lesson · '+number(next)+' '+lessons[next][1]
+  link.onclick=()=>{
+   if(next===undefined)return showPaths()
+   select(next)
+   $('startGuide').focus({preventScroll:true})
+  }
+  box.after(link)
+ }
+ note.focus({preventScroll:true})
+}
 function showActivity(id,focus=true){
+ clearGuideFinish()
  pause()
  if($('melodyPractice')&&!$('melodyPractice').hidden)$('melodyToggle').click()
  page.querySelectorAll('[data-screen]').forEach(panel=>panel.hidden=panel.id!==id)
@@ -473,7 +503,7 @@ function render(screen='lessonCover'){
  $('openTutor').onclick=()=>openTutor({i,lesson:lessons[i],makeClip,pianoKeys,playKey,listen,pause,noteNames})
  $('startGuide').onclick=()=>{
   if(echo&&!$('melodyPractice').hidden)$('melodyToggle').click()
-  startListeningLesson({id:i,lesson:lessons[i],task:tasks[i],listen,makeClip,pause,pianoKeys,playKey,setupMidi,keyMode:state.keyMode})
+  startListeningLesson({id:i,lesson:lessons[i],task:tasks[i],listen,makeClip,pause,pianoKeys,playKey,setupMidi,finishGuide,keyMode:state.keyMode})
  }
  $('notationGuide').onclick=openNotation
  $('inversionQuiz').onclick=()=>openInversionQuiz()
@@ -735,6 +765,7 @@ function checkpoint(){
  $('continueCheck').onclick=()=>{pause();challenge=null;if(n>=total)checkpoint();else ask()}
 }
 function ask(retryTarget){
+ clearGuideFinish()
  if($('quizRoom').hidden)showActivity('quizRoom')
  const i=state.current,n=state.marks[i]||0,stage=levelAt(n)
  const count=lessons[i].length-4
